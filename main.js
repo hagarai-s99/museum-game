@@ -9144,6 +9144,7 @@
     "aunt-sep-q.mp3",
     "aunt-sep-bravo.mp3",
     "aunt-sep-wrong.mp3",
+    "aunt-wrong-order.mp3",
     "layla-evap-more.mp3",
     "zain-cola-ask.mp3",
     "aunt-cola-try.mp3",
@@ -11361,7 +11362,7 @@
       order.forEach((k, n) => text(ctx, `${n + 1}. ${steps[k]}`, 270, 224 + n * 36, { size: 17, align: "center", color: "#ffe6b8" }));
     };
     for (let i = 0; i < 3; i++) {
-      const remaining = steps.map((_, k) => k).filter((k) => order.indexOf(k) < 0);
+      const remaining = [2, 0, 1].filter((k) => order.indexOf(k) < 0);
       const idx = await new Promise((res) => {
         remaining.forEach((k, n) => {
           S.button({ x: 44, y: 470 + n * 78, w: 452, h: 66, label: steps[k], size: 20, onTap: () => {
@@ -11376,7 +11377,7 @@
       } else {
         sfx("stage");
         S.shake(0.25);
-        await S.say([{ who: "layla", audio: "layla-solve-wrong", text: "\u0644\u0633\u0627\u060C \u0625\u064A\u0647 \u0627\u0644\u0644\u064A \u0628\u064A\u062D\u0635\u0644 \u0627\u0644\u0623\u0648\u0644\u061F \u0627\u0628\u062F\u0623 \u0645\u0646 \u0627\u0644\u0645\u0627\u0633\u0648\u0631\u0629." }]);
+        await S.say([{ who: "aunt", audio: "aunt-wrong-order", text: "\u0644\u0627 \u0644\u0627 \u0645\u0634 \u0635\u062D.. \u0627\u0633\u0623\u0644 \u0631\u0648\u0628\u0648" }]);
         i--;
       }
     }
