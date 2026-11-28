@@ -8149,6 +8149,7 @@
     gems = 0;
     visBot = 960;
     btnDy = 0;
+    noLift = false;
     visTop = 0;
     // top edge of the visible area in stage coordinates (negative crop on short phones)
     gemPulse = 0;
@@ -8759,7 +8760,8 @@
         if (b.done && !b.keep) continue;
         mb = Math.max(mb, b.y + b.h);
       }
-      this.btnDy = mb > 0 ? Math.min(0, this.visBot - 12 - mb) : 0;
+      this.btnDy = mb > 0 && !this.noLift ? Math.min(0, this.visBot - 12 - mb) : 0;
+      this.noLift = false;
       ctx.save();
       ctx.translate(0, this.btnDy);
       try {
@@ -9345,6 +9347,7 @@
       } else me.targetX = 168;
     };
     S.onDraw = (ctx) => {
+      S.noLift = true;
       roundRect(ctx, card.x, card.y, card.w, card.h, 24);
       ctx.fillStyle = "rgba(16,10,5,.72)";
       ctx.fill();
