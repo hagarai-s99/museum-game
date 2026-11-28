@@ -9180,7 +9180,7 @@
     "zain-gas-bubbles.mp3",
     "zain-flame.mp3",
     "aunt-try-sediment.mp3",
-    "aunt-gas-predict.mp3",
+    "aunt-gas-q.mp3",
     "aunt-gas-hold.mp3",
     "aunt-gas-concl.mp3",
     "zain-natron-alk.mp3",
@@ -11290,7 +11290,7 @@
     ]);
     show = true;
     sfx("stage");
-    await S.say([{ who: "aunt", audio: "aunt-gas-predict", text: "\u062A\u0648\u0642\u0639\u0648\u0627\u060C \u0623\u0646\u0647\u064A \u0643\u0648\u0628\u0627\u064A\u0629 \u0647\u062A\u0637\u0644\u0651\u0639 \u063A\u0627\u0632 \u0623\u0643\u062A\u0631 \u0644\u0645\u0627 \u0646\u0633\u062E\u0651\u0646\u0647\u0627\u061F" }]);
+    await S.say([{ who: "aunt", audio: "aunt-gas-q", text: "\u062A\u0648\u0642\u0639\u0648\u0627\u060C \u0623\u0646\u0647\u064A \u0643\u0648\u0628\u0627\u064A\u0629 \u0647\u062A\u0633\u064A\u0628 \u0631\u0627\u0633\u0628 \u0644\u0645\u0627 \u0646\u0633\u062E\u0651\u0646\u0647\u0627\u061F" }]);
     let pick = -1;
     const pr = ["\u0645\u0646 \u063A\u064A\u0631 \u0633\u0643\u0631", "\u0628\u0633\u0643\u0631", "\u0632\u064A \u0628\u0639\u0636"];
     pr.forEach((o, i) => S.button({ x: 40 + i * 160, y: 580, w: 148, h: 56, label: o, size: 19, onTap: () => {
