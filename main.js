@@ -8712,7 +8712,7 @@
       this.drawChoices(ctx);
       this.drawDialogue(ctx);
       if (this.dialogue) {
-        const sk = this.dlgY() - 52;
+        const sk = 660;
         roundRect(ctx, 22, sk, 120, 44, 22);
         ctx.fillStyle = "rgba(20,13,7,.72)";
         ctx.fill();
@@ -8971,7 +8971,7 @@
     }
     /* top of the dialogue box: 712 on a full frame, lifted on short frames so the whole box (and the skip button above it) stays on screen */
     dlgY() {
-      return Math.min(712, this.visBot - 232 - 10);
+      return 712;
     }
     drawDialogue(ctx) {
       const d = this.dialogue;
@@ -9040,11 +9040,20 @@
         lines = wrap(ctx, full, textRight - (px + 30));
         if (lines.length * h <= ph - 62 - 34) break;
       }
+      let topOff = 62;
+      if (who === "hassan") {
+        ctx.font = `700 ${fs}px Cairo, Tahoma, sans-serif`;
+        if (wrap(ctx, full, textRight - (px + 30)).length >= 3) {
+          fs = 18;
+          lh = 23;
+          topOff = 30;
+        }
+      }
       ctx.font = `700 ${fs}px Cairo, Tahoma, sans-serif`;
       lines = wrap(ctx, d.shown, textRight - (px + 30));
       ctx.restore();
       lines.forEach((l, i) => {
-        text(ctx, l, textRight, py + 62 + i * lh, { size: fs, color: who === "narr" ? "#ffe9c2" : "#fff8ec", weight: who === "narr" ? 400 : 700 });
+        text(ctx, l, textRight, py + topOff + i * lh, { size: fs, color: who === "narr" ? "#ffe9c2" : "#fff8ec", weight: who === "narr" ? 400 : 700 });
       });
       if (this.manualTap) {
         const ready = d.typed >= (ln.text || "").length && (!d.audio || d.audioEnded) && (d.age || 0) >= Math.max(3, (ln.text || "").length * 0.07) * 0.5;
