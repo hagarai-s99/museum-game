@@ -9160,6 +9160,7 @@
     "aunt-natron5.mp3",
     "aunt-safety-grab.mp3",
     "aunt-safety-ok.mp3",
+    "aunt-mumtaz.mp3",
     "aunt-safety-taste.mp3",
     "aunt-safety-touch.mp3",
     "aunt-safety1.mp3",
@@ -10054,18 +10055,18 @@
       { who: "aunt", audio: "aunt-safety1", text: "\u0642\u0628\u0644 \u0623\u064A \u062A\u062C\u0631\u0628\u0629\u060C \u0627\u062E\u062A\u0627\u0631 \u0627\u0644\u0644\u064A \u0628\u0646\u0639\u0645\u0644\u0647 \u0639\u0634\u0627\u0646 \u0646\u0643\u0648\u0646 \u0641\u064A \u0623\u0645\u0627\u0646." }
     ]);
     S.actors = [];
-    S.panel = { x: 24, y: 110, w: 492, h: 400, title: "\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0633\u0644\u0627\u0645\u0629" };
+    S.panel = { x: 24, y: 186, w: 492, h: 400, title: "\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0633\u0644\u0627\u0645\u0629" };
     const tiles = [
-      { id: "gog", label: "\u0646\u0644\u0628\u0633 \u0627\u0644\u0646\u0638\u0627\u0631\u0629", ok: true, x: 36, y: 176, w: 148, h: 118 },
-      { id: "vent", label: "\u0646\u0641\u062A\u062D \u0627\u0644\u062A\u0647\u0648\u064A\u0629", ok: true, x: 196, y: 176, w: 148, h: 118 },
-      { id: "strip", label: "\u0634\u0631\u064A\u0637 \u0644\u0643\u0644 \u0639\u064A\u0646\u0629", ok: true, x: 356, y: 176, w: 148, h: 118 },
-      { id: "wash", label: "\u0646\u063A\u0633\u0644 \u0627\u0644\u0633\u0627\u0642 \u0643\u0644 \u0645\u0631\u0629", ok: true, x: 36, y: 306, w: 148, h: 118 },
+      { id: "gog", label: "\u0627\u062D\u0631\u0635 \u0639\u0644\u0649 \u0627\u0631\u062A\u062F\u0627\u0621 \u0646\u0638\u0627\u0631\u0627\u062A \u0627\u0644\u0633\u0644\u0627\u0645\u0629", ok: true, x: 36, y: 252, w: 148, h: 118 },
+      { id: "vent", label: "\u062A\u0623\u0643\u062F \u0645\u0646 \u062A\u0647\u0648\u064A\u0629 \u0627\u0644\u063A\u0631\u0641\u0629 (\u0627\u0644\u0645\u0639\u0645\u0644) \u062C\u064A\u062F\u064B\u0627", ok: true, x: 196, y: 252, w: 148, h: 118 },
+      { id: "strip", label: "\u0634\u0631\u064A\u0637 \u0644\u0643\u0644 \u0639\u064A\u0646\u0629", ok: true, x: 356, y: 252, w: 148, h: 118 },
+      { id: "wash", label: "\u0627\u063A\u0633\u0644 \u0627\u0644\u0633\u0627\u0642 \u0627\u0644\u0632\u062C\u0627\u062C\u064A\u0629 \u0628\u0627\u0644\u0645\u0627\u0621 \u0648\u0646\u0638\u0641\u0647\u0627 \u062C\u064A\u062F\u064B\u0627 \u0641\u064A \u0643\u0644 \u0645\u0631\u0629", ok: true, x: 36, y: 382, w: 148, h: 118 },
       {
         id: "taste",
         label: "\u0646\u062F\u0648\u0642 \u0627\u0644\u0639\u064A\u0646\u0629",
         ok: false,
         x: 196,
-        y: 306,
+        y: 382,
         w: 148,
         h: 118,
         audio: "aunt-safety-taste",
@@ -10076,7 +10077,7 @@
         label: "\u0646\u0644\u0645\u0633\u0647\u0627 \u0628\u0625\u064A\u062F\u064A\u0646\u0627",
         ok: false,
         x: 356,
-        y: 306,
+        y: 382,
         w: 148,
         h: 118,
         audio: "aunt-safety-touch",
@@ -10106,7 +10107,15 @@
         ctx.lineWidth = 3;
         ctx.strokeStyle = st === "ok" ? "#3f9d6c" : st === "no" ? "#c0503f" : "rgba(217,130,43,.5)";
         ctx.stroke();
-        text(ctx, t.label, t.x + t.w / 2, t.y + t.h / 2, { size: 17, align: "center", color: "#2a1a0c" });
+        {
+          ctx.save();
+          ctx.font = "700 15px Cairo, Tahoma, sans-serif";
+          ctx.direction = "rtl";
+          const ls = wrap(ctx, t.label, t.w - 24);
+          ctx.restore();
+          const lh = 21, y0 = t.y + t.h / 2 - (ls.length - 1) * lh / 2;
+          ls.forEach((ln, k) => text(ctx, ln, t.x + t.w / 2, y0 + k * lh, { size: 15, align: "center", color: "#2a1a0c" }));
+        }
         if (st === "ok") text(ctx, "\u2713", t.x + t.w - 22, t.y + 22, { size: 24, align: "center", color: "#1e6b46" });
       }
     };
@@ -10154,7 +10163,7 @@
     sfx("success");
     await S.wait(900);
     alertOn = false;
-    await S.say([{ who: "aunt", audio: "aunt-safety-ok", text: "\u0645\u0645\u062A\u0627\u0632\u060C \u0643\u0644 \u0639\u064A\u0646\u0629 \u0628\u0634\u0631\u064A\u0637 \u0623\u062D\u0645\u0631 \u0648\u0623\u0632\u0631\u0642 \u062C\u062F\u0627\u062F \u0648\u0645\u0627 \u0628\u0646\u0639\u064A\u062F\u0634 \u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0634\u0631\u064A\u0637." }]);
+    await S.say([{ who: "aunt", audio: "aunt-mumtaz", text: "\u0645\u0645\u062A\u0627\u0632!" }]);
     GAME.stageIndex = 3;
     go("litmus");
   }
