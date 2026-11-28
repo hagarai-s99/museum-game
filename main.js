@@ -10576,7 +10576,7 @@
         { name: "\u0627\u0644\u0645\u0627\u0621 \u0627\u0644\u0645\u0642\u0637\u0631", kind: "\u0645\u062A\u0639\u0627\u062F\u0644", after: { red: "#d8372f", blue: "#2f57c8" } },
         { name: "\u0645\u0627\u0621 \u0627\u0644\u062C\u064A\u0631", kind: "\u0642\u0627\u0639\u062F\u0629", after: { red: "#2f57c8", blue: "#2f57c8" } },
         { name: "\u0645\u062D\u0644\u0648\u0644 \u0627\u0644\u0623\u0645\u0648\u0646\u064A\u0627", kind: "\u0642\u0627\u0639\u062F\u0629", after: { red: "#2f57c8", blue: "#2f57c8" } },
-        { name: "\u0645\u062D\u0644\u0648\u0644 \u0635\u0648\u062F\u0627 \u0627\u0644\u062E\u0628\u0632", kind: "\u0642\u0627\u0639\u062F\u0629 \u0636\u0639\u064A\u0641\u0629", after: { red: "#6f92e3", blue: "#2f57c8" } }
+        { name: "\u0645\u062D\u0644\u0648\u0644 \u0635\u0648\u062F\u0627 \u0627\u0644\u062E\u0628\u0632", kind: "\u0642\u0627\u0639\u062F\u0629", after: { red: "#2f57c8", blue: "#2f57c8" } }
       ];
       const done = [false, false, false, false, false];
       while (more && done.some((d) => !d)) {
