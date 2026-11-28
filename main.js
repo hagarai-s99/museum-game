@@ -9181,7 +9181,7 @@
     "zain-flame.mp3",
     "aunt-try-sediment.mp3",
     "aunt-gas-q.mp3",
-    "aunt-gas-hold.mp3",
+    "aunt-gas-hold2.mp3",
     "aunt-gas-concl.mp3",
     "zain-natron-alk.mp3",
     "aunt-map.mp3",
@@ -11302,7 +11302,7 @@
     S.buttons = [];
     S.toastMsg("\u062A\u0648\u0642\u0639\u0643: " + pr[pick], 1100);
     await S.wait(500);
-    await S.say([{ who: "aunt", audio: "aunt-gas-hold", text: "\u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u0627\u0644\u0633\u062E\u0627\u0646 \u0648\u0641\u0636\u0651\u0644 \u0645\u0627\u0633\u0643\u0647\u060C \u0648\u0634\u0648\u0641 \u0627\u0644\u0641\u0642\u0627\u0639\u0627\u062A." }]);
+    await S.say([{ who: "aunt", audio: "aunt-gas-hold2", text: "\u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u0627\u0644\u0633\u062E\u0627\u0646 \u0628\u0627\u0633\u062A\u0645\u0631\u0627\u0631\u060C \u0648\u0644\u0627\u062D\u0638 \u0641\u0642\u0627\u0639\u0627\u062A \u0627\u0644\u063A\u0627\u0632." }]);
     heating = true;
     S.button({ x: 40, y: 586, w: 270, h: 64, label: "\u0627\u0636\u063A\u0637 \u0648\u0627\u0633\u062A\u0645\u0631 \u0644\u062A\u0633\u062E\u064A\u0646", size: 20, keep: true, hold: true, onHold: (v) => {
       holding = v;
