@@ -9236,6 +9236,9 @@
     "zain-gas2.mp3",
     "zain-mural2.mp3",
     "zain-nudge2.mp3",
+    "zain-res-acid.mp3",
+    "zain-res-base.mp3",
+    "zain-res-neutral.mp3",
     "zain-mural3b.mp3",
     "zain-natron2.mp3",
     "zain-none.mp3"
@@ -10079,8 +10082,8 @@
     S.onDraw = (ctx) => {
       const im = IMG["glass-salt"];
       if (!im) return;
-      const hh = 78, ww = im.width / im.height * hh;
-      [128, 272, 418, 520].forEach((gx) => ctx.drawImage(im, gx - ww / 2, 630 - hh, ww, hh));
+      const hh = 56, ww = im.width / im.height * hh;
+      [128, 272].forEach((gx) => ctx.drawImage(im, gx - ww / 2, 600 - hh, ww, hh));
     };
     z.walkTo(426, 40);
     await S.say([{ who: "zain", audio: "zain-thirsty", text: "\u0623\u0646\u0627 \u0639\u0637\u0634\u0627\u0646! \u0643\u0648\u0628\u0627\u064A\u0627\u062A \u0643\u062A\u064A\u0631\u060C \u0647\u0634\u0631\u0628 \u0628\u0642\u0649!" }]);
@@ -10444,6 +10447,15 @@
     S.toastMsg("\u062C\u0645\u0639\u062A " + stageGot + " \u062C\u0648\u0647\u0631\u0629 \u0641\u064A \u0627\u0644\u0645\u0631\u062D\u0644\u0629 \u062F\u064A", 1100);
     await S.wait(1e3);
   }
+  var RES_LINES = {
+    acid: { audio: "zain-res-acid", text: "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u062D\u0645\u0631\u0627 \u0641\u0636\u0644\u062A \u062D\u0645\u0631\u0627\u060C \u0648\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u0632\u0631\u0642\u0627 \u0628\u0642\u062A \u062D\u0645\u0631\u0627." },
+    base: { audio: "zain-res-base", text: "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u062D\u0645\u0631\u0627 \u0628\u0642\u062A \u0632\u0631\u0642\u0627\u060C \u0648\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u0632\u0631\u0642\u0627 \u0641\u0636\u0644\u062A \u0632\u0631\u0642\u0627." },
+    neutral: { audio: "zain-res-neutral", text: "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u062D\u0645\u0631\u0627 \u0641\u0636\u0644\u062A \u062D\u0645\u0631\u0627\u060C \u0648\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u0632\u0631\u0642\u0627 \u0641\u0636\u0644\u062A \u0632\u0631\u0642\u0627." }
+  };
+  function zainResult(redStays, blueStays) {
+    const k = redStays ? blueStays ? "neutral" : "acid" : "base";
+    return S.say([{ who: "zain", audio: RES_LINES[k].audio, text: RES_LINES[k].text }]);
+  }
   async function litmusScene() {
     S.setBg("bg-lab", 0.5);
     title("\u0627\u0644\u0645\u0639\u0645\u0644 \u2014 \u0623\u0646\u0648\u0627\u0639 \u0627\u0644\u0645\u062D\u0627\u0644\u064A\u0644");
@@ -10712,7 +10724,8 @@
             await S.wait(3900);
             resRed = lineR;
             resBlue = lineB;
-            await S.wait(900);
+            await S.wait(300);
+            await zainResult(s.after.red === STRIP_RED, s.after.blue === STRIP_BLUE);
             resRed = "";
             resBlue = "";
             pr.leaving = true;
@@ -10855,7 +10868,9 @@
               resRed = lineR;
               resBlue = lineB;
               kindLine = e.name + ": " + e.kind;
-              await S.wait(2e3);
+              await S.wait(300);
+              await zainResult(e.after.red === STRIP_RED, e.after.blue === STRIP_BLUE);
+              await S.wait(700);
               resRed = "";
               resBlue = "";
               pr.leaving = true;
@@ -10947,7 +10962,9 @@
           await S.wait(3900);
           resRed = "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u062D\u0645\u0631\u0627 \u0628\u0642\u062A \u0632\u0631\u0642\u0627";
           resBlue = "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u0632\u0631\u0642\u0627 \u0641\u0636\u0644\u062A \u0632\u0631\u0642\u0627";
-          await S.wait(1600);
+          await S.wait(300);
+          await zainResult(false, true);
+          await S.wait(500);
           resRed = "";
           resBlue = "";
           pr.leaving = true;
