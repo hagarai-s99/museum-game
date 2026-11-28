@@ -10037,9 +10037,12 @@
     p.targetX = p.x;
     l.targetX = l.x;
     z.targetX = z.x;
-    await S.say([
-      { who: "aunt", audio: "aunt-map", text: "\u062C\u0627\u0647\u0632\u064A\u0646\u061F \u0646\u0631\u0648\u062D \u0627\u0644\u0645\u0639\u0645\u0644\u061F" }
-    ]);
+    S.onDraw = (ctx) => {
+      const im = IMG["glass-salt"];
+      if (!im) return;
+      const hh = 74, ww = im.width / im.height * hh;
+      [128, 272, 418, 520].forEach((gx) => ctx.drawImage(im, gx - ww / 2, 612 - hh, ww, hh));
+    };
     z.walkTo(426, 40);
     await S.say([{ who: "zain", audio: "zain-thirsty", text: "\u0623\u0646\u0627 \u0639\u0637\u0634\u0627\u0646! \u0643\u0648\u0628\u0627\u064A\u0627\u062A \u0643\u062A\u064A\u0631\u060C \u0647\u0634\u0631\u0628 \u0628\u0642\u0649!" }]);
     const stopSay = S.say([{ who: "aunt", audio: "aunt-wait", text: "\u0644\u0623.. \u0627\u0633\u062A\u0646\u0649!!" }]);
@@ -10165,10 +10168,8 @@
     l.targetX = l.x;
     z.targetX = z.x;
     await S.say([
-      { who: "aunt", audio: "aunt-mural-intro", text: "\u062A\u0639\u0627\u0644\u0648\u0627 \u0623\u0648\u0631\u064A\u0643\u0645 \u0627\u0644\u062C\u062F\u0627\u0631\u064A\u0629 \u0627\u0644\u0644\u064A \u0628\u0646\u0631\u0645\u0645\u0647\u0627." },
-      { who: "layla", audio: "layla-mural1", text: "\u062F\u064A \u0642\u0627\u0639\u0629 \u0627\u0644\u062C\u062F\u0627\u0631\u064A\u0627\u062A\u060C \u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u0627\u0644\u0623\u0631\u0636 \u0642\u062F\u0627\u0645 \u0627\u0644\u0644\u0648\u062D\u0629." }
+      { who: "aunt", audio: "aunt-mural-intro", text: "\u062A\u0639\u0627\u0644\u0648\u0627 \u0623\u0648\u0631\u064A\u0643\u0645 \u0627\u0644\u062C\u062F\u0627\u0631\u064A\u0629 \u0627\u0644\u0644\u064A \u0628\u0646\u0631\u0645\u0645\u0647\u0627." }
     ]);
-    await S.tapTarget({ x: 166, y: 846, r: 42, label: "\u062F\u0648\u0633 \u0639\u0644\u0649 \u0627\u0644\u0623\u0631\u0636" });
     l.x = l.targetX = 270;
     z.x = z.targetX = 440;
     await S.walkTo(p, 110);
