@@ -8147,6 +8147,8 @@
     onUpdate = null;
     hud = "";
     gems = 0;
+    visTop = 0;
+    // top edge of the visible area in stage coordinates (negative crop on short phones)
     gemPulse = 0;
     cd = null;
     startCd(max = 15) {
@@ -8659,7 +8661,8 @@
       if (this.gems > 0) {
         const gp = 1 + Math.max(0, this.gemPulse) * 0.5;
         ctx.save();
-        ctx.translate(76, 36);
+        const gy = Math.max(36, this.visTop + 34);
+        ctx.translate(76, gy);
         ctx.scale(gp, gp);
         roundRect(ctx, -62, -20, 124, 40, 20);
         ctx.fillStyle = "rgba(20,12,6,.82)";
@@ -8680,7 +8683,7 @@
         ctx.lineWidth = 1.5;
         ctx.stroke();
         ctx.restore();
-        text(ctx, String(this.gems), 86, 36, { size: 20, align: "center", weight: 900, color: "#bff0ff" });
+        text(ctx, String(this.gems), 86, Math.max(36, this.visTop + 34), { size: 20, align: "center", weight: 900, color: "#bff0ff" });
       }
       if (this.cd) {
         const rem = Math.max(0, 1 - this.cd.t / this.cd.max);
@@ -9042,14 +9045,15 @@
       ctx.direction = "rtl";
       ctx.font = "700 16px Cairo, Tahoma, sans-serif";
       const w = ctx.measureText(this.hud).width + 40;
-      roundRect(ctx, VW / 2 - w / 2, 18, w, 36, 18);
+      const hy = Math.max(0, this.visTop - 4);
+      roundRect(ctx, VW / 2 - w / 2, 18 + hy, w, 36, 18);
       ctx.fillStyle = "rgba(16,10,5,.7)";
       ctx.fill();
       ctx.strokeStyle = "rgba(255,211,107,.28)";
       ctx.lineWidth = 1.5;
       ctx.stroke();
       ctx.restore();
-      text(ctx, this.hud, VW / 2, 37, { size: 16, align: "center", color: "#ffe6b8" });
+      text(ctx, this.hud, VW / 2, 37 + hy, { size: 16, align: "center", color: "#ffe6b8" });
     }
   };
 
@@ -11704,6 +11708,7 @@
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       S.drawBgCover(ctx, canvas.width, canvas.height);
       ctx.setTransform(f.sc, 0, 0, f.sc, f.ox, f.oy);
+      S.visTop = -f.oy / f.sc;
       S.draw(ctx);
       requestAnimationFrame(frame);
     }
