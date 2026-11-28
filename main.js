@@ -7454,6 +7454,21 @@
     started = false;
     startedAt = 0;
     duration = 0;
+    buf = null;
+    /* loudness of the clip right now (RMS), or -1 when it is not playing from a decoded buffer */
+    level() {
+      if (!this.buf || !this.started || this.stopped) return -1;
+      const t = (performance.now() - this.startedAt) / 1e3;
+      if (t > this.duration) return 0;
+      const d = this.buf.getChannelData(0), sr = this.buf.sampleRate;
+      const i0 = Math.floor(Math.max(0, t - 0.02) * sr), i1 = Math.min(d.length, Math.floor((t + 0.03) * sr));
+      let sum = 0, n = 0;
+      for (let i = i0; i < i1; i += 4) {
+        sum += d[i] * d[i];
+        n++;
+      }
+      return Math.sqrt(sum / Math.max(1, n));
+    }
     _stopped() {
       return this.stopped;
     }
@@ -7529,6 +7544,7 @@
         }
         handle.startedAt = performance.now();
         handle.duration = buf.duration;
+        handle.buf = buf;
         handle._attach(src);
       };
       if (c.state !== "running") {
@@ -7639,6 +7655,30 @@
     } catch (e) {
       return null;
     }
+  }
+  var roboOpenV = 0;
+  function roboMouthOpen() {
+    const L = curVoice ? curVoice.level() : -1;
+    const target = L < 0 ? Math.sin(performance.now() / 1e3 * 16) > 0.2 ? 0.8 : 0.1 : L < 0.02 ? 0 : Math.min(1, L / 0.1);
+    roboOpenV += (target - roboOpenV) * 0.5;
+    return roboOpenV;
+  }
+  function drawRoboFace(ctx, im, x, y, w, h, open) {
+    ctx.drawImage(im, x, y, w, h);
+    if (open < 0.1) return;
+    const mx = x + w * 0.414, my = y + h * 0.376;
+    ctx.save();
+    ctx.fillStyle = "#0b1419";
+    ctx.beginPath();
+    ctx.ellipse(mx, my, w * 0.085, h * 0.06, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowColor = "#4fe3ff";
+    ctx.shadowBlur = w * 0.05;
+    ctx.fillStyle = "#43d9f5";
+    ctx.beginPath();
+    ctx.ellipse(mx, my, w * 0.06, h * (8e-3 + 0.034 * open), 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
   var CAST = {
     // zain-fore is the same art cut at the rolled cuff: his coat's sleeves and rolled cuffs are
@@ -8944,7 +8984,8 @@
           ctx.fill();
           ctx.clip();
           const hh = 128, ww = im.width / im.height * hh;
-          ctx.drawImage(im, px + pw - 74 - ww / 2, py + 66 - hh / 2 + 6, ww, hh);
+          if (who === "robo") drawRoboFace(ctx, im, px + pw - 74 - ww / 2, py + 66 - hh / 2 + 6 - Math.abs(Math.sin(performance.now() / 1e3 * 9)) * 2, ww, hh, roboMouthOpen());
+          else ctx.drawImage(im, px + pw - 74 - ww / 2, py + 66 - hh / 2 + 6, ww, hh);
           ctx.restore();
           ctx.beginPath();
           ctx.arc(px + pw - 74, py + 66, 54, 0, Math.PI * 2);
@@ -9145,6 +9186,7 @@
     "aunt-sep-bravo.mp3",
     "aunt-sep-wrong.mp3",
     "aunt-wrong-order.mp3",
+    "layla-counter-pour.mp3",
     "layla-evap-more.mp3",
     "zain-cola-ask.mp3",
     "aunt-cola-try.mp3",
@@ -9525,7 +9567,7 @@
         ctx.arc(rx, ry, r, 0, Math.PI * 2);
         ctx.clip();
         const hh = r * 2.3, ww = im.width / im.height * hh;
-        ctx.drawImage(im, rx - ww * 0.52, ry - hh * 0.5, ww, hh);
+        drawRoboFace(ctx, im, rx - ww * 0.52, ry - hh * 0.5 - (on ? Math.abs(Math.sin(t * 9)) * 2 : 0), ww, hh, on ? roboMouthOpen() : 0);
         ctx.restore();
       }
       ctx.beginPath();
@@ -9986,7 +10028,7 @@
       }
       if (question) text(ctx, question, cx, 150, { size: 20, align: "center", color: "#2a1a0c" });
     };
-    await S.say([{ who: "layla", audio: "layla-cafe2", text: "\u0627\u0643\u0628\u064A\u0647\u0627 \u0641\u064A\u0647\u0627 \u0645\u064A\u0627\u0647 \u0631\u0627\u064A\u0642\u0629\u060C \u0648\u0628\u0639\u062F\u0647\u0627 \u062D\u0637 \u0627\u0644\u0633\u0643\u0631." }]);
+    await S.say([{ who: "layla", audio: "layla-counter-pour", text: "\u062D\u0637 \u0627\u0644\u0645\u0627\u064A\u0629 \u0645\u0646 \u0627\u0644\u0625\u0628\u0631\u064A\u0642\u060C \u0648\u0627\u0644\u0633\u0643\u0631." }]);
     const dragProp = (homeX, homeY, drawFn, label) => new Promise((res) => {
       const pr = S.prop({
         homeX,
