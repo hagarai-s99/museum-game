@@ -9176,6 +9176,8 @@
     "aunt-leak-intro2.mp3",
     "intro-player.mp3",
     "hassan-1.mp3",
+    "hassan-1s.mp3",
+    "hassan-2s.mp3",
     "aunt-mural-intro.mp3",
     "aunt-mural-lab.mp3",
     "aunt-cola-end.mp3",
@@ -9684,8 +9686,8 @@
       }
     };
     await walkGroup([[p, 70], [z, 160], [l, 250]], 2.6);
-    await S.say([{ who: "hassan", audio: "hassan-1", text: "\u0623\u0647\u0644\u0627\u064B \u064A\u0627 \u0623\u0648\u0644\u0627\u062F! \u0623\u0646\u0627 \u0639\u0645 \u062D\u0633\u0646\u060C \u0628\u0646\u0636\u0651\u0641 \u0627\u0644\u0645\u062A\u062D\u0641 \u0645\u0646 \u0633\u0646\u064A\u0646. \u0628\u0633\u062A\u062E\u062F\u0645 \u0645\u062D\u0644\u0648\u0644 \u0627\u0644\u0635\u0627\u0628\u0648\u0646 \u0639\u0634\u0627\u0646 \u0623\u0634\u064A\u0644 \u0627\u0644\u0648\u0633\u062E \u0645\u0646 \u0627\u0644\u0623\u0631\u0636\u064A\u0627\u062A \u0648\u0627\u0644\u0641\u0627\u062A\u0631\u064A\u0646\u0627\u062A." }]);
-    await S.say([{ who: "hassan", audio: "hassan-2", text: "\u062E\u062F\u0648\u0627 \u0627\u0644\u0639\u064A\u0646\u0629 \u062F\u064A \u0645\u0639\u0627\u0643\u0645 \u0627\u0644\u0645\u0639\u0645\u0644. \u0628\u0633 \u0625\u0648\u0639\u0648\u0627 \u062A\u062F\u0648\u0642\u0648\u0647\u0627\u060C \u062F\u064A \u0644\u0644\u062A\u062C\u0631\u0628\u0629 \u0628\u0633!" }]);
+    await S.say([{ who: "hassan", audio: "hassan-1s", text: "\u0623\u0647\u0644\u0627\u064B \u064A\u0627 \u0623\u0648\u0644\u0627\u062F! \u0623\u0646\u0627 \u0639\u0645 \u062D\u0633\u0646\u060C \u0628\u0646\u0636\u0651\u0641 \u0627\u0644\u0645\u062A\u062D\u0641 \u0645\u0646 \u0633\u0646\u064A\u0646." }]);
+    await S.say([{ who: "hassan", audio: "hassan-2s", text: "\u062E\u062F\u0648\u0627 \u0627\u0644\u0639\u064A\u0646\u0629 \u062F\u064A." }]);
     S.roboHint = ROBO_HINTS.hassan;
     await new Promise((res) => {
       const pr = S.prop({
@@ -10126,7 +10128,7 @@
       const im = IMG["glass-salt"];
       if (!im) return;
       const hh = 56, ww = im.width / im.height * hh;
-      [128, 272].forEach((gx) => ctx.drawImage(im, gx - ww / 2, 600 - hh, ww, hh));
+      [82, 178, 274, 370, 466].forEach((gx) => ctx.drawImage(im, gx - ww / 2, 558 - hh, ww, hh));
     };
     z.walkTo(426, 40);
     await S.say([{ who: "zain", audio: "zain-thirsty", text: "\u0623\u0646\u0627 \u0639\u0637\u0634\u0627\u0646! \u0643\u0648\u0628\u0627\u064A\u0627\u062A \u0643\u062A\u064A\u0631\u060C \u0647\u0634\u0631\u0628 \u0628\u0642\u0649!" }]);
