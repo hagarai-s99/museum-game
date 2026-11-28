@@ -43,3 +43,11 @@ body {
   text-align: center;
   direction: rtl;
 }
+@media (min-width: 521px) {
+  .mg-stage {
+    --mg-h: min(calc(100dvh - 120px), 880px);
+    height: var(--mg-h);
+    max-height: none;
+    width: calc(var(--mg-h) * 9 / 16);
+  }
+}

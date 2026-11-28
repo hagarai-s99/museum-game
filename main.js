@@ -7295,11 +7295,7 @@
     end: "assets/audio/1-start-theme-v2.mp3"
     // end of the game
   };
-  var END_OPTIONS = [
-    "assets/audio/final-applause-fanfare.mp3",
-    "assets/audio/final-applause-party.mp3",
-    "assets/audio/final-applause-march.mp3"
-  ];
+  var END_OPTIONS = [];
   var dirBase = () => {
     const u = new URL(location.href);
     u.pathname = u.pathname.replace(/[^/]*$/, "");
@@ -7320,6 +7316,7 @@
   var pending = [];
   function queueImage(key, src) {
     const im = new Image();
+    im.crossOrigin = "anonymous";
     im.decoding = "async";
     im.src = A(src);
     pending.push({ key, src, img: im });
@@ -7390,6 +7387,15 @@
     } catch (e) {
     }
   }
+  if (typeof window !== "undefined") {
+    window.addEventListener("pointerdown", () => {
+      try {
+        if (ACW.ctx && ACW.ctx.state !== "running") ACW.ctx.resume().catch(() => {
+        });
+      } catch (e) {
+      }
+    }, true);
+  }
   var bareKey = (p) => p.replace(/\?.*$/, "");
   async function fetchRaw(path) {
     const k = bareKey(path);
@@ -7445,6 +7451,9 @@
     src = null;
     listeners = {};
     stopped = false;
+    started = false;
+    startedAt = 0;
+    duration = 0;
     _stopped() {
       return this.stopped;
     }
@@ -7468,6 +7477,7 @@
         return;
       }
       this.src = src;
+      this.started = true;
       src.onended = () => {
         this.src = null;
         this._emit("ended");
@@ -7517,14 +7527,24 @@
           handle._emit("error");
           return;
         }
+        handle.startedAt = performance.now();
+        handle.duration = buf.duration;
         handle._attach(src);
       };
       if (c.state !== "running") {
+        let fired = false;
+        const once = () => {
+          if (!fired) {
+            fired = true;
+            begin();
+          }
+        };
         try {
-          c.resume().then(begin, begin);
+          c.resume().then(once, once);
         } catch (e) {
-          begin();
+          once();
         }
+        setTimeout(once, 1200);
       } else begin();
     };
     const k = bareKey(path);
@@ -7541,12 +7561,42 @@
     stopMusic();
     musicName = key;
     musicVol = vol;
+    if (key === "start") {
+      try {
+        const raw = RAW[bareKey(path)];
+        const url = raw ? URL.createObjectURL(new Blob([raw], { type: "audio/mpeg" })) : A(path);
+        const el = new Audio(url);
+        el.loop = loop;
+        el.volume = vol;
+        titleEl = el;
+        const pr = el.play();
+        if (pr && pr.catch) pr.catch(() => {
+          titleEl = null;
+          startWebMusic(path, loop, vol);
+        });
+        return;
+      } catch (e) {
+        titleEl = null;
+      }
+    }
+    startWebMusic(path, loop, vol);
+  }
+  var titleEl = null;
+  function startWebMusic(path, loop, vol) {
     const h = new ClipHandle();
     h.volume = vol;
     musicHandle = h;
     startClip(h, path, { loop, music: true });
   }
   function stopMusic() {
+    if (titleEl) {
+      try {
+        titleEl.pause();
+        titleEl.currentTime = 0;
+      } catch (e) {
+      }
+      titleEl = null;
+    }
     if (musicHandle) {
       try {
         musicHandle.pause();
@@ -7620,7 +7670,7 @@
     boy: { head: "boy-head", head2: "boy-head2", torso: "boy-torso", armL: "boy-armL", armR: "boy-armR", legL: "boy-legL", legR: "boy-legR" },
     girl: { head: "head", head2: "head2", torso: "torso", armL: "armL", armR: "armR", legL: "legL", legR: "legR" }
   };
-  var HEAD_DROP = { aunt: 0.022, girl: 0.048, layla: 0.046, auntcoat: 0.046 };
+  var HEAD_DROP = { aunt: 0.022, girl: 0.112, layla: 0.046, auntcoat: 0.046 };
   function playerParts() {
     const P = GAME.player;
     const g = P.gender === "girl";
@@ -7635,10 +7685,16 @@
     parts.head = headKey;
     parts.head2 = headKey;
     parts.side = [0, 1, 2, 3, 4].map((i) => `spr-${headKey}-${i}`);
+    const tone = Math.min(1, P.tone | 0);
+    if (g && P.head !== "hijab") parts.side = parts.side.map((k) => cutBand(k, 88, 98));
+    {
+      for (const k of ["head", "head2", "torso", "armL", "armR"]) parts[k] = toneKey(parts[k], tone);
+      parts.side = parts.side.map((k) => toneKey(k, tone));
+    }
     return parts;
   }
   var GAME = {
-    player: { name: "", gender: "boy", head: "cap", goggles: false, color: 0 },
+    player: { name: "", gender: "boy", head: "cap", goggles: false, color: 0, tone: 0 },
     stageIndex: 0
   };
   var FACE = {
@@ -7681,10 +7737,82 @@
     "aunt-head": "#f6b992",
     "aunt-head2": "#f6b992"
   };
+  var TONE_MUL = [[1, 1, 1], [0.88, 0.76, 0.66]];
+  var TONE_SWATCH = ["#f5b184", "#d58f62"];
   function skinFor(key) {
-    return SKIN_TONE[key] || "#f7b184";
+    const [base, t] = key.split("@");
+    const hex = SKIN_TONE[base] || "#f7b184";
+    const m = TONE_MUL[+t || 0];
+    const n = parseInt(hex.slice(1), 16);
+    const ch = [n >> 16 & 255, n >> 8 & 255, n & 255].map((v, i) => Math.round(v * m[i]));
+    return `rgb(${ch[0]},${ch[1]},${ch[2]})`;
   }
-  var Actor = class {
+  function cutBand(key, a, b) {
+    const src = IMG[key];
+    if (!src) return key;
+    const k = `${key}#c`;
+    if (IMG[k]) return k;
+    const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height;
+    if (!w || !h) return key;
+    const cv = document.createElement("canvas");
+    cv.width = w;
+    cv.height = h;
+    const x = cv.getContext("2d");
+    x.drawImage(src, 0, a, w, h - a, 0, 0 + 0, w, h - a);
+    x.clearRect(0, 0, w, h);
+    x.drawImage(src, 0, b, w, h - b, 0, b, w, h - b);
+    x.drawImage(src, 0, 0, w, a, 0, b - a, w, a);
+    cv.naturalWidth = w;
+    cv.naturalHeight = h;
+    cv.src = k;
+    IMG[k] = cv;
+    return k;
+  }
+  function toneKey(key, tone) {
+    if (!IMG[key]) return key;
+    const k = `${key}@${tone}`;
+    if (IMG[k]) return k;
+    const src = IMG[key];
+    const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height;
+    if (!w || !h) return key;
+    const cv = document.createElement("canvas");
+    cv.width = w;
+    cv.height = h;
+    const x = cv.getContext("2d");
+    x.drawImage(src, 0, 0);
+    try {
+      const d = x.getImageData(0, 0, w, h);
+      const px = d.data, m = TONE_MUL[tone];
+      for (let i = 0; i < px.length; i += 4) {
+        const r = px[i], g = px[i + 1], b = px[i + 2];
+        const row = Math.floor(i / 4 / w) / h;
+        if (key.includes("torso") && row > 0.22) continue;
+        if (/arm[LR]/.test(key) && row < 0.76) continue;
+        if (px[i + 3] < 8 || r < 150) continue;
+        const gr = g / r, br = b / r;
+        if (gr >= 0.58 && gr <= 0.82 && br >= 0.34 && br <= 0.72 && b < g) {
+          let g2 = g, b2 = b;
+          if (br < 0.52) {
+            const t = Math.min(1, (0.52 - br) / 0.1) * 0.8;
+            b2 = b + (r * 0.53 - b) * t;
+            g2 = g + (r * 0.71 - g) * t;
+          }
+          px[i] = r * m[0];
+          px[i + 1] = g2 * m[1];
+          px[i + 2] = b2 * m[2];
+        }
+      }
+      x.putImageData(d, 0, 0);
+    } catch (e) {
+      return key;
+    }
+    cv.naturalWidth = w;
+    cv.naturalHeight = h;
+    cv.src = k;
+    IMG[k] = cv;
+    return k;
+  }
+  var Actor = class _Actor {
     kind;
     parts;
     x;
@@ -7752,7 +7880,39 @@
         }
       }
     }
+    /* the speaker gets a soft glow that follows the figure's own outline: the
+     * figure is drawn on a scratch canvas, then drawn again with a blurred
+     * shadow, which a canvas shapes from the picture's own alpha */
     draw(ctx, tt) {
+      if (!this.talking) {
+        this.drawBody(ctx, tt);
+        return;
+      }
+      let off = _Actor._off;
+      if (!off) off = _Actor._off = document.createElement("canvas");
+      const cv = ctx.canvas;
+      if (off.width !== cv.width || off.height !== cv.height) {
+        off.width = cv.width;
+        off.height = cv.height;
+      }
+      const octx = off.getContext("2d");
+      octx.setTransform(1, 0, 0, 1, 0, 0);
+      octx.clearRect(0, 0, off.width, off.height);
+      const tr = ctx.getTransform();
+      octx.setTransform(tr);
+      this.drawBody(octx, tt);
+      const pulse = 0.5 + 0.5 * Math.sin(tt * 4.2);
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      const k = tr.a || 1;
+      ctx.shadowColor = "rgba(255,214,110,0.95)";
+      ctx.shadowBlur = (16 + 14 * pulse) * k;
+      ctx.drawImage(off, 0, 0);
+      ctx.shadowBlur = (8 + 6 * pulse) * k;
+      ctx.drawImage(off, 0, 0);
+      ctx.restore();
+    }
+    drawBody(ctx, tt) {
       const P = this.partsResolved;
       const head = IMG[P.head];
       const torso = IMG[P.torso];
@@ -7785,30 +7945,9 @@
       const swing = Math.sin(p) * walkAmp;
       const still = !this.walking && this.pose !== "walk";
       const armA = (this.walking ? swing * 0.3 : 0.135 + Math.sin(tt * 1.2 + this.x * 0.03) * 0.016) * (RIG && RIG.sway != null ? RIG.sway : 1);
-      const bob = -Math.abs(Math.sin(p)) * 4 * walkAmp + Math.sin(tt * 1.7 + this.x) * 1.2;
+      const bob = -Math.abs(Math.sin(p)) * 4 * walkAmp + Math.sin(tt * 1.7 + this.x) * 1.2 + this.bobExtra;
       const breath = 1 + Math.sin(tt * 1.6 + this.x * 0.1) * 6e-3;
       const talkBob = this.talking ? -Math.abs(Math.sin(this.t * 9)) * 2 : 0;
-      if (this.talking) {
-        const cy = this.y - this.height * 0.52;
-        const pulse = 0.82 + Math.sin(tt * 4.2) * 0.18;
-        const rx = this.height * 0.44 * pulse, ry = this.height * 0.56 * pulse;
-        const gr = ctx.createRadialGradient(this.x, cy, this.height * 0.05, this.x, cy, rx);
-        gr.addColorStop(0, "rgba(255,226,150,.55)");
-        gr.addColorStop(0.5, "rgba(255,196,96,.26)");
-        gr.addColorStop(1, "rgba(255,180,80,0)");
-        ctx.save();
-        ctx.globalAlpha = this.alpha;
-        ctx.fillStyle = gr;
-        ctx.beginPath();
-        ctx.ellipse(this.x, cy, rx, ry, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "rgba(255,214,120," + (0.35 + 0.25 * pulse) + ")";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.ellipse(this.x, cy, rx * 0.92, ry * 0.92, 0, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
       ctx.save();
       ctx.globalAlpha = 0.2 * this.alpha;
       ctx.fillStyle = "#000";
@@ -7919,6 +8058,34 @@
     ctx.arcTo(x, y, x + w, y, rr);
     ctx.closePath();
   }
+  function softGlow(ctx, x, y, rx, ry, t, color = "255,211,107") {
+    const pul = 0.5 + 0.5 * Math.sin(t * 4);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(1, ry / rx);
+    const gr = ctx.createRadialGradient(0, 0, rx * 0.15, 0, 0, rx * (1 + 0.06 * pul));
+    gr.addColorStop(0, `rgba(${color},${0.38 + 0.2 * pul})`);
+    gr.addColorStop(0.6, `rgba(${color},${0.18 + 0.1 * pul})`);
+    gr.addColorStop(1, `rgba(${color},0)`);
+    ctx.fillStyle = gr;
+    ctx.beginPath();
+    ctx.arc(0, 0, rx * (1 + 0.06 * pul), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  function shapeGlow(ctx, x, y, w, h, t, rad = 18) {
+    const pul = 0.5 + 0.5 * Math.sin(t * 4);
+    ctx.save();
+    ctx.shadowColor = "rgba(255,214,110,1)";
+    ctx.strokeStyle = `rgba(255,226,150,${0.55 + 0.3 * pul})`;
+    ctx.lineWidth = 3;
+    for (const b of [26 + 14 * pul, 10]) {
+      ctx.shadowBlur = b;
+      roundRect(ctx, x, y, w, h, rad);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
   function wrap(ctx, text2, maxW) {
     const words = String(text2).split(" ");
     const lines = [];
@@ -7951,6 +8118,7 @@
     ctx.restore();
   }
   var Stage = class {
+    manualTap = false;
     actors = [];
     hotspots = [];
     drags = [];
@@ -7974,6 +8142,7 @@
     hud = "";
     roboHint = null;
     roboT = 0;
+    onMissTap = null;
     toast = null;
     shakeT = 0;
     flashT = 0;
@@ -7999,6 +8168,7 @@
       this.hud = "";
       this.roboHint = null;
       this.roboT = 0;
+      this.onMissTap = null;
       this.toast = null;
       this.drag = null;
     }
@@ -8043,6 +8213,7 @@
       d.typed = 0;
       d.shown = "";
       d.hold = 0;
+      d.age = 0;
       d.audioEnded = true;
       d.audio = null;
       this.actors.forEach((a) => a.talking = false);
@@ -8063,8 +8234,11 @@
             duckMusic(false);
           });
           setTimeout(() => {
+            if (this.dialogue === d && d.audio && !d.audio.started && !d.audio._stopped()) d.audioEnded = true;
+          }, 2e4);
+          setTimeout(() => {
             if (this.dialogue === d) d.audioEnded = true;
-          }, 14e3);
+          }, 25e3);
         }
       }
     }
@@ -8075,6 +8249,8 @@
         d.typed = 1e9;
         return;
       }
+      if (d.audio && !d.audioEnded) return;
+      if (this.manualTap && (d.age || 0) < Math.max(3, (d.lines[d.i]?.text || "").length * 0.07) * 0.5) return;
       if (d.audio) {
         try {
           d.audio.pause();
@@ -8250,7 +8426,7 @@
         this.burst(best.x, best.y, "#ffe6a6", 10, 90);
         if (best.onTap) best.onTap();
         if (best.res) best.res();
-      }
+      } else if (this.onMissTap && !this.dialogue) this.onMissTap(p);
     }
     onMove(p) {
       this.pointer = p;
@@ -8309,9 +8485,13 @@
           d.typed += dt * 46;
           const n = Math.min(full.length, Math.floor(d.typed));
           d.shown = full.slice(0, n);
+          if (d.audio && !d.audioEnded && d.audio.startedAt && performance.now() - d.audio.startedAt > d.audio.duration * 1e3 + 1500) d.audioEnded = true;
+          d.age = (d.age || 0) + dt;
+          const floor = Math.max(3, full.length * 0.07);
           if (n >= full.length && d.audioEnded) {
             d.hold += dt;
-            if (d.hold > (d.audio ? 0.5 : 2.4)) this._nextLine();
+            const wait = this.manualTap ? d.audio ? 2.6 : 4 : d.audio ? 0.9 : 2.4;
+            if (d.hold > wait && d.age > floor) this._nextLine();
           }
         }
       }
@@ -8519,22 +8699,11 @@
       const t = this.time;
       for (const h of this.hotspots) {
         if (h.done && !h.keep) continue;
+        if (h.hidden && !(this.roboT > 0)) continue;
         const r = h.r || 60;
-        const pulse = 1 + Math.sin(t * 3.4) * 0.08;
-        ctx.save();
-        ctx.globalAlpha = 0.85;
-        ctx.strokeStyle = h.color || "#ffd36b";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(h.x, h.y, r * pulse, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.globalAlpha = 0.16;
-        ctx.fillStyle = h.color || "#ffd36b";
-        ctx.beginPath();
-        ctx.arc(h.x, h.y, r * pulse, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-        if (h.label) {
+        if (h.rect) shapeGlow(ctx, h.rect.x, h.rect.y, h.rect.w, h.rect.h, t, h.rect.r || 18);
+        else softGlow(ctx, h.x, h.y, r * 1.1, r * 0.95, t);
+        if (h.label && !h.hidden) {
           ctx.save();
           ctx.font = "700 17px Cairo, Tahoma, sans-serif";
           const w = ctx.measureText(h.label).width + 26;
@@ -8557,14 +8726,7 @@
         const y = pr.dragging ? this.pointer.y : pr.y;
         if (pr.zones && !pr.dragging && !pr.locked) {
           for (const z of pr.zones) {
-            ctx.save();
-            ctx.setLineDash([8, 8]);
-            ctx.strokeStyle = "rgba(217,130,43,.7)";
-            ctx.lineWidth = 2.5;
-            ctx.beginPath();
-            ctx.arc(z.x, z.y, (z.r || 70) * (1 + Math.sin(this.time * 3) * 0.03), 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.restore();
+            softGlow(ctx, z.x, z.y, (z.r || 70) * 1.05, (z.r || 70) * 0.95, this.time);
           }
         }
         if (pr.draw) pr.draw(ctx, x, y, !!pr.dragging);
@@ -8578,14 +8740,7 @@
         const y = dragging ? this.pointer.y : d.y;
         if (d.zones && !dragging) {
           for (const z of d.zones) {
-            ctx.save();
-            ctx.setLineDash([7, 7]);
-            ctx.strokeStyle = "rgba(217,130,43,.75)";
-            ctx.lineWidth = 2.5;
-            ctx.beginPath();
-            ctx.arc(z.x, z.y, (z.r || 70) * (1 + Math.sin(this.time * 3) * 0.04), 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.restore();
+            softGlow(ctx, z.x, z.y, (z.r || 70) * 1.05, (z.r || 70) * 0.95, this.time);
             if (z.label) text(ctx, z.label, z.x, z.y + (z.r || 70) + 18, { size: 16, align: "center", color: "#5a3a1c" });
           }
         }
@@ -8711,12 +8866,35 @@
       ctx.save();
       ctx.direction = "rtl";
       ctx.font = "700 22px Cairo, Tahoma, sans-serif";
-      const lines = wrap(ctx, d.shown, textRight - (px + 30));
+      let fs = 22, lh = 34;
+      let lines = wrap(ctx, d.shown, textRight - (px + 30));
+      const full = ln.text || d.shown;
+      for (const [f, h] of [[22, 34], [20, 30], [18, 27], [16, 24]]) {
+        fs = f;
+        lh = h;
+        ctx.font = `700 ${f}px Cairo, Tahoma, sans-serif`;
+        lines = wrap(ctx, full, textRight - (px + 30));
+        if (lines.length * h <= ph - 62 - 34) break;
+      }
+      ctx.font = `700 ${fs}px Cairo, Tahoma, sans-serif`;
+      lines = wrap(ctx, d.shown, textRight - (px + 30));
       ctx.restore();
       lines.forEach((l, i) => {
-        text(ctx, l, textRight, py + 62 + i * 34, { size: 22, color: who === "narr" ? "#ffe9c2" : "#fff8ec", weight: who === "narr" ? 400 : 700 });
+        text(ctx, l, textRight, py + 62 + i * lh, { size: fs, color: who === "narr" ? "#ffe9c2" : "#fff8ec", weight: who === "narr" ? 400 : 700 });
       });
-      if (d.typed >= (ln.text || "").length) {
+      if (this.manualTap) {
+        const ready = d.typed >= (ln.text || "").length && (!d.audio || d.audioEnded) && (d.age || 0) >= Math.max(3, (ln.text || "").length * 0.07) * 0.5;
+        ctx.save();
+        ctx.globalAlpha = ready ? 1 : 0.4;
+        roundRect(ctx, px + 16, py + ph - 52, 124, 40, 20);
+        ctx.fillStyle = ready ? "#ffc247" : "#8a6a30";
+        ctx.fill();
+        ctx.restore();
+        ctx.save();
+        ctx.globalAlpha = ready ? 1 : 0.55;
+        text(ctx, "\u062A\u0627\u0628\u0639  \u203A", px + 78, py + ph - 31, { size: 20, align: "center", color: "#2a1a08", weight: 900 });
+        ctx.restore();
+      } else if (d.typed >= (ln.text || "").length) {
         const a = 0.5 + Math.sin(this.time * 5) * 0.4;
         ctx.save();
         ctx.globalAlpha = a;
@@ -8749,7 +8927,12 @@
       ctx.strokeStyle = "#7fe8ff";
       ctx.lineWidth = 3;
       ctx.stroke();
-      text(ctx, "\u062A\u0644\u0645\u064A\u062D", cx, cy + r + 20, { size: 15, align: "center", color: "#bff3ff", shadow: 8 });
+      ctx.save();
+      ctx.fillStyle = "rgba(12,28,40,.82)";
+      roundRect(ctx, cx - 30, cy + r + 6, 60, 24, 12);
+      ctx.fill();
+      ctx.restore();
+      text(ctx, "\u062A\u0644\u0645\u064A\u062D", cx, cy + r + 19, { size: 15, align: "center", color: "#ffffff", weight: 900, shadow: 0 });
       if (this.roboT > 0) {
         ctx.save();
         ctx.direction = "rtl";
@@ -8830,6 +9013,8 @@
     "glass-leak"
   ];
   var VOICE_CLIPS = [
+    "zain-thirsty.mp3",
+    "aunt-wait.mp3",
     "1-start-theme-v2.mp3",
     "intro-narr.mp3",
     "intro-layla.mp3",
@@ -8841,6 +9026,8 @@
     "aunt-leak-intro2.mp3",
     "intro-player.mp3",
     "hassan-1.mp3",
+    "aunt-mural-intro.mp3",
+    "aunt-mural-lab.mp3",
     "aunt-cola-end.mp3",
     "aunt-leak-test.mp3",
     "aunt-leak-dissolved.mp3",
@@ -8885,6 +9072,9 @@
     "aunt-natron1.mp3",
     "aunt-natron2b.mp3",
     "aunt-natron3.mp3",
+    "aunt-natron-q.mp3",
+    "layla-natron-wrong2.mp3",
+    "aunt-natron3b.mp3",
     "aunt-natron5.mp3",
     "aunt-safety-grab.mp3",
     "aunt-safety-ok.mp3",
@@ -8904,6 +9094,7 @@
     "layla-limit1.mp3",
     "layla-limit2.mp3",
     "layla-look.mp3",
+    "layla-litmus-both.mp3",
     "layla-mural1.mp3",
     "layla-mural3.mp3",
     "layla-mural4.mp3",
@@ -8915,6 +9106,7 @@
     "layla-solve-ok.mp3",
     "layla-solve-wrong.mp3",
     "layla-solve1.mp3",
+    "layla-decision-q.mp3",
     "narr-end.mp3",
     "zain-acid.mp3",
     "zain-cafe3.mp3",
@@ -8975,6 +9167,7 @@
     running = false;
     await curtain();
     S.reset();
+    S.manualTap = name === "intro";
     S.roboHint = ROBO_HINTS[name] || null;
     running = true;
     fn().catch((e) => console.error(e));
@@ -9032,7 +9225,7 @@
       input.style.height = "5.9%";
       input.value = P.name || "";
     }
-    const card = { x: 288, y: 52, w: 238, h: 472 };
+    const card = { x: 288, y: 52, w: 238, h: 450 };
     S.onUpdate = (dt) => {
       if (me.pose === "walk") {
         if (Math.abs(me.x - me.targetX) < 3) me.targetX = me.x > 168 ? 86 : 250;
@@ -9049,7 +9242,20 @@
       text(ctx, "\u0648\u0644\u062F \u0648\u0644\u0627 \u0628\u0646\u062A\u061F", 514, 176, { size: 18, color: "#ffe6b8" });
       text(ctx, "\u0627\u0644\u0634\u0643\u0644", 514, 260, { size: 18, color: "#ffe6b8" });
       text(ctx, "\u0644\u0648\u0646 \u0627\u0644\u0647\u0648\u062F\u064A", 514, 366, { size: 18, color: "#ffe6b8" });
-      text(ctx, "\u0627\u0644\u0633\u0644\u0627\u0645\u0629", 514, 430, { size: 18, color: "#ffe6b8" });
+      text(ctx, "\u0644\u0648\u0646 \u0627\u0644\u0628\u0634\u0631\u0629", 514, 424, { size: 18, color: "#ffe6b8" });
+      for (let i = 0; i < 2; i++) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(372 + i * 40, 456, 15, 0, Math.PI * 2);
+        ctx.fillStyle = TONE_SWATCH[i];
+        ctx.fill();
+        if ((P.tone | 0) === i) {
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = "#fff";
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
       const cols = ["#3d7ee0", "#ef6f9a", "#59c46a", "#9a6fe0", "#d8a23a"];
       for (let i = 0; i < 5; i++) {
         const x = 372 + i * 30;
@@ -9092,9 +9298,12 @@
         P.color = i;
       } });
     }
-    S.button({ x: 300, y: 442, w: 212, h: 46, label: "\u0646\u0638\u0627\u0631\u0629 \u0648\u0627\u0642\u064A\u0629", keep: true, size: 17, onTap: () => {
-      P.goggles = !P.goggles;
-    } });
+    for (let i = 0; i < 2; i++) {
+      S.button({ x: 353 + i * 40, y: 437, w: 36, h: 36, label: "", kind: "ghost", keep: true, onTap: () => {
+        P.tone = i;
+      } });
+    }
+    P.goggles = false;
     const poses = [
       { label: "\u0645\u0634\u064A", pose: "walk" },
       { label: "\u0648\u0642\u0648\u0641", pose: "stand" }
@@ -9113,9 +9322,14 @@
         if (b.pose === "stand") me.targetX = 168;
       }
     }));
-    await S.button({ x: 130, y: 806, w: 280, h: 66, label: "\u064A\u0644\u0627 \u0628\u064A\u0646\u0627", size: 25 });
+    for (; ; ) {
+      await S.button({ x: 130, y: 806, w: 280, h: 66, label: "\u064A\u0644\u0627 \u0628\u064A\u0646\u0627", size: 25 });
+      if (input) P.name = (input.value || "").trim();
+      if (P.name) break;
+      S.shake(0.25);
+      S.toastMsg("\u0627\u0643\u062A\u0628 \u0627\u0633\u0645\u0643 \u0627\u0644\u0623\u0648\u0644", 1600);
+    }
     if (input) input.style.display = "none";
-    if (!P.name) P.name = "\u0635\u0627\u062D\u0628\u0646\u0627";
     GAME.stageIndex = 0;
     GAME.hassanDone = false;
     go("intro");
@@ -9197,6 +9411,7 @@
       text(ctx, "\u0631\u0648\u0628\u0648", rx, ry - r - 32, { size: 19, align: "center", weight: 900, color: on ? "#06222b" : "#bff3ff" });
     };
     await S.say([
+      { who: "narr", audio: "aunt-map", text: "\u0627\u0644\u0645\u062A\u062D\u0641 \u0642\u0627\u0641\u0644 \u0644\u0644\u0632\u0648\u0627\u0631 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629. \u062E\u0627\u0644\u062A\u0648 \u0633\u0644\u0645\u0649 \u062C\u0648\u0647 \u0628\u062A\u0634\u062A\u063A\u0644\u060C \u0648\u0623\u0646\u062A \u062C\u0627\u064A \u0645\u0639 \u0632\u064A\u0646 \u0648\u0644\u064A\u0644\u0649." },
       { who: "narr", audio: "intro-narr", text: "\u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629 \u0647\u0646\u0632\u0648\u0631 \u062E\u0627\u0644\u062A\u0648 \u0633\u0644\u0645\u0649 \u0641\u064A \u0627\u0644\u0645\u062A\u062D\u0641. \u0648\u0642\u0628\u0644 \u0645\u0627 \u0646\u0628\u062F\u0623\u060C \u062A\u0639\u0627\u0644\u0648\u0627 \u0646\u062A\u0639\u0631\u0641 \u0639\u0644\u0649 \u0627\u0644\u0641\u0631\u064A\u0642." },
       { who: "layla", audio: "intro-layla", text: "\u0623\u0646\u0627 \u0644\u064A\u0644\u0649. \u0628\u062D\u0628 \u0623\u0631\u062A\u0628 \u0627\u0644\u0645\u0639\u0644\u0648\u0645\u0627\u062A \u0648\u0623\u062A\u0623\u0643\u062F \u0645\u0646\u0647\u0627 \u0642\u0628\u0644 \u0645\u0627 \u0623\u0642\u0648\u0644 \u0631\u0623\u064A\u064A." },
       { who: "zain", audio: "intro-zain", text: "\u0648\u0623\u0646\u0627 \u0632\u064A\u0646! \u0628\u062D\u0628 \u0623\u062C\u0631\u0628 \u0623\u064A \u062D\u0627\u062C\u0629\u060C \u0648\u0633\u0627\u0639\u0627\u062A \u062D\u0627\u062C\u0627\u062A \u0628\u062A\u062A\u0643\u0633\u0631. \u0628\u0633 \u0628\u062A\u0639\u0644\u0645!" },
@@ -9257,20 +9472,26 @@
         ctx.fill();
         ctx.translate(420, base + bob);
         ctx.rotate(sway * Math.PI / 180);
-        ctx.drawImage(im, -w2 / 2, -h, w2, h);
         const sd = S.dialogue;
-        const talk = sd && sd.lines[Math.max(0, sd.i)] && sd.lines[Math.max(0, sd.i)].who === "hassan" && !sd.audioEnded;
-        if (talk) {
-          const open = 0.25 + 0.75 * Math.abs(Math.sin(t * 13)) * (0.6 + 0.4 * Math.abs(Math.sin(t * 5.3)));
-          const mx = -w2 / 2 + 0.542 * w2, my = -h + 0.178 * h;
-          ctx.fillStyle = "#4a1712";
+        const cur = sd ? sd.lines[Math.max(0, sd.i)] : null;
+        const speaking = !!(cur && cur.who === "hassan" && sd && (sd.audio && !sd.audioEnded || sd.typed < (cur.text || "").length));
+        ctx.drawImage(im, -w2 / 2, -h, w2, h);
+        if (speaking) {
+          const sc = h / im.height, iw = im.width, ih = im.height;
+          const open = Math.abs(Math.sin(t * 9.5)) * (0.55 + 0.45 * Math.abs(Math.sin(t * 3.1)));
+          const sx = (v) => -w2 / 2 + v * (w2 / iw), sy = (v) => -h + v * sc;
+          ctx.save();
           ctx.beginPath();
-          ctx.ellipse(mx, my + 3 * open, w2 * 0.045, h * 95e-4 + h * 0.016 * open, 0, 0, Math.PI * 2);
+          ctx.ellipse(sx(187), sy(106), 19 * (w2 / iw) * (0.7 + 0.3 * open), (2 + 9 * open) * sc, 0, 0, Math.PI * 2);
+          ctx.fillStyle = "#35120d";
           ctx.fill();
-          ctx.fillStyle = "#c8605a";
+          ctx.clip();
           ctx.beginPath();
-          ctx.ellipse(mx, my + 3 * open + h * 0.01 * open, w2 * 0.028, h * 6e-3 * open + 0.5, 0, 0, Math.PI * 2);
+          ctx.ellipse(sx(187), sy(112.5 + 2.5 * open), 10 * (w2 / iw), 4.2 * sc * open, 0, 0, Math.PI * 2);
+          ctx.fillStyle = "#c4584f";
           ctx.fill();
+          ctx.restore();
+          ctx.drawImage(im, 150, 88, 72, 18.5, sx(150), sy(88), 72 * (w2 / iw), 18.5 * sc);
         }
         ctx.restore();
       }
@@ -9339,14 +9560,14 @@
     { id: "safety", label: "\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0633\u0644\u0627\u0645\u0629", x: 0.3, y: 0.43 },
     { id: "illus", label: "\u0642\u0627\u0639\u0629 \u0627\u0644\u0631\u0633\u0648\u0645", x: 0.78, y: 0.45 }
   ];
-  var ROUTE = ["cafe", "lab", "mural", "lab", "mural", "illus"];
+  var ROUTE = ["cafe", "mural", "lab", "lab", "mural", "illus"];
   function markPos(m) {
     return { x: m.x * VW, y: 240 + m.y * 720 };
   }
   async function mapScene() {
     S.setBg("bg-map", 0.3);
     const step = GAME.stageIndex;
-    const target = step === 1 && !GAME.hassanDone ? "hassan" : ROUTE[Math.min(step, ROUTE.length - 1)];
+    const target = step === 2 && !GAME.hassanDone ? "hassan" : ROUTE[Math.min(step, ROUTE.length - 1)];
     title("\u062E\u0631\u064A\u0637\u0629 \u0627\u0644\u0645\u062A\u062D\u0641");
     const p = S.add("player", { x: VW / 2 - 176, y: 812, height: 288, facing: 1 });
     const z = S.add("zain", { x: VW / 2, y: 816, height: 284, facing: -1 });
@@ -9356,7 +9577,6 @@
     l.targetX = l.x;
     if (step === 0) {
       await S.say([
-        { who: "narr", audio: "aunt-map", text: "\u0627\u0644\u0645\u062A\u062D\u0641 \u0642\u0627\u0641\u0644 \u0644\u0644\u0632\u0648\u0627\u0631 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629. \u062E\u0627\u0644\u062A\u0648 \u0633\u0644\u0645\u0649 \u062C\u0648\u0647 \u0628\u062A\u0634\u062A\u063A\u0644\u060C \u0648\u0623\u0646\u062A \u062C\u0627\u064A \u0645\u0639 \u0632\u064A\u0646 \u0648\u0644\u064A\u0644\u0649." },
         { who: "zain", audio: "zain-map", text: "\u0628\u0635\u0651 \u0639\u0644\u0649 \u0627\u0644\u062E\u0631\u064A\u0637\u0629. \u0646\u0628\u062F\u0623 \u0645\u0646\u064A\u0646\u061F" },
         { who: "layla", audio: "layla-map", text: "\u0645\u0646 \u0627\u0644\u0643\u0627\u0641\u064A\u0647 \u0627\u0644\u0623\u0648\u0644\u060C \u0648\u0628\u0639\u062F\u0647\u0627 \u0646\u0631\u0648\u062D \u0644\u062E\u0627\u0644\u062A\u0648." }
       ]);
@@ -9415,7 +9635,7 @@
     await S.tapTarget({ x: pos.x, y: pos.y, r: 56, label: "\u0631\u0648\u062D \u0647\u0646\u0627", color: "#ffd36b", labelAbove: true });
     sfx("stage");
     title("\u062E\u0631\u064A\u0637\u0629 \u0627\u0644\u0645\u062A\u062D\u0641");
-    const dest = target === "cafe" ? "cafe" : target === "hassan" ? "hassan" : target === "lab" ? step === 1 ? "safety" : "litmus" : target === "mural" ? step === 2 ? "mural" : "decision" : "natron";
+    const dest = target === "cafe" ? "cafe" : target === "hassan" ? "hassan" : target === "lab" ? step <= 2 ? "safety" : "litmus" : target === "mural" ? step === 1 ? "mural" : "decision" : "natron";
     go(dest);
   }
   function drawGlass(ctx, x, y, fill = 0) {
@@ -9461,17 +9681,15 @@
   function drawSpoon(ctx, x, y, tilt = 0) {
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(-0.3 + tilt);
-    roundRect(ctx, -6, -150, 12, 170, 6);
+    ctx.rotate(-0.06 + tilt);
+    roundRect(ctx, -5, -150, 10, 150, 5);
     ctx.fillStyle = "rgba(226,232,240,.95)";
     ctx.fill();
     ctx.strokeStyle = "#9aa7b4";
     ctx.lineWidth = 2.5;
-    roundRect(ctx, -6, -150, 12, 170, 6);
     ctx.stroke();
     ctx.beginPath();
-    ctx.ellipse(0, 30, 20, 26, 0, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(226,232,240,.95)";
+    ctx.ellipse(0, 0, 15, 20, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
     ctx.restore();
@@ -9543,7 +9761,7 @@
     await S.say([
       { who: "layla", audio: "layla-cafe1", text: "\u0647\u0644 \u0644\u0633\u0647 \u0641\u064A \u0645\u0643\u0627\u0644\u0645\u062A\u0647\u0627\u061F \u062A\u0639\u0627\u0644\u0648\u0627 \u0646\u0639\u0645\u0644 \u0643\u0648\u0628\u0627\u064A\u0629 \u0645\u064A\u0627\u0647 \u0628\u0633\u0643\u0631. \u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u0627\u0644\u0623\u0631\u0636 \u0642\u062F\u0627\u0645 \u0627\u0644\u0643\u0627\u0648\u0646\u062A\u0631." }
     ]);
-    await S.tapTarget({ x: 330, y: 690, r: 100, label: "\u0631\u0648\u062D \u0644\u0644\u0643\u0627\u0648\u0646\u062A\u0631" });
+    await S.tapTarget({ x: 462, y: 800, r: 62, label: "\u0631\u0648\u062D \u0644\u0644\u0643\u0627\u0648\u0646\u062A\u0631" });
     await walkGroup([[p, 180], [z, 315], [l, 450]], 5);
     S.actors = [];
     S.setBg("bg-cafe", 0.62);
@@ -9630,7 +9848,10 @@
       }
       if (state === "stirred") drawCubes(ctx, cx, cy + 70, 4, Math.max(0, stirring / 1.8) * 0.55);
       if (state !== "empty") {
-        drawSpoon(ctx, cx + 30, cy - 4, stirring > 0 ? Math.sin(S.time * 14) * 0.18 : 0);
+        {
+          const st = stirring > 0 ? S.time * 11 : 0;
+          drawSpoon(ctx, cx + (stirring > 0 ? Math.cos(st) * 16 : 0), cy + 34 + (stirring > 0 ? Math.sin(st) * 6 : 0), stirring > 0 ? Math.cos(st) * 0.12 : 0);
+        }
       }
       if (question) text(ctx, question, cx, 150, { size: 20, align: "center", color: "#2a1a0c" });
     };
@@ -9729,7 +9950,16 @@
     l.targetX = l.x;
     z.targetX = z.x;
     await S.say([
-      { who: "aunt", audio: "aunt-map", text: "\u062C\u0627\u0647\u0632\u064A\u0646\u061F \u0646\u0631\u0648\u062D \u0627\u0644\u0645\u0639\u0645\u0644\u061F" },
+      { who: "aunt", audio: "aunt-map", text: "\u062C\u0627\u0647\u0632\u064A\u0646\u061F \u0646\u0631\u0648\u062D \u0627\u0644\u0645\u0639\u0645\u0644\u061F" }
+    ]);
+    z.walkTo(426, 40);
+    await S.say([{ who: "zain", audio: "zain-thirsty", text: "\u0623\u0646\u0627 \u0639\u0637\u0634\u0627\u0646! \u0643\u0648\u0628\u0627\u064A\u0627\u062A \u0643\u062A\u064A\u0631\u060C \u0647\u0634\u0631\u0628 \u0628\u0642\u0649!" }]);
+    const stopSay = S.say([{ who: "aunt", audio: "aunt-wait", text: "\u0644\u0623.. \u0627\u0633\u062A\u0646\u0649!!" }]);
+    z.targetX = z.x;
+    await stopSay;
+    await z.walkTo(486, 150);
+    z.facing = -1;
+    await S.say([
       { who: "aunt", audio: "aunt-safety1", text: "\u0642\u0628\u0644 \u0623\u064A \u062A\u062C\u0631\u0628\u0629\u060C \u0627\u062E\u062A\u0627\u0631 \u0627\u0644\u0644\u064A \u0628\u0646\u0639\u0645\u0644\u0647 \u0639\u0634\u0627\u0646 \u0646\u0643\u0648\u0646 \u0641\u064A \u0623\u0645\u0627\u0646." }
     ]);
     S.actors = [];
@@ -9763,7 +9993,20 @@
       }
     ];
     const state = {};
+    let alertOn = false;
     S.onDraw = (ctx) => {
+      if (alertOn) {
+        if (!GAME.player.goggles) {
+          roundRect(ctx, 60, 150, 420, 70, 20);
+          ctx.fillStyle = "rgba(18,11,6,.88)";
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = "#ffd36b";
+          ctx.stroke();
+          text(ctx, "\u0627\u0644\u0628\u0633 \u0646\u0636\u0627\u0631\u0629 \u0627\u0644\u0633\u0644\u0627\u0645\u0629", 270, 186, { size: 26, align: "center", weight: 900, color: "#ffe6b8" });
+        }
+        return;
+      }
       for (const t of tiles) {
         const st = state[t.id];
         roundRect(ctx, t.x, t.y, t.w, t.h, 20);
@@ -9806,10 +10049,23 @@
       });
     }
     sfx("success");
+    alertOn = true;
+    S.panel = null;
+    S.actors = [a, p, l, z];
+    await new Promise((res) => {
+      S.button({ x: 135, y: 800, w: 270, h: 64, label: "\u0627\u0644\u0628\u0633 \u0627\u0644\u0646\u0636\u0627\u0631\u0629", size: 22, onTap: () => {
+        S.buttons = [];
+        res();
+      } });
+    });
     GAME.player.goggles = true;
+    S.burst(p.x, p.y - 220, "#ffe6a6", 18, 120);
+    sfx("success");
+    await S.wait(900);
+    alertOn = false;
     await S.say([{ who: "aunt", audio: "aunt-safety-ok", text: "\u0645\u0645\u062A\u0627\u0632\u060C \u0643\u0644 \u0639\u064A\u0646\u0629 \u0628\u0634\u0631\u064A\u0637 \u0623\u062D\u0645\u0631 \u0648\u0623\u0632\u0631\u0642 \u062C\u062F\u0627\u062F \u0648\u0645\u0627 \u0628\u0646\u0639\u064A\u062F\u0634 \u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0634\u0631\u064A\u0637." }]);
-    GAME.stageIndex = 2;
-    go("map");
+    GAME.stageIndex = 3;
+    go("litmus");
   }
   async function muralScene() {
     S.setBg("bg-mural", 0.18, 1, 1.22, -40);
@@ -9821,9 +10077,10 @@
     l.targetX = l.x;
     z.targetX = z.x;
     await S.say([
+      { who: "aunt", audio: "aunt-mural-intro", text: "\u062A\u0639\u0627\u0644\u0648\u0627 \u0623\u0648\u0631\u064A\u0643\u0645 \u0627\u0644\u062C\u062F\u0627\u0631\u064A\u0629 \u0627\u0644\u0644\u064A \u0628\u0646\u0631\u0645\u0645\u0647\u0627." },
       { who: "layla", audio: "layla-mural1", text: "\u062F\u064A \u0642\u0627\u0639\u0629 \u0627\u0644\u062C\u062F\u0627\u0631\u064A\u0627\u062A\u060C \u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u0627\u0644\u0623\u0631\u0636 \u0642\u062F\u0627\u0645 \u0627\u0644\u0644\u0648\u062D\u0629." }
     ]);
-    await S.tapTarget({ x: 270, y: 760, r: 90, label: "\u0631\u0648\u062D \u0644\u0644\u0648\u062D\u0629" });
+    await S.tapTarget({ x: 166, y: 846, r: 42, label: "\u062F\u0648\u0633 \u0639\u0644\u0649 \u0627\u0644\u0623\u0631\u0636" });
     l.x = l.targetX = 270;
     z.x = z.targetX = 440;
     await S.walkTo(p, 110);
@@ -9831,9 +10088,9 @@
       { who: "zain", audio: "zain-mural2", text: "\u0628\u0635\u0651 \u0643\u0648\u064A\u0633\u060C \u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u0627\u0644\u062B\u0644\u0627\u062B \u062D\u0627\u062C\u0627\u062A \u0627\u0644\u0644\u064A \u0634\u0627\u064A\u0641\u0647\u0627 \u063A\u0631\u064A\u0628\u0629 \u0641\u064A \u0627\u0644\u0644\u0648\u062D\u0629." }
     ]);
     const clues = [
-      { id: "drip", x: 462, y: 372, r: 62, label: "\u0646\u0642\u0637 \u0645\u064A\u0627\u0647", who: "layla", audio: "layla-mural5", text: "\u0646\u0642\u0637 \u0645\u064A\u0627\u0647 \u0628\u062A\u0646\u0632\u0644 \u062A\u062D\u062A \u0648\u0635\u0644\u0629 \u0627\u0644\u0645\u0627\u0633\u0648\u0631\u0629. \u0627\u0644\u0645\u064A\u0629 \u0645\u0634 \u062C\u0627\u064A\u0629 \u0645\u0646 \u0627\u0644\u062C\u062F\u0627\u0631\u064A\u0629\u060C \u062F\u064A \u0628\u062A\u0628\u0644\u0644 \u0627\u0644\u062D\u064A\u0637\u0629 \u0627\u0644\u0644\u064A \u0648\u0631\u0627\u0647\u0627." },
-      { id: "wet", x: 300, y: 432, r: 62, label: "\u0628\u0642\u0639\u0629 \u0645\u0628\u0644\u0648\u0644\u0629", who: "layla", audio: "layla-mural4", text: "\u0627\u0644\u062D\u064A\u0637\u0629 \u062A\u062D\u062A\u0647\u0627 \u063A\u0627\u0645\u0642\u0629 \u0648\u0645\u0628\u0644\u0648\u0644\u0629." },
-      { id: "crust", x: 200, y: 404, r: 66, label: "\u0642\u0634\u0631\u0629 \u0628\u064A\u0636\u0627", who: "zain", audio: "zain-mural3b", text: "\u0647\u0648 \u062D\u062F \u0648\u0642\u0639 \u0644\u0628\u0646 \u0639\u0644\u0649 \u0627\u0644\u0631\u0633\u0645\u0629\u061F" }
+      { id: "drip", x: 462, y: 372, r: 62, rect: { x: 424, y: 326, w: 82, h: 104, r: 22 }, label: "\u0646\u0642\u0637 \u0645\u064A\u0627\u0647", who: "layla", audio: "layla-mural5", text: "\u0646\u0642\u0637 \u0645\u064A\u0627\u0647 \u0628\u062A\u0646\u0632\u0644 \u062A\u062D\u062A \u0648\u0635\u0644\u0629 \u0627\u0644\u0645\u0627\u0633\u0648\u0631\u0629. \u0627\u0644\u0645\u064A\u0629 \u0645\u0634 \u062C\u0627\u064A\u0629 \u0645\u0646 \u0627\u0644\u062C\u062F\u0627\u0631\u064A\u0629\u060C \u062F\u064A \u0628\u062A\u0628\u0644\u0644 \u0627\u0644\u062D\u064A\u0637\u0629 \u0627\u0644\u0644\u064A \u0648\u0631\u0627\u0647\u0627." },
+      { id: "wet", x: 300, y: 432, r: 62, rect: { x: 248, y: 396, w: 104, h: 76, r: 26 }, label: "\u0628\u0642\u0639\u0629 \u0645\u0628\u0644\u0648\u0644\u0629", who: "layla", audio: "layla-mural4", text: "\u0627\u0644\u062D\u064A\u0637\u0629 \u062A\u062D\u062A\u0647\u0627 \u063A\u0627\u0645\u0642\u0629 \u0648\u0645\u0628\u0644\u0648\u0644\u0629." },
+      { id: "crust", x: 200, y: 404, r: 66, rect: { x: 152, y: 368, w: 98, h: 74, r: 24 }, label: "\u0642\u0634\u0631\u0629 \u0628\u064A\u0636\u0627", who: "zain", audio: "zain-mural3b", text: "\u0647\u0648 \u062D\u062F \u0648\u0642\u0639 \u0644\u0628\u0646 \u0639\u0644\u0649 \u0627\u0644\u0631\u0633\u0645\u0629\u061F" }
     ];
     const found = {};
     S.onDraw = (ctx) => {
@@ -9851,22 +10108,98 @@
         i++;
       }
     };
-    for (const c of clues) {
-      await S.tapTarget({ x: c.x, y: c.y, r: c.r, label: c.label, onTap: () => {
+    const queue = [];
+    clues.forEach((c) => {
+      S.tapTarget({ x: c.x, y: c.y, r: c.r, hidden: true, rect: c.rect, onTap: () => {
         found[c.id] = true;
         S.burst(c.x, c.y, "#ffe6a6", 14, 100);
+        queue.push(c);
       } });
-      await S.say([{ who: c.who, audio: c.audio, text: c.text }]);
+    });
+    let wrong = 0;
+    S.onMissTap = () => {
+      wrong++;
+      if (wrong >= 3) {
+        wrong = 0;
+        S.toastMsg("\u0645\u0634 \u0647\u0646\u0627. \u0631\u0648\u0628\u0648 \u0639\u0646\u062F\u0647 \u062A\u0644\u0645\u064A\u062D \u0644\u0643", 2200);
+        S.roboT = 7;
+      }
+    };
+    let got = 0, idleFrom = S.time, nudged = false;
+    while (got < clues.length) {
+      if (queue.length) {
+        const c = queue.shift();
+        await S.say([{ who: c.who, audio: c.audio, text: c.text }]);
+        got++;
+        idleFrom = S.time;
+        nudged = false;
+        continue;
+      }
+      if (!nudged && S.time - idleFrom >= 7) {
+        nudged = true;
+        await S.say([{ who: "zain", text: "\u062D\u0627\u0633\u0633 \u0628\u062D\u0627\u062C\u0629 \u063A\u0631\u064A\u0628\u0629\u061F \u0627\u0633\u0623\u0644 \u0631\u0648\u0628\u0648." }]);
+        idleFrom = S.time;
+        continue;
+      }
+      await S.wait(80);
     }
+    S.onMissTap = null;
     await S.say([
       { who: "aunt", audio: "aunt-mural3c", text: "\u0645\u0634 \u0647\u0646\u062D\u0643\u0645 \u0645\u0646 \u0627\u0644\u0634\u0643\u0644\u060C \u0646\u062C\u0645\u0639 \u0623\u062F\u0644\u0629." },
       { who: "layla", audio: "layla-mural6", text: "\u062B\u0644\u0627\u062B \u0645\u0644\u0627\u062D\u0638\u0627\u062A: \u0645\u0627\u0633\u0648\u0631\u0629 \u0628\u062A\u0646\u0642\u0637\u060C \u062D\u064A\u0637\u0629 \u0645\u0628\u0644\u0648\u0644\u0629\u060C \u0648\u0642\u0634\u0631\u0629 \u0628\u064A\u0636\u0627\u0621. \u0646\u062C\u0645\u0639 \u0623\u062F\u0644\u0629 \u0648\u0646\u062E\u062A\u0628\u0631 \u0641\u064A \u0627\u0644\u0645\u0639\u0645\u0644." }
     ]);
+    await S.say([{ who: "aunt", audio: "aunt-mural-lab", text: "\u0647\u0646\u0627\u062E\u062F \u0639\u064A\u0646\u0629 \u0645\u0646 \u0627\u0644\u062A\u0633\u0631\u064A\u0628 \u0648\u0646\u0631\u0648\u062D \u0627\u0644\u0645\u0639\u0645\u0644. \u0628\u0633 \u0627\u0644\u0623\u0648\u0644 \u0646\u0639\u062F\u0651\u064A \u0639\u0644\u0649 \u0639\u0645 \u062D\u0633\u0646 \u0646\u0627\u062E\u062F \u0645\u0646\u0647 \u0639\u064A\u0646\u0629 \u0627\u0644\u0635\u0627\u0628\u0648\u0646." }]);
     sfx("success");
-    GAME.stageIndex = 3;
+    GAME.stageIndex = 2;
     go("map");
   }
   var PRED = ["\u062D\u0645\u0636\u064A", "\u0645\u062A\u0639\u0627\u062F\u0644", "\u0642\u0644\u0648\u064A"];
+  function lerpHex(a, b, k) {
+    const f = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    const A1 = f(a), B1 = f(b);
+    return "rgb(" + A1.map((v, i) => Math.round(v + (B1[i] - v) * k)).join(",") + ")";
+  }
+  function drawDipStrips(ctx, x, y, dragging, pr, strips) {
+    const w = 32, h = 84, WL = 262;
+    const dropped = pr.dropAt != null;
+    const k = dropped ? Math.min(1, Math.max(0, (S.time - pr.dropAt - 0.8) / 4.6)) : 0;
+    let yy = y;
+    if (dropped) {
+      const d = Math.min(1, (S.time - pr.dropAt) / 0.8);
+      yy = 212 + 50 * (1 - Math.pow(1 - d, 2));
+    }
+    ctx.save();
+    if (dragging) {
+      ctx.shadowColor = "rgba(0,0,0,.35)";
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 6;
+    }
+    strips.forEach((st) => {
+      const sx = x + st.dx - w / 2, sy = yy - h / 2;
+      roundRect(ctx, sx, sy, w, h, 7);
+      ctx.fillStyle = st.base;
+      ctx.fill();
+      ctx.save();
+      ctx.shadowColor = "transparent";
+      if (dropped && sy + h > WL) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(sx - 2, WL, w + 4, sy + h - WL + 2);
+        ctx.clip();
+        roundRect(ctx, sx, sy, w, h, 7);
+        ctx.fillStyle = lerpHex(st.base, st.to, k);
+        ctx.fill();
+        ctx.restore();
+      }
+      roundRect(ctx, sx, sy, w, h, 7);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(70,45,20,.4)";
+      ctx.stroke();
+      ctx.restore();
+    });
+    ctx.restore();
+    if (!pr.locked) strips.forEach((st) => text(ctx, String(st.label).replace("\u0648\u0631\u0642\u0629 ", ""), x + st.dx, y + h / 2 + 16, { size: 15, align: "center", color: "#5a3a1c" }));
+  }
   var STRIP_RED = "#d8372f";
   var STRIP_BLUE = "#2f57c8";
   async function litmusScene() {
@@ -9885,10 +10218,13 @@
     const SHELF_COL = ["#d8372f", "#8a8f98", "#2f57c8"];
     const SHELVES = [0, 1, 2].map((i) => ({ id: i, x: CAB.x + CAB.w / 2, y: CAB.y + 14 + i * 88 + 44, r: 52 }));
     const placed = [];
+    const slot = [];
     let sortingIdx = -1;
     const STATION = { x: 462, y: 566 };
     const used = [false, false, false, false];
     let hint = "";
+    let extraPrompt = "";
+    let kindLine = "";
     let carry = null;
     const glassAt = (ctx, key, x, y, hh, a = 1) => {
       const im = IMG[key];
@@ -9925,7 +10261,7 @@
       ctx.restore();
       PRED.forEach((lab, i) => text(ctx, lab, CAB.x + CAB.w / 2, CAB.y + 14 + i * 88 + 17, { size: 15, align: "center", weight: 900, color: "#fff" }));
       placed.forEach((sh, si) => {
-        if (sh !== void 0) glassAt(ctx, BENCH[si].key, CAB.x + CAB.w / 2, CAB.y + 14 + sh * 88 + 78, 58, 1);
+        if (sh !== void 0) glassAt(ctx, BENCH[si].key, CAB.x + CAB.w / 2 + (sh === 0 ? slot[si] ? 30 : -30 : 0), CAB.y + 14 + sh * 88 + 78, 56, 1);
       });
     };
     const drawBench = (ctx) => {
@@ -9945,12 +10281,7 @@
       roundRect(ctx, STATION.x - 62, STATION.y - 10, 124, 22, 8);
       ctx.fillStyle = "#e9e2d6";
       ctx.fill();
-      ctx.setLineDash([8, 7]);
-      ctx.strokeStyle = "rgba(255,214,120,.95)";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.ellipse(STATION.x, STATION.y - 12, 66 * pl, 22 * pl, 0, 0, Math.PI * 2);
-      ctx.stroke();
+      shapeGlow(ctx, STATION.x - 62, STATION.y - 10, 124, 22, S.time, 8);
       ctx.restore();
       text(ctx, "\u0645\u0643\u0627\u0646 \u0627\u0644\u0627\u062E\u062A\u0628\u0627\u0631", STATION.x, STATION.y + 44, { size: 17, align: "center", color: "#ffe9bd" });
       drawCabinet(ctx);
@@ -10025,8 +10356,9 @@
       if (resRed) text(ctx, resRed, 268, 418, { size: 19, align: "center", weight: 900, color: "#2a7a46" });
       if (resBlue) text(ctx, resBlue, 268, 448, { size: 19, align: "center", weight: 900, color: "#2a7a46" });
       if (!resRed && !resBlue) {
-        text(ctx, "\u0627\u0633\u062D\u0628 \u0648\u0631\u0642\u0629 \u062F\u0648\u0627\u0631 \u0627\u0644\u0634\u0645\u0633 \u0644\u0644\u0643\u0648\u0628\u0627\u064A\u0629 \u0648\u0634\u0648\u0641 \u0644\u0648\u0646\u0647\u0627", 268, 424, { size: 16, align: "center", color: "#6b533a" });
+        text(ctx, extraPrompt || "\u0627\u0633\u062D\u0628 \u0627\u0644\u0648\u0631\u0642\u062A\u064A\u0646 \u0633\u0648\u0627 \u0644\u0644\u0643\u0648\u0628\u0627\u064A\u0629 \u0648\u0634\u0648\u0641 \u0644\u0648\u0646\u0647\u0645", 268, 424, { size: extraPrompt ? 20 : 16, align: "center", weight: extraPrompt ? 900 : 400, color: "#6b533a" });
       }
+      if (kindLine) text(ctx, kindLine, 268, 480, { size: 20, align: "center", weight: 900, color: "#6b3d12" });
     };
     await S.say([{ who: "aunt", audio: "aunt-lab", text: "\u0647\u0646\u062E\u062A\u0628\u0631 \u0627\u0644\u0645\u062D\u0627\u0644\u064A\u0644 \u062F\u064A \u0633\u0648\u0627." }]);
     const samples = [
@@ -10035,7 +10367,7 @@
       { name: "\u0645\u062D\u0644\u0648\u0644 \u0645\u0644\u062D", glass: "glass-salt", after: { red: "#d8372f", blue: "#2f57c8" }, answer: 1, who: "zain", audio: "zain-none", line: "\u0627\u0644\u0648\u0631\u0642\u062A\u064A\u0646 \u0632\u064A \u0645\u0627 \u0647\u0645\u0627.", predAudio: "aunt-predict-salt", predText: "\u0625\u064A\u0647 \u062A\u0648\u0642\u0639\u0643 \u0627\u0644\u0623\u0648\u0644 \u0644\u0645\u062D\u0644\u0648\u0644 \u0627\u0644\u0645\u0644\u062D\u061F", conclAudio: "aunt-concl-neutral", concl: "\u064A\u0628\u0642\u0649 \u0627\u0644\u0645\u062D\u0644\u0648\u0644 \u0645\u062A\u0639\u0627\u062F\u0644\u060C \u064A\u0639\u0646\u064A \u0645\u0645\u0643\u0646 \u064A\u0643\u0648\u0646 \u0645\u062D\u0644\u0648\u0644 \u0645\u0644\u062D \u0632\u064A \u0645\u064A\u0629 \u0645\u0627\u0644\u062D\u0629." },
       { name: "\u062D\u0645\u0636 \u0627\u0644\u0647\u064A\u062F\u0631\u0648\u0643\u0644\u0648\u0631\u064A\u0643", glass: "glass-hcl", after: { red: "#d8372f", blue: "#d8372f" }, answer: 0, who: "zain", audio: "zain-acid", line: "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u0632\u0631\u0642\u0627\u0621 \u0628\u0642\u062A \u062D\u0645\u0631\u0627\u0621.", predAudio: "aunt-predict-hcl", predText: "\u062F\u064A \u0639\u064A\u0646\u0629 \u062D\u0645\u0636 \u0627\u0644\u0647\u064A\u062F\u0631\u0648\u0643\u0644\u0648\u0631\u064A\u0643 \u0627\u0644\u0645\u062E\u0641\u0641\u060C \u0648\u0623\u0646\u0627 \u0627\u0644\u0644\u064A \u0628\u062A\u0639\u0627\u0645\u0644 \u0645\u0639\u0627\u0647\u0627. \u0644\u0627\u0628\u0633\u064A\u0646 \u0627\u0644\u0646\u0638\u0627\u0631\u0629 \u0648\u0645\u0627\u062D\u062F\u0634 \u0628\u064A\u062F\u0648\u0642. \u0625\u064A\u0647 \u062A\u0648\u0642\u0639\u0643\u061F", conclAudio: "aunt-concl-hcl", concl: "\u064A\u0628\u0642\u0649 \u062D\u0645\u0636\u064A \u0632\u064A \u0627\u0644\u0644\u064A\u0645\u0648\u0646\u060C \u0628\u0633 \u0627\u0644\u062D\u0645\u0636 \u062F\u0647 \u0623\u0642\u0648\u0649 \u0628\u0643\u062A\u064A\u0631\u060C \u0639\u0634\u0627\u0646 \u0643\u062F\u0647 \u0628\u0646\u062A\u0639\u0627\u0645\u0644 \u0645\u0639\u0627\u0647 \u0628\u062D\u0631\u0635." }
     ];
-    for (const [si, s] of samples.entries()) {
+    for (let round = 0; round < (window.__xtest ? 0 : samples.length); round++) {
       phase = "bench";
       S.panel = null;
       S.actors = [cast];
@@ -10043,25 +10375,20 @@
       S.buttons = [];
       S.drags = [];
       S.props = [];
-      hint = "\u0647\u0627\u062A " + s.name + " \u0648\u062D\u0637\u0647 \u0641\u064A \u0645\u0643\u0627\u0646 \u0627\u0644\u0627\u062E\u062A\u0628\u0627\u0631";
+      hint = "\u0627\u062E\u062A\u0627\u0631 \u0623\u064A \u0645\u062D\u0644\u0648\u0644 \u0648\u062D\u0637\u0647 \u0641\u064A \u0645\u0643\u0627\u0646 \u0627\u0644\u0627\u062E\u062A\u0628\u0627\u0631";
+      let si = -1;
       await new Promise((res) => {
-        const mk = () => {
-          S.hotspots = [];
-          BENCH.forEach((b, i) => {
-            if (used[i]) return;
-            S.hotspots.push({ x: b.x, y: 530, r: 62, color: i === si ? "#ffd36b" : "#ffffff", done: false, onTap: () => {
-              if (i === si) {
-                S.hotspots = [];
-                res();
-              } else {
-                S.toastMsg("\u0645\u0634 \u062F\u0647\u060C \u0647\u0627\u062A " + s.name, 1500);
-                S.wait(40).then(mk);
-              }
-            } });
-          });
-        };
-        mk();
+        S.hotspots = [];
+        BENCH.forEach((b, i) => {
+          if (used[i]) return;
+          S.hotspots.push({ x: b.x, y: 530, r: 62, color: "#ffd36b", done: false, onTap: () => {
+            si = i;
+            S.hotspots = [];
+            res();
+          } });
+        });
       });
+      const s = samples[si];
       await cast.walkTo(BENCH[si].x + 26);
       cast.facing = -1;
       carry = { i: si, t: 0, x: BENCH[si].x, y: 570, mode: "lift" };
@@ -10097,64 +10424,47 @@
       while (pick < 0) await S.wait(60);
       S.buttons = [];
       if (pick !== s.answer) S.toastMsg("\u0627\u0644\u062A\u0648\u0642\u0639 \u0645\u0634 \u0644\u0627\u0632\u0645 \u064A\u0637\u0644\u0639 \u0635\u062D\u060C \u062F\u0647 \u062A\u0648\u0642\u0639", 1500);
-      await S.say([{ who: "layla", audio: "layla-look", text: "\u0634\u0627\u064A\u0641\u064A\u0646 \u0644\u0648\u0646 \u0627\u0644\u0648\u0631\u0642\u062A\u064A\u0646\u061F \u0627\u0633\u062D\u0628\u0648\u0627 \u0643\u0644 \u0648\u0631\u0642\u0629 \u0644\u0644\u0643\u0648\u0628\u0627\u064A\u0629." }]);
-      const dip = (homeX, base, key, label) => new Promise((done) => {
+      await S.say([{ who: "layla", audio: "layla-litmus-both", text: "\u0627\u0633\u062D\u0628\u0648\u0627 \u0627\u0644\u0648\u0631\u0642\u062A\u064A\u0646 \u0645\u0639 \u0628\u0639\u0636 \u0644\u0644\u0643\u0648\u0628\u0627\u064A\u0629\u060C \u0648\u0634\u0648\u0641\u0648\u0627 \u0644\u0648\u0646\u0647\u0645 \u0647\u064A\u062A\u063A\u064A\u0631 \u0648\u0644\u0627 \u0644\u0623!" }]);
+      await new Promise((done) => {
+        const strips = [
+          { dx: 24, base: STRIP_RED, to: s.after.red, label: "\u0648\u0631\u0642\u0629 \u062D\u0645\u0631\u0627" },
+          { dx: -24, base: STRIP_BLUE, to: s.after.blue, label: "\u0648\u0631\u0642\u0629 \u0632\u0631\u0642\u0627" }
+        ];
         const pr = S.prop({
-          homeX,
-          homeY: 492,
-          r: 56,
-          zones: [{ x: 268, y: 292, r: 94 }],
+          homeX: 268,
+          homeY: 482,
+          r: 70,
+          zones: [{ x: 268, y: 292, r: 100 }],
           draw: (ctx, x, y, dragging) => {
-            const w = 32, h = 104;
-            ctx.save();
-            if (dragging) {
-              ctx.shadowColor = "rgba(0,0,0,.35)";
-              ctx.shadowBlur = 18;
-              ctx.shadowOffsetY = 6;
-            }
-            roundRect(ctx, x - w / 2, y - h / 2, w, h, 7);
-            ctx.fillStyle = pr.color;
-            ctx.fill();
-            ctx.lineWidth = 2;
-            ctx.strokeStyle = "rgba(70,45,20,.4)";
-            ctx.stroke();
-            const flash = Math.max(0, 1 - (S.time - (pr.flashAt || -9)) / 0.55);
-            if (flash > 0) {
-              roundRect(ctx, x - w / 2, y - h / 2, w, h, 7);
-              ctx.fillStyle = "rgba(255,255,255," + 0.8 * flash + ")";
-              ctx.fill();
-            }
-            ctx.restore();
-            text(ctx, label, x, y + h / 2 + 18, { size: 15, align: "center", color: "#5a3a1c" });
+            drawDipStrips(ctx, x, y, dragging, pr, strips);
           },
           onDrop: async () => {
             pr.locked = true;
             pr.ret = null;
-            pr.color = s.after[key];
+            pr.x = 268;
+            pr.y = 262;
+            pr.dropAt = S.time;
             pr.flashAt = S.time;
             S.burst(268, 292, "#ffe6a6", 18, 120);
-            const line = key === "red" ? s.after.red === STRIP_RED ? "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u062D\u0645\u0631\u0627 \u0641\u0636\u0644\u062A \u062D\u0645\u0631\u0627" : "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u062D\u0645\u0631\u0627 \u0628\u0642\u062A \u0632\u0631\u0642\u0627" : s.after.blue === STRIP_BLUE ? "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u0632\u0631\u0642\u0627 \u0641\u0636\u0644\u062A \u0632\u0631\u0642\u0627" : "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u0632\u0631\u0642\u0627 \u0628\u0642\u062A \u062D\u0645\u0631\u0627";
-            if (key === "red") resRed = line;
-            else resBlue = line;
-            await S.wait(2200);
+            const lineR = s.after.red === STRIP_RED ? "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u062D\u0645\u0631\u0627 \u0641\u0636\u0644\u062A \u062D\u0645\u0631\u0627" : "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u062D\u0645\u0631\u0627 \u0628\u0642\u062A \u0632\u0631\u0642\u0627";
+            const lineB = s.after.blue === STRIP_BLUE ? "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u0632\u0631\u0642\u0627 \u0641\u0636\u0644\u062A \u0632\u0631\u0642\u0627" : "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u0632\u0631\u0642\u0627 \u0628\u0642\u062A \u062D\u0645\u0631\u0627";
+            await S.wait(5600);
+            resRed = lineR;
+            resBlue = lineB;
+            await S.wait(1400);
+            resRed = "";
+            resBlue = "";
             pr.ret = { x: pr.x, y: pr.y, t: 0 };
-            await S.wait(340);
-            pr.color = base;
+            await S.wait(900);
+            pr.dropAt = null;
             pr.locked = false;
-            if (key === "red") resRed = "";
-            else resBlue = "";
             done();
           },
           onMiss: () => {
-            S.toastMsg("\u0642\u0631\u0651\u0628 \u0627\u0644\u0648\u0631\u0642\u0629 \u0645\u0646 \u0627\u0644\u0643\u0648\u0628\u0627\u064A\u0629", 1100);
+            S.toastMsg("\u0627\u0633\u062D\u0628 \u0627\u0644\u0648\u0631\u0642\u062A\u064A\u0646 \u0644\u0644\u0643\u0648\u0628\u0627\u064A\u0629", 1100);
           }
         });
-        pr.color = base;
       });
-      await Promise.all([
-        dip(148, STRIP_RED, "red", "\u0648\u0631\u0642\u0629 \u062D\u0645\u0631\u0627"),
-        dip(388, STRIP_BLUE, "blue", "\u0648\u0631\u0642\u0629 \u0632\u0631\u0642\u0627")
-      ]);
       sfx("success");
       await S.say([{ who: s.who, audio: s.audio, text: s.line }]);
       await S.say([{ who: "aunt", audio: s.conclAudio, text: s.concl }]);
@@ -10202,6 +10512,7 @@
           }
         });
       });
+      slot[si] = placed.filter((v) => v === s.answer).length;
       placed[si] = s.answer;
       sortingIdx = -1;
       used[si] = true;
@@ -10211,6 +10522,121 @@
       await S.wait(700);
       await cast.walkTo(200);
       cast.facing = 1;
+    }
+    {
+      const askYesNo = () => new Promise((res) => {
+        S.buttons = [];
+        S.button({ x: 80, y: 600, w: 160, h: 56, label: "\u0623\u064A\u0648\u0647", size: 20, onTap: () => {
+          S.buttons = [];
+          res(true);
+        } });
+        S.button({ x: 300, y: 600, w: 160, h: 56, label: "\u0644\u0623", size: 20, onTap: () => {
+          S.buttons = [];
+          res(false);
+        } });
+      });
+      phase = "panel";
+      S.panel = PANEL;
+      S.actors = [];
+      S.hotspots = [];
+      S.drags = [];
+      S.props = [];
+      glassKey = "";
+      sampleName = "";
+      resRed = "";
+      resBlue = "";
+      kindLine = "";
+      extraPrompt = "\u0639\u0627\u064A\u0632 \u062A\u062C\u0631\u0628 \u0623\u0643\u062A\u0631\u061F";
+      let more = await askYesNo();
+      const EX = [
+        { name: "\u0627\u0644\u062E\u0644", kind: "\u062D\u0645\u0636", after: { red: "#d8372f", blue: "#d8372f" } },
+        { name: "\u0627\u0644\u0645\u0627\u0621 \u0627\u0644\u0645\u0642\u0637\u0631", kind: "\u0645\u062A\u0639\u0627\u062F\u0644", after: { red: "#d8372f", blue: "#2f57c8" } },
+        { name: "\u0645\u0627\u0621 \u0627\u0644\u062C\u064A\u0631", kind: "\u0642\u0627\u0639\u062F\u0629", after: { red: "#2f57c8", blue: "#2f57c8" } },
+        { name: "\u0645\u062D\u0644\u0648\u0644 \u0627\u0644\u0623\u0645\u0648\u0646\u064A\u0627", kind: "\u0642\u0627\u0639\u062F\u0629", after: { red: "#2f57c8", blue: "#2f57c8" } }
+      ];
+      const done = [false, false, false, false];
+      while (more && done.some((d) => !d)) {
+        glassKey = "";
+        sampleName = "";
+        resRed = "";
+        resBlue = "";
+        kindLine = "";
+        extraPrompt = "\u0627\u062E\u062A\u0627\u0631 \u0645\u062D\u0644\u0648\u0644 \u062A\u062C\u0631\u0628\u0647";
+        let ci = -1;
+        S.buttons = [];
+        let bi = 0;
+        EX.forEach((e2, i) => {
+          if (done[i]) return;
+          S.button({ x: 40 + bi % 2 * 240, y: 590 + Math.floor(bi / 2) * 66, w: 220, h: 56, label: e2.name, size: 19, onTap: () => {
+            ci = i;
+          } });
+          bi++;
+        });
+        S.button({ x: 150, y: 730, w: 240, h: 52, label: "\u0643\u0641\u0627\u064A\u0629 \u0643\u062F\u0647", size: 18, onTap: () => {
+          ci = -2;
+        } });
+        while (ci === -1) await S.wait(60);
+        S.buttons = [];
+        if (ci === -2) break;
+        const e = EX[ci];
+        glassKey = "glass-salt";
+        sampleName = e.name;
+        extraPrompt = "";
+        await new Promise((fin) => {
+          const strips = [
+            { dx: 24, base: STRIP_RED, to: e.after.red, label: "\u0648\u0631\u0642\u0629 \u062D\u0645\u0631\u0627" },
+            { dx: -24, base: STRIP_BLUE, to: e.after.blue, label: "\u0648\u0631\u0642\u0629 \u0632\u0631\u0642\u0627" }
+          ];
+          const pr = S.prop({
+            homeX: 268,
+            homeY: 482,
+            r: 70,
+            zones: [{ x: 268, y: 292, r: 100 }],
+            draw: (ctx, x, y, dragging) => {
+              drawDipStrips(ctx, x, y, dragging, pr, strips);
+            },
+            onDrop: async () => {
+              pr.locked = true;
+              pr.ret = null;
+              pr.x = 268;
+              pr.y = 262;
+              pr.dropAt = S.time;
+              S.burst(268, 292, "#ffe6a6", 18, 120);
+              const lineR = e.after.red === STRIP_RED ? "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u062D\u0645\u0631\u0627 \u0641\u0636\u0644\u062A \u062D\u0645\u0631\u0627" : "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u062D\u0645\u0631\u0627 \u0628\u0642\u062A \u0632\u0631\u0642\u0627";
+              const lineB = e.after.blue === STRIP_BLUE ? "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u0632\u0631\u0642\u0627 \u0641\u0636\u0644\u062A \u0632\u0631\u0642\u0627" : "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u0632\u0631\u0642\u0627 \u0628\u0642\u062A \u062D\u0645\u0631\u0627";
+              await S.wait(5600);
+              resRed = lineR;
+              resBlue = lineB;
+              kindLine = e.name + ": " + e.kind;
+              await S.wait(3e3);
+              resRed = "";
+              resBlue = "";
+              pr.ret = { x: pr.x, y: pr.y, t: 0 };
+              await S.wait(900);
+              pr.dropAt = null;
+              pr.locked = false;
+              fin();
+            },
+            onMiss: () => {
+              S.toastMsg("\u0627\u0633\u062D\u0628 \u0627\u0644\u0648\u0631\u0642\u062A\u064A\u0646 \u0644\u0644\u0643\u0648\u0628\u0627\u064A\u0629", 1100);
+            }
+          });
+        });
+        sfx("success");
+        done[ci] = true;
+        kindLine = "";
+        S.props = [];
+        if (!done.some((d) => !d)) break;
+        glassKey = "";
+        sampleName = "";
+        extraPrompt = "\u062A\u062C\u0631\u0628 \u0643\u0645\u0627\u0646\u061F";
+        more = await askYesNo();
+      }
+      extraPrompt = "";
+      kindLine = "";
+      glassKey = "";
+      S.panel = null;
+      S.buttons = [];
     }
     S.hotspots = [];
     S.drags = [];
@@ -10382,6 +10808,7 @@
     const residue = [0, 0, 0];
     let heating = false;
     let heat = 0;
+    let ask = -1;
     S.onUpdate = (dt) => {
       if (!heating) {
         heat = Math.max(0, heat - dt * 2);
@@ -10419,9 +10846,21 @@
       ctx.stroke();
       if (heat > 0.02) for (let i = 0; i < 3; i++) flame(ctx, 120 + i * 150, 390, heat);
       for (let i = 0; i < 3; i++) dish(ctx, 120 + i * 150, 330, water[i], residue[i], labels[i]);
+      if (ask >= 0) {
+        softGlow(ctx, 120 + ask * 150, 330, 100, 44, S.time);
+        text(ctx, `${labels[ask]}: \u0647\u064A\u0633\u064A\u0628 \u0631\u0627\u0633\u0628 \u0628\u0639\u062F \u0627\u0644\u062A\u0628\u062E\u064A\u0631\u061F`, 268, 156, { size: 19, align: "center", color: "#5a3a1c", weight: 900 });
+      }
       if (!heating && heat < 0.05 && water[0] > 0.95) {
         text(ctx, "\u0634\u063A\u0651\u0644 \u0627\u0644\u0633\u062E\u0627\u0646 \u0648\u0634\u0648\u0641 \u0627\u0644\u0645\u064A\u0629 \u0628\u062A\u062A\u0628\u062E\u0631", 268, 156, { size: 18, align: "center", color: "#6b533a" });
       }
+    };
+    const heater = S.add("aunt", { x: 452, y: 862, height: 300, facing: -1 });
+    heater.targetX = heater.x;
+    S.actors = [heater];
+    const prevUpd = S.onUpdate;
+    S.onUpdate = (dt) => {
+      if (prevUpd) prevUpd(dt);
+      heater.bobExtra = heating ? -Math.abs(Math.sin(S.time * 5)) * 7 : 0;
     };
     await S.say([{ who: "aunt", audio: "aunt-evap1", text: "\u062F\u0644\u0648\u0642\u062A\u064A \u0627\u0644\u0645\u064A\u0647 \u0634\u0641\u0627\u0641\u0647\u060C \u064A\u0628\u0642\u0649 \u0645\u0627 \u0641\u064A\u0647\u0627\u0634 \u062D\u0627\u062C\u0647 \u062F\u0627\u064A\u0628\u0647\u061F \u0627\u0641\u062A\u0643\u0631\u0648\u0627 \u0627\u0644\u0633\u0643\u0631. \u0634\u063A\u0651\u0644\u0648\u0627 \u0627\u0644\u0633\u062E\u0627\u0646 \u0648\u0634\u0648\u0641\u0648\u0627 \u0643\u0644 \u0637\u0628\u0642 \u0647\u064A\u0633\u064A\u0628 \u0625\u064A\u0647." }]);
     let on = false;
@@ -10440,15 +10879,17 @@
     for (let i = 0; i < 3; i++) {
       S.resetInput();
       let pick = -1;
-      for (const opt of [["\u064A\u0633\u0628", 0], ["\u0645\u0627 \u064A\u0633\u064A\u0628\u0647\u0627\u0634", 1]]) {
+      ask = i;
+      for (const opt of [["\u064A\u0633\u064A\u0628 \u0631\u0627\u0633\u0628", 0], ["\u0628\u062F\u0648\u0646 \u0631\u0627\u0633\u0628", 1]]) {
         S.button({ x: 90 + opt[1] * 190, y: 470, w: 170, h: 56, label: opt[0], size: 19, onTap: () => {
           pick = opt[1];
         } });
       }
       while (pick < 0) await S.wait(60);
       S.buttons = [];
-      S.toastMsg(labels[i] + ": " + (pick === 0 ? "\u0647\u064A\u0633\u064A\u0628" : "\u0645\u0634 \u0647\u064A\u0633\u064A\u0628"), 1200);
+      S.toastMsg(labels[i] + ": " + (pick === 0 ? "\u064A\u0633\u064A\u0628 \u0631\u0627\u0633\u0628" : "\u0628\u062F\u0648\u0646 \u0631\u0627\u0633\u0628"), 1200);
     }
+    ask = -1;
     await S.say([{ who: "aunt", audio: "aunt-evap3", text: "\u0627\u0644\u0645\u064A\u0629 \u0627\u0644\u0645\u0642\u0637\u0631\u0629 \u0645\u0627 \u0633\u0627\u0628\u062A\u0634 \u062D\u0627\u062C\u0629. \u0645\u062D\u0644\u0648\u0644 \u0627\u0644\u0645\u0644\u062D \u0648\u0639\u064A\u0646\u0629 \u0627\u0644\u062A\u0633\u0631\u0628 \u0633\u0627\u0628\u0648\u0627 \u0645\u0627\u062F\u0629 \u0635\u0644\u0628\u0629. \u0627\u0644\u0645\u064A\u0629 \u0627\u0644\u0634\u0641\u0627\u0641\u0629 \u0645\u0645\u0643\u0646 \u062A\u0634\u064A\u0644 \u062D\u0627\u062C\u0629 \u0645\u0634 \u0628\u0627\u064A\u0646\u0629 \u0648\u062A\u0633\u064A\u0628\u0647\u0627 \u0644\u0645\u0627 \u062A\u062A\u0628\u062E\u0631. \u062F\u0647 \u062F\u0644\u064A\u0644 \u0645\u0641\u064A\u062F\u060C \u0628\u0633 \u0645\u0634 \u0628\u064A\u0642\u0648\u0644 \u0627\u0633\u0645 \u0627\u0644\u0645\u0627\u062F\u0629." }]);
     go("gas");
   }
@@ -10613,26 +11054,34 @@
   async function decisionScene() {
     S.setBg("bg-mural", 0.2, 1, 1.22, -40);
     title("\u0642\u0627\u0639\u0629 \u0627\u0644\u062C\u062F\u0627\u0631\u064A\u0627\u062A \u2014 \u0627\u0644\u0642\u0631\u0627\u0631");
-    const p = S.add("player", { x: 78, y: 866, height: 310, facing: 1 });
-    const a = S.add("aunt", { x: 462, y: 860, height: 366, facing: -1 });
+    const p = S.add("player", { x: 178, y: 698, height: 205, facing: 1 });
+    const l = S.add("layla", { x: 276, y: 696, height: 207, facing: 1 });
+    const z = S.add("zain", { x: 372, y: 698, height: 202, facing: -1 });
+    const a = S.add("aunt", { x: 468, y: 696, height: 250, facing: -1 });
     p.targetX = p.x;
     a.targetX = a.x;
-    await S.say([{ who: "layla", audio: "layla-solve1", text: "\u0631\u062A\u0628 \u0627\u0644\u0644\u064A \u062D\u0635\u0644 \u0628\u0627\u0644\u062A\u0631\u062A\u064A\u0628 \u0645\u0646 \u0627\u0644\u0623\u0648\u0644 \u0644\u0644\u0622\u062E\u0631." }]);
+    l.targetX = l.x;
+    z.targetX = z.x;
+    await S.say([{ who: "layla", audio: "layla-decision-q", text: "\u0644\u0627\u0632\u0645 \u0646\u0639\u0627\u0644\u062C \u0627\u0644\u062C\u062F\u0627\u0631\u064A\u0629 \u0628\u0627\u0644\u062A\u0631\u062A\u064A\u0628 \u0627\u0644\u0635\u062D. \u0631\u062A\u0651\u0628 \u062E\u0637\u0648\u0627\u062A \u0627\u0644\u0639\u0644\u0627\u062C \u0645\u0646 \u0627\u0644\u0623\u0648\u0644 \u0644\u0644\u0622\u062E\u0631." }]);
     const steps = ["\u0646\u0648\u0642\u0641 \u0645\u0635\u062F\u0631 \u0627\u0644\u0631\u0637\u0648\u0628\u0629", "\u0646\u0639\u0627\u0644\u062C \u0627\u0644\u0633\u0637\u062D \u0628\u062D\u0630\u0631", "\u0646\u062A\u0627\u0628\u0639 \u0627\u0644\u062D\u064A\u0637\u0629 \u0628\u0639\u062F \u0641\u062A\u0631\u0629"];
     const order = [];
     S.onDraw = (ctx) => {
+      roundRect(ctx, 34, 92, 472, 92, 18);
+      ctx.fillStyle = "rgba(20,13,7,.84)";
+      ctx.fill();
+      text(ctx, "\u0631\u062A\u0651\u0628 \u062E\u0637\u0648\u0627\u062A \u0639\u0644\u0627\u062C \u0627\u0644\u062C\u062F\u0627\u0631\u064A\u0629 \u0645\u0646 \u0627\u0644\u0623\u0648\u0644 \u0644\u0644\u0622\u062E\u0631", 270, 126, { size: 20, align: "center", color: "#ffd36b", weight: 900 });
+      text(ctx, order.length < 3 ? `\u0627\u062E\u062A\u0627\u0631 \u0627\u0644\u062E\u0637\u0648\u0629 \u0631\u0642\u0645 ${order.length + 1}` : "", 270, 164, { size: 18, align: "center", color: "#fff8ec" });
       if (!order.length) return;
-      roundRect(ctx, 44, 96, 452, 52 + order.length * 36, 16);
+      roundRect(ctx, 44, 196, 452, 20 + order.length * 36, 16);
       ctx.fillStyle = "rgba(20,13,7,.78)";
       ctx.fill();
-      text(ctx, "\u0627\u0644\u062A\u0631\u062A\u064A\u0628 \u0627\u0644\u0635\u062D", 270, 126, { size: 17, align: "center", color: "#ffd36b" });
-      order.forEach((k, n) => text(ctx, `${n + 1}. ${steps[k]}`, 270, 162 + n * 36, { size: 17, align: "center", color: "#ffe6b8" }));
+      order.forEach((k, n) => text(ctx, `${n + 1}. ${steps[k]}`, 270, 224 + n * 36, { size: 17, align: "center", color: "#ffe6b8" }));
     };
     for (let i = 0; i < 3; i++) {
       const remaining = steps.map((_, k) => k).filter((k) => order.indexOf(k) < 0);
       const idx = await new Promise((res) => {
         remaining.forEach((k, n) => {
-          S.button({ x: 44, y: 452 + n * 80, w: 452, h: 68, label: steps[k], size: 20, onTap: () => {
+          S.button({ x: 44, y: 470 + n * 78, w: 452, h: 66, label: steps[k], size: 20, onTap: () => {
             S.buttons = [];
             res(k);
           } });
@@ -10677,24 +11126,37 @@
     p.targetX = p.x;
     z.targetX = z.x;
     await S.say([{ who: "aunt", audio: "aunt-natron1", text: "\u0641\u064A \u0632\u064A\u0627\u0631\u062A\u0646\u0627 \u0627\u0644\u062A\u0627\u0646\u064A\u0629\u060C \u0627\u0644\u0645\u0631\u0634\u062F \u0648\u0642\u0641\u0646\u0627 \u0639\u0646\u062F \u0631\u0633\u0645 \u062A\u0639\u0644\u064A\u0645\u064A \u0639\u0646 \u0627\u0644\u062A\u062D\u0646\u064A\u0637. \u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u0627\u0644\u0623\u0631\u0636 \u0642\u062F\u0627\u0645 \u0627\u0644\u0641\u0627\u062A\u0631\u064A\u0646\u0629 \u0645\u0646 \u063A\u064A\u0631 \u0645\u0627 \u0646\u0644\u0645\u0633 \u062D\u0627\u062C\u0629." }]);
-    await S.tapTarget({ x: 270, y: 740, r: 90, label: "\u0631\u0648\u062D \u0644\u0644\u0631\u0633\u0645" });
+    await S.tapTarget({ x: 270, y: 868, r: 62, label: "\u062F\u0648\u0633 \u0639\u0644\u0649 \u0627\u0644\u0623\u0631\u0636" });
     z.x = z.targetX = 478;
     a.x = a.targetX = 62;
     await S.walkTo(p, 270);
+    const JAR = { x: 401, y: 426 };
+    let jarGlow = true;
+    S.onDraw = null;
+    await S.say([{ who: "zain", audio: "zain-natron2", text: "\u0627\u0644\u0645\u0633\u062D\u0648\u0642 \u0627\u0644\u0645\u0631\u0633\u0648\u0645 \u062F\u0647 \u0625\u064A\u0647\u061F" }]);
+    await S.tapTarget({ x: JAR.x, y: JAR.y, r: 90, label: "\u062F\u0648\u0633 \u0639\u0644\u0649 \u0627\u0644\u0631\u0633\u0645\u0629", rect: { x: 273, y: 333, w: 256, h: 186, r: 4 } });
+    jarGlow = false;
+    sfx("correct");
     await S.say([
-      { who: "zain", audio: "zain-natron2", text: "\u0627\u0644\u0645\u0633\u062D\u0648\u0642 \u0627\u0644\u0645\u0631\u0633\u0648\u0645 \u062F\u0647 \u0625\u064A\u0647\u061F" },
-      { who: "aunt", audio: "aunt-natron2b", text: "\u062F\u0641\u0646 \u0627\u0644\u0641\u0631\u0639\u0648\u0646 \u0643\u0627\u0646 \u0645\u0647\u0645 \u0639\u0646\u062F \u0627\u0644\u0645\u0635\u0631\u064A\u064A\u0646 \u0627\u0644\u0642\u062F\u0645\u0627\u0621\u060C \u062A\u0641\u062A\u0643\u0631\u0648\u0627 \u0644\u064A\u0647\u061F" }
+      { who: "aunt", audio: "aunt-natron-q", text: "\u0627\u0644\u0645\u0633\u062D\u0648\u0642 \u062F\u0647 \u0646\u0637\u0631\u0648\u0646\u060C \u0645\u0644\u062D \u0637\u0628\u064A\u0639\u064A. \u0627\u0644\u0645\u0635\u0631\u064A\u064A\u0646 \u0627\u0644\u0642\u062F\u0645\u0627\u0621 \u0627\u0633\u062A\u062E\u062F\u0645\u0648\u0647 \u0641\u064A \u0627\u0644\u062A\u062D\u0646\u064A\u0637. \u062A\u0641\u062A\u0643\u0631\u0648\u0627 \u0644\u064A\u0647\u061F" }
     ]);
-    let pick = -1;
-    for (const opt of [["\u0639\u0634\u0627\u0646 \u064A\u0641\u0636\u0644 \u062C\u0633\u0645\u0647 \u0633\u0644\u064A\u0645", 0], ["\u0639\u0634\u0627\u0646 \u064A\u0628\u0642\u0649 \u0634\u0643\u0644\u0647 \u062D\u0644\u0648", 1]]) {
-      S.button({ x: 40 + opt[1] * 240, y: 640, w: 220, h: 56, label: opt[0], size: 17, onTap: () => {
-        pick = opt[1];
-      } });
+    for (; ; ) {
+      let pick = -1;
+      for (const opt of [["\u0639\u0634\u0627\u0646 \u064A\u062C\u0641\u0651\u0641 \u0627\u0644\u062C\u0633\u0645 \u0648\u064A\u0645\u062A\u0635 \u0627\u0644\u0631\u0637\u0648\u0628\u0629", 0], ["\u0639\u0634\u0627\u0646 \u064A\u0644\u0648\u0651\u0646 \u0627\u0644\u062C\u0633\u0645 \u0648\u064A\u062F\u0651\u064A\u0647 \u0634\u0643\u0644 \u062D\u0644\u0648", 1]]) {
+        S.button({ x: 40 + opt[1] * 240, y: 640, w: 220, h: 64, label: opt[0], size: 16, onTap: () => {
+          pick = opt[1];
+        } });
+      }
+      while (pick < 0) await S.wait(60);
+      S.buttons = [];
+      if (pick === 0) {
+        sfx("correct");
+        break;
+      }
+      S.shake(0.25);
+      await S.say([{ who: "layla", audio: "layla-natron-wrong2", text: "\u0645\u0634 \u0644\u0644\u0632\u064A\u0646\u0629. \u0627\u0644\u0646\u0637\u0631\u0648\u0646 \u0628\u064A\u0645\u062A\u0635 \u0627\u0644\u0645\u064A\u0629 \u0645\u0646 \u0627\u0644\u062C\u0633\u0645. \u062C\u0631\u0628 \u062A\u0627\u0646\u064A." }]);
     }
-    while (pick < 0) await S.wait(60);
-    S.buttons = [];
-    if (pick === 1) await S.say([{ who: "layla", audio: "layla-natron-wrong", text: "\u062C\u0631\u0628 \u062A\u0627\u0646\u064A\u060C \u0641\u0643\u0631 \u0641\u064A \u0627\u0644\u062A\u0643\u0641\u064A\u0641." }]);
-    await S.say([{ who: "aunt", audio: "aunt-natron3", text: "\u0627\u0644\u0646\u0637\u0631\u0648\u0646 \u0645\u0646 \u0648\u0627\u062F\u064A \u0627\u0644\u0646\u0637\u0631\u0648\u0646 \u0648\u0627\u0644\u0645\u0635\u0631\u064A\u064A\u0646 \u0627\u0644\u0642\u062F\u0645\u0627\u0621 \u0627\u0633\u062A\u062E\u062F\u0645\u0648\u0647 \u0641\u064A \u0627\u0644\u062A\u0643\u0641\u064A\u0646." }]);
+    await S.say([{ who: "aunt", audio: "aunt-natron3b", text: "\u0635\u062D. \u0627\u0644\u0646\u0637\u0631\u0648\u0646 \u0645\u0646 \u0648\u0627\u062F\u064A \u0627\u0644\u0646\u0637\u0631\u0648\u0646\u060C \u0648\u0628\u064A\u0645\u062A\u0635 \u0627\u0644\u0631\u0637\u0648\u0628\u0629 \u0645\u0646 \u0627\u0644\u062C\u0633\u0645 \u0648\u064A\u062C\u0641\u0641\u0647\u060C \u0641\u0627\u0644\u062C\u0633\u0645 \u0645\u0627\u0628\u064A\u062A\u062D\u0644\u0644\u0634 \u0628\u0633\u0631\u0639\u0629." }]);
     await S.say([
       { who: "layla", audio: "layla-natron4", text: "\u0647\u064A \u0627\u0644\u0642\u0634\u0631 \u0627\u0644\u0644\u064A \u0639\u0646\u062F \u0627\u0644\u062C\u062F\u0627\u0631\u064A\u0629 \u0646\u0637\u0631\u0648\u0646\u061F" },
       { who: "aunt", audio: "aunt-natron5", text: "\u0645\u0627 \u0623\u0642\u062F\u0631\u0634 \u0623\u0642\u0648\u0644 \u0627\u0644\u0642\u0634\u0631\u0629 \u0627\u0644\u0628\u064A\u0636\u0627\u0621 \u0644\u0648\u062D\u062F\u0647\u0627 \u0645\u0627 \u062A\u0643\u0641\u064A\u0634 \u0646\u0639\u0631\u0641 \u0627\u0644\u0645\u062F\u0649\u060C \u0648\u0645\u0634 \u0647\u0633\u0645\u064A\u0647\u0627 \u0642\u0628\u0644 \u0627\u0644\u062A\u062D\u0644\u064A\u0644." },
@@ -10795,6 +11257,10 @@
     }
     resize();
     window.addEventListener("resize", resize);
+    try {
+      new window.ResizeObserver(() => resize()).observe(container);
+    } catch (e) {
+    }
     const fitOf = (w, h) => {
       const contain = Math.min(w / VW, h / VH);
       const cover = Math.max(w / VW, h / VH);
@@ -10841,6 +11307,8 @@
       last = now;
       S.update(dt);
       const f = fitOf(canvas.width, canvas.height);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       S.drawBgCover(ctx, canvas.width, canvas.height);
       ctx.setTransform(f.sc, 0, 0, f.sc, f.ox, f.oy);
