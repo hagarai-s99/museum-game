@@ -7658,14 +7658,22 @@
   }
   var roboOpenV = 0;
   var roboOpenAt = 0;
+  var lastLevel = -1;
   function roboMouthOpen() {
     const nowT = performance.now();
     if (nowT - roboOpenAt < 6) return roboOpenV;
     roboOpenAt = nowT;
     const L = curVoice ? curVoice.level() : -1;
+    lastLevel = L;
     const target = L < 0 ? Math.sin(performance.now() / 1e3 * 16) > 0.2 ? 0.8 : 0.1 : L < 0.02 ? 0 : Math.min(1, L / 0.1);
     roboOpenV += (target - roboOpenV) * 0.5;
+    const trc = window.__tr;
+    if (trc) trc.push([Math.round(nowT), +L.toFixed(4), +roboOpenV.toFixed(3)]);
     return roboOpenV;
+  }
+  function mouthBigOpen() {
+    roboMouthOpen();
+    return lastLevel < 0 ? roboOpenV > 0.3 : lastLevel > 0.13;
   }
   function drawRoboFace(ctx, im, x, y, w, h, open) {
     ctx.drawImage(im, x, y, w, h);
@@ -8087,7 +8095,7 @@
       const altHead = IMG[P.head2];
       const hasAlt = !!altHead && altHead !== head;
       const mOpen = this.talking ? roboMouthOpen() : 0;
-      const useAlt = hasAlt && this.talking && mOpen > 0.3;
+      const useAlt = hasAlt && this.talking && mouthBigOpen();
       const hImg = useAlt ? altHead : head;
       const hw = headH * (hImg.width / hImg.height);
       ctx.save();
@@ -8991,20 +8999,7 @@
           ctx.clip();
           const hh = 128, ww = im.width / im.height * hh;
           if (who === "robo") drawRoboFace(ctx, im, px + pw - 74 - ww / 2, py + 66 - hh / 2 + 6 - Math.abs(Math.sin(performance.now() / 1e3 * 9)) * 2, ww, hh, roboMouthOpen());
-          else if (who === "hassan") ctx.drawImage(im, px + pw - 74 - ww / 2, py + 66 - hh / 2 + 6, ww, hh);
-          else {
-            const mo = roboMouthOpen();
-            const alt = P && P.head2 && IMG[P.head2] !== im ? IMG[P.head2] : null;
-            const useA = alt && mo > 0.3;
-            const pim = useA ? alt : im;
-            const pw2 = pim.width / pim.height * hh;
-            const ox = px + pw - 74 - pw2 / 2, oy = py + 66 - hh / 2 + 6;
-            ctx.drawImage(pim, ox, oy, pw2, hh);
-            if (!alt) {
-              const fc = FACE[P.head] || { my: 0.7, ey: 0.59 };
-              drawTalkMouth(ctx, P.head, ox + pw2 / 2, oy + hh * fc.my, pw2, hh, mo);
-            }
-          }
+          else ctx.drawImage(im, px + pw - 74 - ww / 2, py + 66 - hh / 2 + 6, ww, hh);
           ctx.restore();
           ctx.beginPath();
           ctx.arc(px + pw - 74, py + 66, 54, 0, Math.PI * 2);
