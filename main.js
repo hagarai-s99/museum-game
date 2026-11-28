@@ -9242,6 +9242,7 @@
     evap: "\u0631\u0627\u0642\u0628 \u0627\u0644\u0643\u0648\u0628\u0627\u064A\u0629 \u0643\u0648\u064A\u0633. \u0625\u064A\u0647 \u0627\u0644\u0644\u064A \u0628\u064A\u062A\u0628\u062E\u0631 \u0648\u0625\u064A\u0647 \u0627\u0644\u0644\u064A \u0628\u064A\u0641\u0636\u0644\u061F",
     gas: "\u0627\u0642\u0631\u0627 \u0643\u0644\u0627\u0645 \u0644\u064A\u0644\u0649 \u0648\u0632\u064A\u0646 \u0643\u0648\u064A\u0633\u060C \u0641\u064A\u0647 \u062F\u0644\u064A\u0644 \u062C\u0648\u0627\u0647.",
     decision: "\u0641\u0643\u0631 \u0641\u064A \u0627\u0644\u0644\u064A \u0634\u0641\u062A\u0647 \u0641\u064A \u0627\u0644\u062A\u062C\u0627\u0631\u0628 \u0642\u0628\u0644 \u0645\u0627 \u062A\u062E\u062A\u0627\u0631.",
+    case: "\u0627\u062E\u062A\u0627\u0631 \u0627\u0644\u0627\u062E\u062A\u0628\u0627\u0631\u0627\u062A \u0627\u0644\u0644\u064A \u062A\u0643\u0634\u0641 \u062D\u0645\u0636\u064A \u0648\u0644\u0627 \u0642\u0644\u0648\u064A\u060C \u0648\u0641\u064A \u0645\u0627\u062F\u0629 \u0635\u0644\u0628\u0629 \u062F\u0627\u064A\u0628\u0629 \u0648\u0644\u0627 \u0644\u0623.",
     natron: "\u0631\u0643\u0632 \u0641\u064A \u0627\u0644\u062F\u0644\u064A\u0644 \u0627\u0644\u0644\u064A \u0641\u064A \u0627\u0644\u0635\u0648\u0631\u0629 \u0648\u0641\u064A \u0643\u0644\u0627\u0645 \u062E\u0627\u0644\u062A\u0648 \u0633\u0644\u0645\u0649."
   };
   var running = false;
@@ -9252,7 +9253,10 @@
     await curtain();
     S.reset();
     S.manualTap = name === "intro";
-    if (name === "title" || name === "intro") S.gems = 0;
+    if (name === "title" || name === "intro") {
+      S.gems = 0;
+      GAME.badge = false;
+    }
     S.roboHint = ROBO_HINTS[name] || null;
     running = true;
     fn().catch((e) => console.error(e));
@@ -11407,6 +11411,136 @@
     sfx("success");
     await quiz("\u0627\u0644\u0646\u0637\u0631\u0648\u0646 \u0648\u0627\u0644\u0633\u0644\u0627\u0645\u0629", QUIZ[4]);
     GAME.stageIndex = 6;
+    go("case");
+  }
+  async function caseScene() {
+    S.setBg("bg-natron", 0.55);
+    title("\u0627\u0644\u0642\u0636\u064A\u0629 \u0627\u0644\u0623\u062E\u064A\u0631\u0629");
+    S.actors = [];
+    const TESTS = [
+      { id: "litmus", label: "\u0648\u0631\u0642 \u062F\u0648\u0651\u0627\u0631 \u0627\u0644\u0634\u0645\u0633", clue: "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u062D\u0645\u0631\u0627 \u0628\u0642\u062A \u0632\u0631\u0642\u0627" },
+      { id: "evap", label: "\u062A\u0628\u062E\u064A\u0631 \u0627\u0644\u0637\u0628\u0642", clue: "\u0627\u0644\u0637\u0628\u0642 \u0633\u0627\u0628\u062A \u0631\u0627\u0633\u0628 \u0623\u0628\u064A\u0636" },
+      { id: "gas", label: "\u062A\u0633\u062E\u064A\u0646 \u0648\u0645\u0631\u0627\u0642\u0628\u0629 \u0627\u0644\u0641\u0642\u0627\u0639\u0627\u062A", clue: "\u0645\u0641\u064A\u0634 \u0641\u0642\u0627\u0639\u0627\u062A \u0648\u0644\u0627 \u063A\u0627\u0632 \u0637\u0627\u0631" },
+      { id: "smell", label: "\u0634\u0645 \u0627\u0644\u0631\u0627\u0626\u062D\u0629 \u0628\u062A\u0648\u062C\u064A\u0647 \u0627\u0644\u064A\u062F", clue: "\u0645\u0641\u064A\u0634 \u0631\u064A\u062D\u0629 \u0648\u0627\u0636\u062D\u0629" }
+    ];
+    const got = [];
+    let left = 3, phase = "pick", question = "", hintTxt = "", busy = "";
+    const clueOf = (id) => TESTS.find((t) => t.id === id).clue;
+    S.onDraw = (ctx) => {
+      roundRect(ctx, 24, 96, 492, 380, 22);
+      ctx.fillStyle = "rgba(255,248,235,.95)";
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#d9822b";
+      ctx.stroke();
+      text(ctx, "\u0627\u0644\u0642\u0636\u064A\u0629 \u0627\u0644\u0623\u062E\u064A\u0631\u0629: \u0639\u064A\u0646\u0629 \u0645\u0646 \u0623\u062B\u0631 \u062A\u0627\u0644\u0641", 240, 128, { size: 19, align: "center", weight: 900, color: "#8a5a20" });
+      if (phase === "pick") {
+        text(ctx, left === 3 ? "\u0627\u062E\u062A\u0627\u0631 \u0663 \u0627\u062E\u062A\u0628\u0627\u0631\u0627\u062A \u0628\u0633 \u0645\u0646 \u0627\u0644\u0623\u0631\u0628\u0639\u0629\u060C \u0641\u0643\u0651\u0631 \u0642\u0628\u0644 \u0645\u0627 \u062A\u062E\u062A\u0627\u0631" : "\u0627\u0644\u0627\u062E\u062A\u0628\u0627\u0631\u0627\u062A \u0627\u0644\u0645\u062A\u0628\u0642\u064A\u0629: " + left, 240, 160, { size: 16, align: "center", color: "#1f7a9a", weight: 900 });
+        const im = IMG["glass-salt"];
+        if (im) {
+          const hh = 130, ww = im.width / im.height * hh;
+          ctx.drawImage(im, 270 - ww / 2, 178, ww, hh);
+        }
+        if (got.includes("litmus")) {
+          [[-150, STRIP_RED, STRIP_BLUE], [-118, STRIP_BLUE, STRIP_BLUE]].forEach(([dx, base, to]) => {
+            roundRect(ctx, 270 + dx - 14, 238, 28, 70, 7);
+            ctx.fillStyle = base;
+            ctx.fill();
+            roundRect(ctx, 270 + dx - 14, 270, 28, 38, 7);
+            ctx.fillStyle = to;
+            ctx.fill();
+          });
+        }
+        if (got.includes("evap")) dish(ctx, 410, 272, 0, 1, "\u0628\u0639\u062F \u0627\u0644\u062A\u0628\u062E\u064A\u0631");
+        if (busy) text(ctx, busy, 270, 340, { size: 20, align: "center", weight: 900, color: "#6b3d12" });
+        got.forEach((id, i) => text(ctx, "\u2022 " + clueOf(id), 240, 372 + i * 30, { size: 19, align: "center", weight: 900, color: "#2a7a46" }));
+      } else {
+        ctx.save();
+        ctx.font = "900 22px Cairo, Tahoma, sans-serif";
+        const ql = wrap(ctx, question, 390);
+        ctx.restore();
+        ql.forEach((l, i) => text(ctx, l, 240, 175 + i * 36, { size: 22, align: "center", weight: 900, color: "#2a1a0c" }));
+        if (hintTxt) {
+          ctx.save();
+          ctx.font = "700 16px Cairo, Tahoma, sans-serif";
+          const hl = wrap(ctx, hintTxt, 400);
+          ctx.restore();
+          hl.forEach((l, i) => text(ctx, l, 250, 300 + i * 24, { size: 16, align: "center", color: "#b5651d" }));
+        }
+        text(ctx, "\u0627\u0644\u0623\u062F\u0644\u0629 \u0627\u0644\u0644\u064A \u062C\u0645\u0639\u062A\u0647\u0627:", 240, 370, { size: 15, align: "center", color: "#7a5a33" });
+        if (!got.length) text(ctx, "\u0648\u0644\u0627 \u062F\u0644\u064A\u0644", 240, 398, { size: 17, align: "center", color: "#7a5a33" });
+        got.forEach((id, i) => text(ctx, "\u2022 " + clueOf(id), 240, 398 + i * 24, { size: 17, align: "center", weight: 900, color: "#2a7a46" }));
+      }
+    };
+    for (let n = 0; n < 3; n++) {
+      let pick = -1;
+      S.buttons = [];
+      let row = 0;
+      TESTS.forEach((t, i) => {
+        if (got.includes(t.id)) return;
+        S.button({ x: 40, y: 500 + row * 76, w: 460, h: 64, label: t.label, size: 19, onTap: () => {
+          pick = i;
+        } });
+        row++;
+      });
+      while (pick < 0) await S.wait(60);
+      S.buttons = [];
+      busy = "\u0628\u0646\u062C\u0631\u0651\u0628 " + TESTS[pick].label + "\u2026";
+      sfx("stage");
+      await S.wait(800);
+      busy = "";
+      got.push(TESTS[pick].id);
+      left--;
+      sfx("correct");
+      S.burst(270, 250, "#ffe6a6", 14, 110);
+      await S.wait(450);
+    }
+    phase = "decide";
+    let wrongs = 0;
+    const missing = () => {
+      if (!got.includes("litmus")) return "\u0645\u0627 \u062C\u0631\u0651\u0628\u062A\u0634 \u0648\u0631\u0642 \u062F\u0648\u0651\u0627\u0631 \u0627\u0644\u0634\u0645\u0633\u060C \u0641\u0645\u0639\u0631\u0641\u062A\u0634 \u0647\u0648 \u062D\u0645\u0636\u064A \u0648\u0644\u0627 \u0642\u0644\u0648\u064A.";
+      if (!got.includes("evap")) return "\u0645\u0627 \u062C\u0631\u0651\u0628\u062A\u0634 \u0627\u0644\u062A\u0628\u062E\u064A\u0631\u060C \u0641\u0645\u0639\u0631\u0641\u062A\u0634 \u0641\u064A \u0645\u0627\u062F\u0629 \u0635\u0644\u0628\u0629 \u062F\u0627\u064A\u0628\u0629 \u0648\u0644\u0627 \u0644\u0623.";
+      return "\u0631\u0627\u062C\u0639 \u0627\u0644\u0623\u062F\u0644\u0629 \u062A\u062D\u062A: \u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u062D\u0645\u0631\u0627 \u0628\u0642\u062A \u0632\u0631\u0642\u0627\u060C \u0648\u0627\u0644\u062A\u0628\u062E\u064A\u0631 \u0633\u0627\u0628\u062A \u0631\u0627\u0633\u0628.";
+    };
+    const ask = async (q, opts, a, hint) => {
+      question = q;
+      hintTxt = "";
+      const gone = [];
+      for (; ; ) {
+        let pick = -1;
+        S.buttons = [];
+        opts.forEach((lab, i) => {
+          if (gone.includes(i)) return;
+          S.button({ x: 40, y: 500 + i * 80, w: 460, h: 64, label: lab, size: 19, onTap: () => {
+            pick = i;
+          } });
+        });
+        while (pick < 0) await S.wait(60);
+        S.buttons = [];
+        if (pick === a) {
+          sfx("correct");
+          S.burst(270, 300, "#7fe0ff", 22, 150);
+          await S.wait(500);
+          return;
+        }
+        wrongs++;
+        gone.push(pick);
+        S.shake(0.25);
+        hintTxt = "\u062A\u0644\u0645\u064A\u062D: " + hint;
+      }
+    };
+    await ask("\u0625\u064A\u0647 \u0647\u064A \u0627\u0644\u0639\u064A\u0646\u0629 \u062F\u064A\u061F", ["\u0645\u062D\u0644\u0648\u0644 \u062D\u0645\u0636\u064A \u0641\u064A\u0647 \u063A\u0627\u0632 \u0630\u0627\u0626\u0628", "\u0645\u062D\u0644\u0648\u0644 \u0642\u0644\u0648\u064A \u0641\u064A\u0647 \u0645\u0627\u062F\u0629 \u0635\u0644\u0628\u0629 \u0630\u0627\u0626\u0628\u0629", "\u0645\u0627\u0621 \u0645\u0642\u0637\u0631 \u0646\u0642\u064A"], 1, missing());
+    await ask("\u0625\u064A\u0647 \u0627\u0644\u0623\u0646\u0633\u0628 \u0646\u0639\u0645\u0644\u0647 \u0644\u0644\u0623\u062B\u0631 \u062F\u0647\u061F", ["\u0646\u0648\u0642\u0641 \u0645\u0635\u062F\u0631 \u0627\u0644\u0645\u064A\u0629 \u0648\u0646\u0628\u0639\u062F \u0627\u0644\u0631\u0637\u0648\u0628\u0629 \u0639\u0646 \u0627\u0644\u0623\u062B\u0631", "\u0646\u0633\u064A\u0628 \u0627\u0644\u0645\u064A\u0629 \u062A\u062A\u0628\u062E\u0631 \u0639\u0644\u064A\u0647 \u062A\u0627\u0646\u064A \u0648\u062A\u0627\u0646\u064A", "\u0646\u0631\u0634 \u0639\u0644\u064A\u0647 \u0645\u062D\u0644\u0648\u0644 \u0642\u0644\u0648\u064A \u0623\u0643\u062A\u0631"], 0, "\u0627\u0644\u0642\u0634\u0631\u0629 \u062C\u062A \u0645\u0646 \u0645\u064A\u0629 \u0628\u062A\u062A\u0628\u062E\u0631 \u0648\u0628\u062A\u0633\u064A\u0628 \u0645\u0627\u062F\u0629 \u0635\u0644\u0628\u0629\u060C \u0641\u0646\u0648\u0642\u0641 \u0627\u0644\u0645\u064A\u0629.");
+    S.buttons = [];
+    hintTxt = "";
+    question = "";
+    const badge = wrongs <= 1;
+    GAME.badge = badge;
+    S.onDraw = null;
+    sfx("success");
+    S.confetti(60);
+    S.toastMsg(badge ? "\u062D\u0644\u064A\u062A \u0627\u0644\u0642\u0636\u064A\u0629! \u0648\u0633\u0627\u0645 \u0627\u0644\u0645\u062D\u0642\u0642 \u0644\u064A\u0643" : "\u062D\u0644\u064A\u062A \u0627\u0644\u0642\u0636\u064A\u0629!", 1800);
+    await S.wait(1900);
     go("end");
   }
   async function endScene() {
@@ -11445,7 +11579,8 @@
       text(ctx, "\u0644\u0623\u0646\u0643 \u062C\u0645\u0639\u062A \u0627\u0644\u0623\u062F\u0644\u0629\u060C \u0627\u062E\u062A\u0628\u0631\u062A \u0627\u0644\u0645\u062D\u0627\u0644\u064A\u0644\u060C", 270, 412 + bob, { size: 18, align: "center", color: "#4a3320" });
       text(ctx, "\u0648\u0641\u0647\u0645\u062A \u0644\u064A\u0647 \u0638\u0647\u0631\u062A \u0627\u0644\u0642\u0634\u0631\u0629 \u0639\u0644\u0649 \u0627\u0644\u062C\u062F\u0627\u0631\u064A\u0629.", 270, 442 + bob, { size: 18, align: "center", color: "#4a3320" });
       text(ctx, "\u062C\u0645\u0639\u062A " + S.gems + " \u0645\u0646 1000 \u062C\u0648\u0647\u0631\u0629", 270, 478 + bob, { size: 26, align: "center", color: "#1f7a9a", weight: 900 });
-      text(ctx, "\u0645\u062A\u062D\u0641 \u0627\u0644\u0622\u062B\u0627\u0631 \u2014 \u0645\u0639\u0645\u0644 \u0627\u0644\u062A\u0631\u0645\u064A\u0645", 270, 520 + bob, { size: 16, align: "center", color: "#7a5a33" });
+      if (GAME.badge) text(ctx, "\u2605 \u0648\u0633\u0627\u0645 \u0627\u0644\u0645\u062D\u0642\u0642 \u0627\u0644\u0635\u063A\u064A\u0631 \u2605", 270, 542 + bob, { size: 19, align: "center", color: "#b5651d", weight: 900 });
+      text(ctx, "\u0645\u062A\u062D\u0641 \u0627\u0644\u0622\u062B\u0627\u0631 \u2014 \u0645\u0639\u0645\u0644 \u0627\u0644\u062A\u0631\u0645\u064A\u0645", 270, 512 + bob, { size: 16, align: "center", color: "#7a5a33" });
     };
     await S.wait(1200);
     await S.button({ x: VW / 2 - 110, y: 640, w: 220, h: 60, label: "\u0627\u0644\u0639\u0628 \u062A\u0627\u0646\u064A", size: 22, kind: "ghost" });
@@ -11468,6 +11603,7 @@
     gas: gasScene,
     decision: decisionScene,
     natron: natronScene,
+    case: caseScene,
     end: endScene
   });
   function startGame(container) {
