@@ -8453,7 +8453,7 @@
         }
       }
       if (this.dialogue) {
-        if (p.x > 22 && p.x < 142 && p.y > 660 && p.y < 704) {
+        if (p.x > 22 && p.x < 142 && p.y > this.dlgY() - 52 && p.y < this.dlgY() - 8) {
           const d = this.dialogue;
           if (d.audio) {
             try {
@@ -8712,10 +8712,11 @@
       this.drawChoices(ctx);
       this.drawDialogue(ctx);
       if (this.dialogue) {
-        roundRect(ctx, 22, 660, 120, 44, 22);
+        const sk = this.dlgY() - 52;
+        roundRect(ctx, 22, sk, 120, 44, 22);
         ctx.fillStyle = "rgba(20,13,7,.72)";
         ctx.fill();
-        text(ctx, "\u062A\u062E\u0637\u0651\u064A \u23ED", 82, 683, { size: 18, align: "center", color: "#ffe6b8" });
+        text(ctx, "\u062A\u062E\u0637\u0651\u064A \u23ED", 82, sk + 23, { size: 18, align: "center", color: "#ffe6b8" });
       }
       if (this.roboHint && !this.dialogue) this.drawRobo(ctx);
       if (this.hud) this.drawHud(ctx);
@@ -8968,12 +8969,17 @@
         text(ctx, o.label, VW / 2, by + bh / 2 + 1, { size: 22, align: "center", color: "#22150a" });
       });
     }
+    /* top of the dialogue box: 712 on a full frame, lifted on short frames so the whole box (and the skip button above it) stays on screen */
+    dlgY() {
+      return Math.min(712, this.visBot - 232 - 10);
+    }
     drawDialogue(ctx) {
       const d = this.dialogue;
       if (!d) return;
       const ln = d.lines[d.i];
       if (!ln) return;
-      const px = 14, py = 712, pw = VW - 28, ph = 232;
+      const px = 14, pw = VW - 28, ph = 232;
+      const py = this.dlgY();
       ctx.save();
       ctx.shadowColor = "rgba(0,0,0,.5)";
       ctx.shadowBlur = 26;
@@ -9180,6 +9186,7 @@
     "zain-thirsty.mp3",
     "aunt-wait.mp3",
     "1-start-theme-v2.mp3",
+    "2-transition-tick-wood.mp3",
     "intro-narr.mp3",
     "intro-layla.mp3",
     "intro-zain.mp3",
@@ -9189,14 +9196,10 @@
     "aunt-concl-hcl.mp3",
     "aunt-leak-intro2.mp3",
     "intro-player.mp3",
-    "hassan-1.mp3",
     "hassan-1s.mp3",
-    "hassan-2s.mp3",
+    "hassan-2l.mp3",
     "aunt-mural-intro.mp3",
     "aunt-mural-lab.mp3",
-    "aunt-cola-end.mp3",
-    "aunt-leak-test.mp3",
-    "aunt-leak-dissolved.mp3",
     "aunt-why-heat.mp3",
     "aunt-sep-q.mp3",
     "aunt-sep-bravo.mp3",
@@ -9206,54 +9209,28 @@
     "layla-evap-more.mp3",
     "zain-cola-ask.mp3",
     "aunt-cola-try.mp3",
-    "aunt-cola-predict.mp3",
-    "hassan-2.mp3",
     "2-transition-tick-wood.mp3",
     "3-success-mallets.mp3",
-    "aunt-evap0.mp3",
     "aunt-evap1.mp3",
     "aunt-evap2.mp3",
-    "aunt-evap3.mp3",
-    "aunt-gas1.mp3",
     "aunt-lab.mp3",
-    "aunt-leak.mp3",
     "aunt-predict-lemon.mp3",
     "aunt-predict-soap.mp3",
     "aunt-predict-salt.mp3",
-    "aunt-concl-acid.mp3",
     "aunt-concl-acid2.mp3",
     "aunt-concl-base2.mp3",
     "aunt-concl-neutral2.mp3",
-    "aunt-concl-base.mp3",
-    "aunt-concl-neutral.mp3",
-    "aunt-gas-solubility.mp3",
-    "aunt-gas2b.mp3",
-    "aunt-gas-back.mp3",
-    "aunt-natron-cmp.mp3",
-    "aunt-leak-intro.mp3",
     "aunt-leak-concl.mp3",
     "layla-map.mp3",
-    "layla-gas-cool.mp3",
-    "layla-gas-sugar.mp3",
     "zain-map.mp3",
-    "zain-gas-bubbles.mp3",
     "zain-flame.mp3",
-    "aunt-try-sediment.mp3",
     "aunt-gas-q.mp3",
     "aunt-gas-hold2.mp3",
     "aunt-gas-concl.mp3",
-    "zain-natron-alk.mp3",
-    "aunt-map.mp3",
-    "aunt-mural3c.mp3",
     "aunt-natron1.mp3",
-    "aunt-natron2b.mp3",
-    "aunt-natron3.mp3",
     "aunt-natron-q.mp3",
     "layla-natron-wrong2.mp3",
     "aunt-natron3b.mp3",
-    "aunt-natron5.mp3",
-    "aunt-safety-grab.mp3",
-    "aunt-safety-ok.mp3",
     "aunt-mumtaz.mp3",
     "aunt-powder-predict2.mp3",
     "zain-powder-q.mp3",
@@ -9264,47 +9241,25 @@
     "layla-base.mp3",
     "layla-cafe-ok.mp3",
     "layla-cafe1.mp3",
-    "layla-cafe2.mp3",
     "layla-cafe5.mp3",
-    "layla-gas-ok.mp3",
-    "layla-gas-wrong.mp3",
-    "layla-gas3.mp3",
-    "layla-gas4.mp3",
-    "layla-limit1.mp3",
-    "layla-limit2.mp3",
-    "layla-look.mp3",
     "layla-litmus-both.mp3",
-    "layla-mural1.mp3",
-    "layla-mural3.mp3",
     "layla-mural4.mp3",
     "layla-mural5.mp3",
-    "layla-mural6.mp3",
-    "layla-natron-wrong.mp3",
-    "layla-natron4.mp3",
-    "layla-retry.mp3",
-    "layla-solve-ok.mp3",
     "layla-solve-ok2.mp3",
     "aunt-evap3b.mp3",
-    "layla-solve-wrong.mp3",
-    "layla-solve1.mp3",
     "layla-decision-q.mp3",
     "narr-end.mp3",
     "zain-acid.mp3",
     "zain-cafe3.mp3",
     "zain-cafe4.mp3",
-    "zain-gas2.mp3",
     "zain-mural2.mp3",
     "zain-nudge2.mp3",
-    "zain-res-acid.mp3",
-    "zain-res-base.mp3",
-    "zain-res-neutral.mp3",
     "zain-res-base-magic.mp3",
     "zain-res-acid-wow.mp3",
     "zain-res-neutral-where.mp3",
     "aunt-res-neutral.mp3",
     "aunt-res-neutral-examples2.mp3",
     "zain-mural3b.mp3",
-    "zain-natron2.mp3",
     "zain-none.mp3"
   ];
   function registerAssets() {
@@ -9707,7 +9662,7 @@
     };
     await walkGroup([[p, 70], [z, 160], [l, 250]], 2.6);
     await S.say([{ who: "hassan", audio: "hassan-1s", text: "\u0623\u0647\u0644\u0627\u064B \u064A\u0627 \u0623\u0648\u0644\u0627\u062F! \u0623\u0646\u0627 \u0639\u0645 \u062D\u0633\u0646\u060C \u0628\u0646\u0636\u0651\u0641 \u0627\u0644\u0645\u062A\u062D\u0641 \u0645\u0646 \u0633\u0646\u064A\u0646." }]);
-    await S.say([{ who: "hassan", audio: "hassan-2s", text: "\u062E\u062F\u0648\u0627 \u0627\u0644\u0639\u064A\u0646\u0629 \u062F\u064A." }]);
+    await S.say([{ who: "hassan", audio: "hassan-2l", text: "\u062E\u062F\u0648\u0627 \u0639\u064A\u0646\u0629 \u0627\u0644\u0635\u0627\u0628\u0648\u0646 \u062F\u064A \u0645\u0639\u0627\u0643\u0645 \u0644\u0644\u0645\u0639\u0645\u0644\u060C \u064A\u0645\u0643\u0646 \u062A\u0643\u062A\u0634\u0641\u0648\u0627 \u062D\u0627\u062C\u0629 \u062C\u062F\u064A\u062F\u0629." }]);
     S.roboHint = ROBO_HINTS.hassan;
     await new Promise((res) => {
       const pr = S.prop({
