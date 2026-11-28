@@ -8147,6 +8147,8 @@
     onUpdate = null;
     hud = "";
     gems = 0;
+    visBot = 960;
+    btnDy = 0;
     visTop = 0;
     // top edge of the visible area in stage coordinates (negative crop on short phones)
     gemPulse = 0;
@@ -8307,6 +8309,7 @@
       });
     }
     tapTarget(o) {
+      if (!o.hidden && typeof o.y === "number" && o.y > this.visBot - 60) o = { ...o, y: this.visBot - 60 };
       return new Promise((res) => {
         this.hotspots.push({ ...o, res, done: false });
       });
@@ -8377,7 +8380,7 @@
       }
       for (const b of this.buttons) {
         if (b.done && !b.keep) continue;
-        if (p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h) {
+        if (p.x > b.x && p.x < b.x + b.w && p.y > b.y + this.btnDy && p.y < b.y + b.h + this.btnDy) {
           if (b.hold) {
             this.heldBtn = b;
             b.held = true;
@@ -8428,7 +8431,7 @@
       }
       for (const b of this.buttons) {
         if (b.done && !b.keep) continue;
-        if (p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h) {
+        if (p.x > b.x && p.x < b.x + b.w && p.y > b.y + this.btnDy && p.y < b.y + b.h + this.btnDy) {
           if (b.hold) {
             this.heldBtn = b;
             b.held = true;
@@ -8751,6 +8754,21 @@
       ctx.restore();
     }
     drawButtons(ctx) {
+      let mb = -1;
+      for (const b of this.buttons) {
+        if (b.done && !b.keep) continue;
+        mb = Math.max(mb, b.y + b.h);
+      }
+      this.btnDy = mb > 0 ? Math.min(0, this.visBot - 12 - mb) : 0;
+      ctx.save();
+      ctx.translate(0, this.btnDy);
+      try {
+        this.drawButtons0(ctx);
+      } finally {
+        ctx.restore();
+      }
+    }
+    drawButtons0(ctx) {
       for (const b of this.buttons) {
         if (b.done && !b.keep) continue;
         const active = b.active !== false;
@@ -9165,6 +9183,7 @@
     "aunt-safety-grab.mp3",
     "aunt-safety-ok.mp3",
     "aunt-mumtaz.mp3",
+    "aunt-powder-predict2.mp3",
     "aunt-safety-taste.mp3",
     "aunt-safety-touch.mp3",
     "aunt-safety1.mp3",
@@ -11374,30 +11393,47 @@
     await S.walkTo(p, 270);
     const JAR = { x: 401, y: 426 };
     let jarGlow = true;
+    let showQ = false;
     S.onDraw = null;
     S.onDraw = (ctx) => {
+      if (jarGlow) {
+        const pu = 0.5 + 0.5 * Math.sin(S.time * 4);
+        ctx.save();
+        roundRect(ctx, 273, 333, 256, 186, 4);
+        ctx.fillStyle = "rgba(255,236,170," + (0.14 + 0.12 * pu) + ")";
+        ctx.fill();
+        ctx.shadowColor = "rgba(255,211,107,.95)";
+        ctx.shadowBlur = 16 + 10 * pu;
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "rgba(255,224,130," + (0.75 + 0.25 * pu) + ")";
+        ctx.stroke();
+        ctx.restore();
+      }
+      if (!showQ) return;
       roundRect(ctx, 40, 246, 460, 74, 18);
       ctx.fillStyle = "rgba(255,250,240,.94)";
       ctx.fill();
       ctx.lineWidth = 3;
       ctx.strokeStyle = "#d9822b";
       ctx.stroke();
-      text(ctx, "\u0625\u064A\u0647 \u062A\u0648\u0642\u0639\u0643\u061F \u0627\u0644\u0645\u0633\u062D\u0648\u0642 \u0627\u0644\u0645\u0631\u0633\u0648\u0645 \u062F\u0647 \u0625\u064A\u0647\u061F", 270, 292, { size: 21, align: "center", weight: 900, color: "#4a3320" });
+      text(ctx, "\u0625\u064A\u0647 \u062A\u0648\u0642\u0639\u0643\u061F \u0627\u0644\u0645\u0633\u062D\u0648\u0642 \u062F\u0647 \u062D\u0645\u0636\u064A \u0648\u0644\u0627 \u0642\u0644\u0648\u064A\u061F", 270, 292, { size: 21, align: "center", weight: 900, color: "#4a3320" });
     };
+    await S.say([{ who: "aunt", audio: "aunt-powder-predict2", text: "\u0625\u064A\u0647 \u062A\u0648\u0642\u0639\u0643\u061F \u0627\u0644\u0645\u0633\u062D\u0648\u0642 \u062F\u0647 \u062D\u0645\u0636\u064A \u0648\u0644\u0627 \u0642\u0644\u0648\u064A\u061F" }]);
+    showQ = true;
     {
       let guess = -1;
-      ["\u0645\u0644\u062D", "\u0633\u0643\u0631", "\u0631\u0645\u0644"].forEach((lab, i) => {
-        S.button({ x: 40 + i * 156, y: 858, w: 148, h: 58, label: lab, size: 22, onTap: () => {
+      ["\u0645\u0633\u062D\u0648\u0642 \u062D\u0645\u0636\u064A", "\u0645\u0633\u062D\u0648\u0642 \u0642\u0644\u0648\u064A"].forEach((lab, i) => {
+        S.button({ x: 40 + i * 236, y: 858, w: 224, h: 58, label: lab, size: 22, onTap: () => {
           guess = i;
         } });
       });
       S.startCd();
-      while (guess < 0) await S.wait(60);
+      while (guess < 0 && !(S.cd && S.cd.t >= S.cd.max)) await S.wait(60);
       S.stopCd();
       S.buttons = [];
       S.onDraw = null;
       sfx("correct");
-      S.toastMsg("\u0627\u0644\u062A\u0648\u0642\u0639 \u0645\u0634 \u0644\u0627\u0632\u0645 \u064A\u0637\u0644\u0639 \u0635\u062D\u060C \u062F\u0647 \u062A\u0648\u0642\u0639", 1500);
+      S.toastMsg(guess === 1 ? "\u062A\u0648\u0642\u0639\u0643 \u0635\u062D \u2713 \u0627\u0644\u0646\u0637\u0631\u0648\u0646 \u0642\u0644\u0648\u064A" : guess === 0 ? "\u0644\u0633\u0647\u2026 \u0627\u0644\u0646\u0637\u0631\u0648\u0646 \u0642\u0644\u0648\u064A\u060C \u0645\u0634 \u062D\u0645\u0636\u064A" : "\u0627\u0644\u0646\u0637\u0631\u0648\u0646 \u0642\u0644\u0648\u064A", 1800);
     }
     await S.tapTarget({ x: JAR.x, y: JAR.y, r: 90, label: "\u062F\u0648\u0633 \u0639\u0644\u0649 \u0627\u0644\u0631\u0633\u0645\u0629", rect: { x: 273, y: 333, w: 256, h: 186, r: 4 } });
     jarGlow = false;
@@ -11709,6 +11745,7 @@
       S.drawBgCover(ctx, canvas.width, canvas.height);
       ctx.setTransform(f.sc, 0, 0, f.sc, f.ox, f.oy);
       S.visTop = -f.oy / f.sc;
+      S.visBot = (canvas.height - f.oy) / f.sc;
       S.draw(ctx);
       requestAnimationFrame(frame);
     }
