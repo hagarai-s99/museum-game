@@ -7786,7 +7786,7 @@
       for (let i = 0; i < px.length; i += 4) {
         const r = px[i], g = px[i + 1], b = px[i + 2];
         const row = Math.floor(i / 4 / w) / h;
-        if (key.includes("torso") && row > 0.22) continue;
+        if (key.includes("torso")) continue;
         if (/arm[LR]/.test(key) && row < 0.76) continue;
         if (px[i + 3] < 8 || r < 150) continue;
         const gr = g / r, br = b / r;
