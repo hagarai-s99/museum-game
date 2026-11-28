@@ -10441,7 +10441,11 @@
       S.buttons = [];
       S.drags = [];
       S.props = [];
-      await S.say([{ who: "aunt", audio: s.predAudio, text: s.predText }]);
+      if (s.predAudio === "aunt-predict-hcl") {
+        await S.say([{ who: "aunt", audio: s.predAudio, text: s.predText }]);
+      } else {
+        extraPrompt = "\u0625\u064A\u0647 \u062A\u0648\u0642\u0639\u0643\u061F";
+      }
       let pick = -1;
       for (let i = 0; i < 3; i++) {
         S.button({ x: 60 + i * 148, y: 600, w: 132, h: 56, label: PRED[i], size: 19, onTap: () => {
@@ -10450,6 +10454,7 @@
       }
       while (pick < 0) await S.wait(60);
       S.buttons = [];
+      extraPrompt = "";
       if (pick !== s.answer) S.toastMsg("\u0627\u0644\u062A\u0648\u0642\u0639 \u0645\u0634 \u0644\u0627\u0632\u0645 \u064A\u0637\u0644\u0639 \u0635\u062D\u060C \u062F\u0647 \u062A\u0648\u0642\u0639", 1500);
       await S.say([{ who: "layla", audio: "layla-litmus-both", text: "\u0627\u0633\u062D\u0628\u0648\u0627 \u0627\u0644\u0648\u0631\u0642\u062A\u064A\u0646 \u0645\u0639 \u0628\u0639\u0636 \u0644\u0644\u0643\u0648\u0628\u0627\u064A\u0629\u060C \u0648\u0634\u0648\u0641\u0648\u0627 \u0644\u0648\u0646\u0647\u0645 \u0647\u064A\u062A\u063A\u064A\u0631 \u0648\u0644\u0627 \u0644\u0623!" }]);
       await new Promise((done) => {
