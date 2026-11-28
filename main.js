@@ -9134,6 +9134,8 @@
     "layla-natron4.mp3",
     "layla-retry.mp3",
     "layla-solve-ok.mp3",
+    "layla-solve-ok2.mp3",
+    "aunt-evap3b.mp3",
     "layla-solve-wrong.mp3",
     "layla-solve1.mp3",
     "layla-decision-q.mp3",
@@ -10925,7 +10927,7 @@
       S.toastMsg(labels[i] + ": " + (pick === 0 ? "\u064A\u0633\u064A\u0628 \u0631\u0627\u0633\u0628" : "\u0628\u062F\u0648\u0646 \u0631\u0627\u0633\u0628"), 1200);
     }
     ask = -1;
-    await S.say([{ who: "aunt", text: "\u0627\u0644\u0645\u064A\u0629 \u0627\u0644\u0634\u0641\u0627\u0641\u0629 \u0645\u0645\u0643\u0646 \u062A\u0634\u064A\u0644 \u0645\u0627\u062F\u0629 \u0645\u0634 \u0628\u0627\u064A\u0646\u0629 \u0648\u062A\u0633\u064A\u0628\u0647\u0627 \u0644\u0645\u0627 \u062A\u062A\u0628\u062E\u0631." }]);
+    await S.say([{ who: "aunt", audio: "aunt-evap3b", text: "\u0627\u0644\u0645\u064A\u0629 \u0627\u0644\u0634\u0641\u0627\u0641\u0629 \u0645\u0645\u0643\u0646 \u062A\u0634\u064A\u0644 \u0645\u0627\u062F\u0629 \u0645\u0634 \u0628\u0627\u064A\u0646\u0629\u060C \u0648\u062A\u0633\u064A\u0628\u0647\u0627 \u0644\u0645\u0627 \u062A\u062A\u0628\u062E\u0631." }]);
     go("gas");
   }
   async function gasScene() {
@@ -11154,7 +11156,7 @@
       text(ctx, "\u062A\u0645 \u0627\u0644\u0625\u0635\u0644\u0627\u062D", VW / 2, 142, { size: 25, align: "center", color: "#2a7a46", weight: 900 });
       text(ctx, "\u0627\u0644\u0645\u0627\u0633\u0648\u0631\u0629 \u0627\u062A\u0635\u0644\u062D\u062A \u0648\u0627\u0644\u062D\u064A\u0637\u0629 \u0631\u062C\u0639\u062A \u0646\u0636\u064A\u0641\u0629", VW / 2, 178, { size: 17, align: "center", color: "#5a3a1c" });
     };
-    await S.say([{ who: "layla", text: "\u0627\u0644\u0635\u064A\u0627\u0646\u0629 \u0635\u0644\u062D\u062A \u0627\u0644\u0645\u0627\u0633\u0648\u0631\u0629\u060C \u0648\u0627\u0644\u062C\u062F\u0627\u0631\u064A\u0629 \u0627\u062A\u062D\u0627\u0641\u0638 \u0639\u0644\u064A\u0647\u0627." }]);
+    await S.say([{ who: "layla", audio: "layla-solve-ok2", text: "\u0627\u0644\u0635\u064A\u0627\u0646\u0629 \u0635\u0644\u0651\u062D\u062A \u0627\u0644\u0645\u0627\u0633\u0648\u0631\u0629\u060C \u0648\u0627\u0644\u062C\u062F\u0627\u0631\u064A\u0629 \u0627\u062A\u062D\u0627\u0641\u0638 \u0639\u0644\u064A\u0647\u0627." }]);
     GAME.stageIndex = 5;
     go("map");
   }
@@ -11176,7 +11178,28 @@
     const JAR = { x: 401, y: 426 };
     let jarGlow = true;
     S.onDraw = null;
-    await S.say([{ who: "zain", audio: "zain-natron2", text: "\u0627\u0644\u0645\u0633\u062D\u0648\u0642 \u0627\u0644\u0645\u0631\u0633\u0648\u0645 \u062F\u0647 \u0625\u064A\u0647\u061F" }]);
+    S.onDraw = (ctx) => {
+      roundRect(ctx, 40, 246, 460, 74, 18);
+      ctx.fillStyle = "rgba(255,250,240,.94)";
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#d9822b";
+      ctx.stroke();
+      text(ctx, "\u0625\u064A\u0647 \u062A\u0648\u0642\u0639\u0643\u061F \u0627\u0644\u0645\u0633\u062D\u0648\u0642 \u0627\u0644\u0645\u0631\u0633\u0648\u0645 \u062F\u0647 \u0625\u064A\u0647\u061F", 270, 292, { size: 21, align: "center", weight: 900, color: "#4a3320" });
+    };
+    {
+      let guess = -1;
+      ["\u0645\u0644\u062D", "\u0633\u0643\u0631", "\u0631\u0645\u0644"].forEach((lab, i) => {
+        S.button({ x: 40 + i * 156, y: 858, w: 148, h: 58, label: lab, size: 22, onTap: () => {
+          guess = i;
+        } });
+      });
+      while (guess < 0) await S.wait(60);
+      S.buttons = [];
+      S.onDraw = null;
+      sfx("correct");
+      S.toastMsg("\u0627\u0644\u062A\u0648\u0642\u0639 \u0645\u0634 \u0644\u0627\u0632\u0645 \u064A\u0637\u0644\u0639 \u0635\u062D\u060C \u062F\u0647 \u062A\u0648\u0642\u0639", 1500);
+    }
     await S.tapTarget({ x: JAR.x, y: JAR.y, r: 90, label: "\u062F\u0648\u0633 \u0639\u0644\u0649 \u0627\u0644\u0631\u0633\u0645\u0629", rect: { x: 273, y: 333, w: 256, h: 186, r: 4 } });
     jarGlow = false;
     sfx("correct");
@@ -11186,7 +11209,7 @@
     for (; ; ) {
       let pick = -1;
       for (const opt of [["\u0639\u0634\u0627\u0646 \u064A\u062C\u0641\u0651\u0641 \u0627\u0644\u062C\u0633\u0645 \u0648\u064A\u0645\u062A\u0635 \u0627\u0644\u0631\u0637\u0648\u0628\u0629", 0], ["\u0639\u0634\u0627\u0646 \u064A\u0644\u0648\u0651\u0646 \u0627\u0644\u062C\u0633\u0645 \u0648\u064A\u062F\u0651\u064A\u0647 \u0634\u0643\u0644 \u062D\u0644\u0648", 1]]) {
-        S.button({ x: 40 + opt[1] * 240, y: 640, w: 220, h: 64, label: opt[0], size: 16, onTap: () => {
+        S.button({ x: 40, y: 560 + opt[1] * 82, w: 460, h: 64, label: opt[0], size: 20, onTap: () => {
           pick = opt[1];
         } });
       }
