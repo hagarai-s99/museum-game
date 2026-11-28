@@ -12,10 +12,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
+          rm -rf index.html main.js main.css assets
           unzip -o site.zip
           rm site.zip
           git config user.name "hagarai-s99"
           git config user.email "hagarai.s99@users.noreply.github.com"
           git add -A
-          git commit -m "Add game build: index, scripts, assets (audio, img, fonts)" || echo nothing
+          git commit -m "Sync game build: mirror hosted build (index, scripts, assets)" || echo nothing
           git push
