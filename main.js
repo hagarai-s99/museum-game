@@ -9284,6 +9284,11 @@
     "zain-res-acid.mp3",
     "zain-res-base.mp3",
     "zain-res-neutral.mp3",
+    "zain-res-base-magic.mp3",
+    "zain-res-acid-wow.mp3",
+    "zain-res-neutral-where.mp3",
+    "aunt-res-neutral.mp3",
+    "aunt-res-neutral-examples2.mp3",
     "zain-mural3b.mp3",
     "zain-natron2.mp3",
     "zain-none.mp3"
@@ -10493,13 +10498,18 @@
     await S.wait(1e3);
   }
   var RES_LINES = {
-    acid: { audio: "zain-res-acid", text: "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u062D\u0645\u0631\u0627 \u0641\u0636\u0644\u062A \u062D\u0645\u0631\u0627\u060C \u0648\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u0632\u0631\u0642\u0627 \u0628\u0642\u062A \u062D\u0645\u0631\u0627." },
-    base: { audio: "zain-res-base", text: "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u062D\u0645\u0631\u0627 \u0628\u0642\u062A \u0632\u0631\u0642\u0627\u060C \u0648\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u0632\u0631\u0642\u0627 \u0641\u0636\u0644\u062A \u0632\u0631\u0642\u0627." },
-    neutral: { audio: "zain-res-neutral", text: "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u062D\u0645\u0631\u0627 \u0641\u0636\u0644\u062A \u062D\u0645\u0631\u0627\u060C \u0648\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u0632\u0631\u0642\u0627 \u0641\u0636\u0644\u062A \u0632\u0631\u0642\u0627." }
+    acid: { audio: "zain-res-acid-wow", text: "\u0648\u0627\u0627\u0627\u0648.. \u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u0632\u0631\u0642\u0627 \u0628\u0642\u062A \u062D\u0645\u0631\u0627! \u0647\u0627\u0647\u0627\u0647\u0627" },
+    base: { audio: "zain-res-base-magic", text: "\u062F\u0647 \u0633\u062D\u0631! \u0645\u0634 \u0645\u0635\u062F\u0642! \u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u062D\u0645\u0631\u0627 \u0628\u0642\u062A \u0632\u0631\u0642\u0627." },
+    neutral: { audio: "zain-res-neutral-where", text: "\u0645\u0627\u0641\u064A\u0634 \u062A\u063A\u064A\u064A\u0631.. \u063A\u0631\u064A\u0628\u0629\u061F \u0641\u064A\u0646 \u0627\u0644\u0633\u062D\u0631\u061F" }
   };
   function zainResult(redStays, blueStays) {
     const k = redStays ? blueStays ? "neutral" : "acid" : "base";
-    return S.say([{ who: "zain", audio: RES_LINES[k].audio, text: RES_LINES[k].text }]);
+    const lines = [{ who: "zain", audio: RES_LINES[k].audio, text: RES_LINES[k].text }];
+    if (k === "neutral") {
+      lines.push({ who: "aunt", audio: "aunt-res-neutral", text: "\u062F\u0647 \u0645\u0639\u0646\u0627\u0647 \u0625\u0646 \u0627\u0644\u0639\u064A\u0646\u0629 \u0645\u062A\u0639\u0627\u062F\u0644\u0629\u060C \u0645\u0634 \u062D\u0645\u0636 \u0648\u0645\u0634 \u0642\u0644\u0648\u064A." });
+      lines.push({ who: "aunt", audio: "aunt-res-neutral-examples2", text: "\u0632\u064A \u0627\u0644\u0645\u0627\u0621\u060C \u0648\u0645\u062D\u0644\u0648\u0644 \u0627\u0644\u0645\u0644\u062D \u0648\u0627\u0644\u0633\u0643\u0631." });
+    }
+    return S.say(lines);
   }
   async function litmusScene() {
     S.setBg("bg-lab", 0.5);
