@@ -7737,8 +7737,8 @@
     "aunt-head": "#f6b992",
     "aunt-head2": "#f6b992"
   };
-  var TONE_MUL = [[1, 1, 1], [0.88, 0.76, 0.66]];
-  var TONE_SWATCH = ["#f5b184", "#d58f62"];
+  var TONE_MUL = [[1, 1, 1], [0.8, 0.78, 0.78]];
+  var TONE_SWATCH = ["#f5b184", "#c48e6a"];
   function skinFor(key) {
     const [base, t] = key.split("@");
     const hex = SKIN_TONE[base] || "#f7b184";
@@ -7790,9 +7790,15 @@
         if (/arm[LR]/.test(key) && row < 0.76) continue;
         if (px[i + 3] < 8 || r < 150) continue;
         const gr = g / r, br = b / r;
-        if (gr >= 0.58 && gr <= 0.82 && br >= 0.34 && br <= 0.72 && b < g) {
+        if (gr >= (tone > 0 ? 0.52 : 0.58) && gr <= 0.82 && br >= (tone > 0 ? 0.3 : 0.34) && br <= 0.72 && b < g) {
           let g2 = g, b2 = b;
-          if (br < 0.52) {
+          const dev = Math.max(Math.abs(gr - 0.71), Math.abs(br - 0.53));
+          if (tone > 0 && dev > 0.025) {
+            const t = Math.min(1, (dev - 0.025) / 0.05);
+            const rr = r * 0.92;
+            b2 = b + (rr * 0.53 - b) * t;
+            g2 = g + (rr * 0.71 - g) * t;
+          } else if (br < 0.52) {
             const t = Math.min(1, (0.52 - br) / 0.1) * 0.8;
             b2 = b + (r * 0.53 - b) * t;
             g2 = g + (r * 0.71 - g) * t;
@@ -8360,6 +8366,12 @@
       for (const b of this.buttons) {
         if (b.done && !b.keep) continue;
         if (p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h) {
+          if (b.hold) {
+            this.heldBtn = b;
+            b.held = true;
+            if (b.onHold) b.onHold(true);
+            return;
+          }
           if (!b.keep) b.done = true;
           this.burst(b.x + b.w / 2, b.y + b.h / 2, "#ffe6a6", 8, 70);
           if (b.onTap) b.onTap();
@@ -8405,6 +8417,12 @@
       for (const b of this.buttons) {
         if (b.done && !b.keep) continue;
         if (p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h) {
+          if (b.hold) {
+            this.heldBtn = b;
+            b.held = true;
+            if (b.onHold) b.onHold(true);
+            return;
+          }
           if (!b.keep) b.done = true;
           this.burst(b.x + b.w / 2, b.y + b.h / 2, "#ffe6a6", 8, 70);
           if (b.onTap) b.onTap();
@@ -8431,7 +8449,14 @@
     onMove(p) {
       this.pointer = p;
     }
+    heldBtn = null;
     onUp(p) {
+      if (this.heldBtn) {
+        const hb = this.heldBtn;
+        this.heldBtn = null;
+        hb.held = false;
+        if (hb.onHold) hb.onHold(false);
+      }
       if (this.propDrag) {
         const pr = this.propDrag;
         this.propDrag = null;
@@ -8680,8 +8705,8 @@
           g.addColorStop(0, "rgba(255,246,230,.16)");
           g.addColorStop(1, "rgba(255,246,230,.08)");
         } else {
-          g.addColorStop(0, active ? "#ffd88a" : "#9c8f7d");
-          g.addColorStop(1, active ? "#e8a13a" : "#7d7367");
+          g.addColorStop(0, b.held ? "#ffb04a" : active ? "#ffd88a" : "#9c8f7d");
+          g.addColorStop(1, b.held ? "#ff7a1a" : active ? "#e8a13a" : "#7d7367");
         }
         ctx.fillStyle = g;
         ctx.fill();
@@ -9066,6 +9091,11 @@
     "layla-gas-sugar.mp3",
     "zain-map.mp3",
     "zain-gas-bubbles.mp3",
+    "zain-flame.mp3",
+    "aunt-try-sediment.mp3",
+    "aunt-gas-predict.mp3",
+    "aunt-gas-hold.mp3",
+    "aunt-gas-concl.mp3",
     "zain-natron-alk.mp3",
     "aunt-map.mp3",
     "aunt-mural3c.mp3",
@@ -9411,7 +9441,6 @@
       text(ctx, "\u0631\u0648\u0628\u0648", rx, ry - r - 32, { size: 19, align: "center", weight: 900, color: on ? "#06222b" : "#bff3ff" });
     };
     await S.say([
-      { who: "narr", audio: "aunt-map", text: "\u0627\u0644\u0645\u062A\u062D\u0641 \u0642\u0627\u0641\u0644 \u0644\u0644\u0632\u0648\u0627\u0631 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629. \u062E\u0627\u0644\u062A\u0648 \u0633\u0644\u0645\u0649 \u062C\u0648\u0647 \u0628\u062A\u0634\u062A\u063A\u0644\u060C \u0648\u0623\u0646\u062A \u062C\u0627\u064A \u0645\u0639 \u0632\u064A\u0646 \u0648\u0644\u064A\u0644\u0649." },
       { who: "narr", audio: "intro-narr", text: "\u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629 \u0647\u0646\u0632\u0648\u0631 \u062E\u0627\u0644\u062A\u0648 \u0633\u0644\u0645\u0649 \u0641\u064A \u0627\u0644\u0645\u062A\u062D\u0641. \u0648\u0642\u0628\u0644 \u0645\u0627 \u0646\u0628\u062F\u0623\u060C \u062A\u0639\u0627\u0644\u0648\u0627 \u0646\u062A\u0639\u0631\u0641 \u0639\u0644\u0649 \u0627\u0644\u0641\u0631\u064A\u0642." },
       { who: "layla", audio: "intro-layla", text: "\u0623\u0646\u0627 \u0644\u064A\u0644\u0649. \u0628\u062D\u0628 \u0623\u0631\u062A\u0628 \u0627\u0644\u0645\u0639\u0644\u0648\u0645\u0627\u062A \u0648\u0623\u062A\u0623\u0643\u062F \u0645\u0646\u0647\u0627 \u0642\u0628\u0644 \u0645\u0627 \u0623\u0642\u0648\u0644 \u0631\u0623\u064A\u064A." },
       { who: "zain", audio: "intro-zain", text: "\u0648\u0623\u0646\u0627 \u0632\u064A\u0646! \u0628\u062D\u0628 \u0623\u062C\u0631\u0628 \u0623\u064A \u062D\u0627\u062C\u0629\u060C \u0648\u0633\u0627\u0639\u0627\u062A \u062D\u0627\u062C\u0627\u062A \u0628\u062A\u062A\u0643\u0633\u0631. \u0628\u0633 \u0628\u062A\u0639\u0644\u0645!" },
@@ -10144,10 +10173,6 @@
       await S.wait(80);
     }
     S.onMissTap = null;
-    await S.say([
-      { who: "aunt", audio: "aunt-mural3c", text: "\u0645\u0634 \u0647\u0646\u062D\u0643\u0645 \u0645\u0646 \u0627\u0644\u0634\u0643\u0644\u060C \u0646\u062C\u0645\u0639 \u0623\u062F\u0644\u0629." },
-      { who: "layla", audio: "layla-mural6", text: "\u062B\u0644\u0627\u062B \u0645\u0644\u0627\u062D\u0638\u0627\u062A: \u0645\u0627\u0633\u0648\u0631\u0629 \u0628\u062A\u0646\u0642\u0637\u060C \u062D\u064A\u0637\u0629 \u0645\u0628\u0644\u0648\u0644\u0629\u060C \u0648\u0642\u0634\u0631\u0629 \u0628\u064A\u0636\u0627\u0621. \u0646\u062C\u0645\u0639 \u0623\u062F\u0644\u0629 \u0648\u0646\u062E\u062A\u0628\u0631 \u0641\u064A \u0627\u0644\u0645\u0639\u0645\u0644." }
-    ]);
     await S.say([{ who: "aunt", audio: "aunt-mural-lab", text: "\u0647\u0646\u0627\u062E\u062F \u0639\u064A\u0646\u0629 \u0645\u0646 \u0627\u0644\u062A\u0633\u0631\u064A\u0628 \u0648\u0646\u0631\u0648\u062D \u0627\u0644\u0645\u0639\u0645\u0644. \u0628\u0633 \u0627\u0644\u0623\u0648\u0644 \u0646\u0639\u062F\u0651\u064A \u0639\u0644\u0649 \u0639\u0645 \u062D\u0633\u0646 \u0646\u0627\u062E\u062F \u0645\u0646\u0647 \u0639\u064A\u0646\u0629 \u0627\u0644\u0635\u0627\u0628\u0648\u0646." }]);
     sfx("success");
     GAME.stageIndex = 2;
@@ -10162,9 +10187,10 @@
   function drawDipStrips(ctx, x, y, dragging, pr, strips) {
     const w = 32, h = 84, WL = 262;
     const dropped = pr.dropAt != null;
-    const k = dropped ? Math.min(1, Math.max(0, (S.time - pr.dropAt - 0.8) / 4.6)) : 0;
+    const leaving = !!pr.leaving;
+    const k = leaving ? 1 : dropped ? Math.min(1, Math.max(0, (S.time - pr.dropAt - 0.8) / 4.6)) : 0;
     let yy = y;
-    if (dropped) {
+    if (dropped && !leaving) {
       const d = Math.min(1, (S.time - pr.dropAt) / 0.8);
       yy = 212 + 50 * (1 - Math.pow(1 - d, 2));
     }
@@ -10181,10 +10207,11 @@
       ctx.fill();
       ctx.save();
       ctx.shadowColor = "transparent";
-      if (dropped && sy + h > WL) {
+      const wl = leaving ? sy + h / 2 : WL;
+      if (dropped && sy + h > wl) {
         ctx.save();
         ctx.beginPath();
-        ctx.rect(sx - 2, WL, w + 4, sy + h - WL + 2);
+        ctx.rect(sx - 2, wl, w + 4, sy + h - wl + 2);
         ctx.clip();
         roundRect(ctx, sx, sy, w, h, 7);
         ctx.fillStyle = lerpHex(st.base, st.to, k);
@@ -10454,10 +10481,9 @@
             await S.wait(1400);
             resRed = "";
             resBlue = "";
+            pr.leaving = true;
             pr.ret = { x: pr.x, y: pr.y, t: 0 };
             await S.wait(900);
-            pr.dropAt = null;
-            pr.locked = false;
             done();
           },
           onMiss: () => {
@@ -10468,9 +10494,6 @@
       sfx("success");
       await S.say([{ who: s.who, audio: s.audio, text: s.line }]);
       await S.say([{ who: "aunt", audio: s.conclAudio, text: s.concl }]);
-      if (s.answer === 1) {
-        await S.say([{ who: "layla", audio: "layla-limit2", text: "\u0645\u062A\u0639\u0627\u062F\u0644 \u0645\u0627 \u064A\u0639\u0646\u064A\u0634 \u0625\u0646\u0647 \u0622\u0645\u0646 \u0639\u0644\u0649 \u0627\u0644\u0623\u062B\u0631. \u0627\u0644\u0648\u0631\u0642\u0629 \u0628\u062A\u0642\u0648\u0644 \u0627\u0644\u0646\u0648\u0639 \u0628\u0633 \u0645\u0634 \u0627\u0633\u0645 \u0627\u0644\u0633\u0627\u0626\u0644." }]);
-      }
       phase = "bench";
       S.panel = null;
       S.actors = [cast];
@@ -10552,9 +10575,10 @@
         { name: "\u0627\u0644\u062E\u0644", kind: "\u062D\u0645\u0636", after: { red: "#d8372f", blue: "#d8372f" } },
         { name: "\u0627\u0644\u0645\u0627\u0621 \u0627\u0644\u0645\u0642\u0637\u0631", kind: "\u0645\u062A\u0639\u0627\u062F\u0644", after: { red: "#d8372f", blue: "#2f57c8" } },
         { name: "\u0645\u0627\u0621 \u0627\u0644\u062C\u064A\u0631", kind: "\u0642\u0627\u0639\u062F\u0629", after: { red: "#2f57c8", blue: "#2f57c8" } },
-        { name: "\u0645\u062D\u0644\u0648\u0644 \u0627\u0644\u0623\u0645\u0648\u0646\u064A\u0627", kind: "\u0642\u0627\u0639\u062F\u0629", after: { red: "#2f57c8", blue: "#2f57c8" } }
+        { name: "\u0645\u062D\u0644\u0648\u0644 \u0627\u0644\u0623\u0645\u0648\u0646\u064A\u0627", kind: "\u0642\u0627\u0639\u062F\u0629", after: { red: "#2f57c8", blue: "#2f57c8" } },
+        { name: "\u0645\u062D\u0644\u0648\u0644 \u0635\u0648\u062F\u0627 \u0627\u0644\u062E\u0628\u0632", kind: "\u0642\u0627\u0639\u062F\u0629 \u0636\u0639\u064A\u0641\u0629", after: { red: "#6f92e3", blue: "#2f57c8" } }
       ];
-      const done = [false, false, false, false];
+      const done = [false, false, false, false, false];
       while (more && done.some((d) => !d)) {
         glassKey = "";
         sampleName = "";
@@ -10572,7 +10596,7 @@
           } });
           bi++;
         });
-        S.button({ x: 150, y: 730, w: 240, h: 52, label: "\u0643\u0641\u0627\u064A\u0629 \u0643\u062F\u0647", size: 18, onTap: () => {
+        S.button({ x: 150, y: 790, w: 240, h: 52, label: "\u0643\u0641\u0627\u064A\u0629 \u0643\u062F\u0647", size: 18, onTap: () => {
           ci = -2;
         } });
         while (ci === -1) await S.wait(60);
@@ -10611,10 +10635,9 @@
               await S.wait(3e3);
               resRed = "";
               resBlue = "";
+              pr.leaving = true;
               pr.ret = { x: pr.x, y: pr.y, t: 0 };
               await S.wait(900);
-              pr.dropAt = null;
-              pr.locked = false;
               fin();
             },
             onMiss: () => {
@@ -10655,14 +10678,7 @@
     [a, p, z, l].forEach((c) => {
       c.targetX = c.x;
     });
-    let dip = 0, turn = 0, show = false;
-    S.onUpdate = (dt) => {
-      if (show) {
-        dip = Math.min(1, dip + dt * 0.8);
-        if (dip >= 1) turn = Math.min(1, turn + dt * 0.6);
-      }
-    };
-    const mix = (c1, c2, k) => "rgb(" + c1.map((v, i) => Math.round(v + (c2[i] - v) * k)).join(",") + ")";
+    let resRed = "", resBlue = "", started = false;
     S.onDraw = (ctx) => {
       roundRect(ctx, 24, 100, 492, 430, 20);
       ctx.fillStyle = "rgba(255,248,235,.93)";
@@ -10670,48 +10686,62 @@
       ctx.strokeStyle = "rgba(217,130,43,.6)";
       ctx.lineWidth = 3;
       ctx.stroke();
-      text(ctx, "\u0627\u062E\u062A\u0628\u0627\u0631 \u0639\u064A\u0646\u0629 \u0627\u0644\u062A\u0633\u0631\u0628", 270, 134, { size: 22, align: "center", weight: 900, color: "#6b3d12" });
+      text(ctx, "\u0627\u062E\u062A\u0628\u0627\u0631 \u0639\u064A\u0646\u0629 \u0627\u0644\u062A\u0633\u0631\u0628", 268, 134, { size: 22, align: "center", weight: 900, color: "#6b3d12" });
       const im = IMG["glass-leak"];
       if (im) {
-        const hh = 250, ww = im.width / im.height * hh;
-        ctx.drawImage(im, 270 - ww / 2, 505 - hh, ww, hh);
+        const hh = 240, ww = im.width / im.height * hh;
+        ctx.drawImage(im, 268 - ww / 2, 292 - hh / 2, ww, hh);
       }
-      text(ctx, "\u0639\u064A\u0646\u0629 \u0627\u0644\u062A\u0633\u0631\u0628", 270, 524, { size: 17, align: "center", color: "#4a3320" });
-      if (show) {
-        const yTop = 150 + dip * 80;
-        const strips = [
-          { x: 222, base: [214, 50, 44], end: [47, 87, 200], name: "\u0627\u0644\u062D\u0645\u0631\u0627" },
-          { x: 318, base: [47, 87, 200], end: [47, 87, 200], name: "\u0627\u0644\u0632\u0631\u0642\u0627" }
-        ];
-        strips.forEach((st) => {
-          ctx.fillStyle = mix(st.base, st.base, 0);
-          ctx.fillRect(st.x - 10, yTop, 20, 150);
-          const wl = Math.max(yTop, 330);
-          if (yTop + 150 > wl) {
-            ctx.fillStyle = mix(st.base, st.end, turn);
-            ctx.fillRect(st.x - 10, wl, 20, yTop + 150 - wl);
-          }
-          ctx.strokeStyle = "rgba(0,0,0,.25)";
-          ctx.lineWidth = 1.5;
-          ctx.strokeRect(st.x - 10, yTop, 20, 150);
-        });
-        if (turn >= 1) {
-          text(ctx, "\u0627\u0644\u062D\u0645\u0631\u0627 \u0628\u0642\u062A \u0632\u0631\u0642\u0627", 168, 168, { size: 15, align: "center", weight: 900, color: "#2f57c8" });
-          text(ctx, "\u0627\u0644\u0632\u0631\u0642\u0627 \u0641\u0636\u0644\u062A \u0632\u0631\u0642\u0627", 372, 168, { size: 15, align: "center", weight: 900, color: "#2f57c8" });
-        }
-      }
+      if (resRed) text(ctx, resRed, 268, 418, { size: 19, align: "center", weight: 900, color: "#2a7a46" });
+      if (resBlue) text(ctx, resBlue, 268, 448, { size: 19, align: "center", weight: 900, color: "#2a7a46" });
+      if (started && !resRed && !resBlue) text(ctx, "\u0627\u0633\u062D\u0628 \u0627\u0644\u0648\u0631\u0642\u062A\u064A\u0646 \u0633\u0648\u0627 \u0644\u0644\u0643\u0648\u0628\u0627\u064A\u0629 \u0648\u0634\u0648\u0641 \u0644\u0648\u0646\u0647\u0645", 268, 424, { size: 16, align: "center", color: "#6b533a" });
     };
     await S.say([{ who: "aunt", audio: "aunt-leak-intro2", text: "\u0627\u0644\u0623\u0631\u0628\u0639\u0629 \u062F\u0648\u0644 \u0643\u0627\u0646\u0648\u0627 \u0639\u064A\u0646\u0627\u062A \u0644\u0644\u062A\u062F\u0631\u064A\u0628\u060C \u0648\u0645\u0634 \u0628\u064A\u062D\u062F\u062F\u0648\u0627 \u0627\u0644\u0645\u064A\u0647 \u0627\u0644\u0644\u064A \u0628\u062A\u0646\u0642\u0637 \u0645\u0646 \u0627\u0644\u0645\u0627\u0633\u0648\u0631\u0629." }]);
-    await S.say([{ who: "aunt", audio: "aunt-leak-test", text: "\u0623\u0646\u0627 \u0647\u062E\u062A\u0628\u0631 \u0639\u064A\u0646\u0629 \u0627\u0644\u062A\u0633\u0631\u0628 \u0628\u0646\u0641\u0633\u064A\u060C \u0628\u0634\u0631\u064A\u0637\u064A\u0646 \u062C\u062F\u0627\u062F." }]);
-    show = true;
+    started = true;
     sfx("stage");
-    while (turn < 1) await S.wait(80);
+    await new Promise((done) => {
+      const strips = [
+        { dx: 24, base: STRIP_RED, to: STRIP_BLUE, label: "\u0648\u0631\u0642\u0629 \u062D\u0645\u0631\u0627" },
+        { dx: -24, base: STRIP_BLUE, to: STRIP_BLUE, label: "\u0648\u0631\u0642\u0629 \u0632\u0631\u0642\u0627" }
+      ];
+      const pr = S.prop({
+        homeX: 268,
+        homeY: 482,
+        r: 70,
+        zones: [{ x: 268, y: 292, r: 100 }],
+        draw: (ctx, x, y, dragging) => {
+          drawDipStrips(ctx, x, y, dragging, pr, strips);
+        },
+        onDrop: async () => {
+          pr.locked = true;
+          pr.ret = null;
+          pr.x = 268;
+          pr.y = 262;
+          pr.dropAt = S.time;
+          pr.flashAt = S.time;
+          S.burst(268, 292, "#ffe6a6", 18, 120);
+          await S.wait(5600);
+          resRed = "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u062D\u0645\u0631\u0627 \u0628\u0642\u062A \u0632\u0631\u0642\u0627";
+          resBlue = "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u0632\u0631\u0642\u0627 \u0641\u0636\u0644\u062A \u0632\u0631\u0642\u0627";
+          await S.wait(2400);
+          resRed = "";
+          resBlue = "";
+          pr.leaving = true;
+          pr.ret = { x: pr.x, y: pr.y, t: 0 };
+          await S.wait(900);
+          done();
+        },
+        onMiss: () => {
+          S.toastMsg("\u0627\u0633\u062D\u0628 \u0627\u0644\u0648\u0631\u0642\u062A\u064A\u0646 \u0644\u0644\u0643\u0648\u0628\u0627\u064A\u0629", 1100);
+        }
+      });
+    });
     sfx("success");
-    S.burst(270, 400, "#9fc0ff", 16, 100);
-    await S.wait(1600);
+    S.props = [];
+    S.burst(268, 400, "#9fc0ff", 16, 100);
     await S.say([
       { who: "aunt", audio: "aunt-leak-concl", text: "\u0639\u064A\u0646\u0629 \u0627\u0644\u062A\u0633\u0631\u0628 \u0648\u0631\u0642\u062A\u0647\u0627 \u0628\u0642\u062A \u0632\u0631\u0642\u0627\u060C \u064A\u0639\u0646\u064A \u0641\u064A\u0647\u0627 \u0645\u0627\u062F\u0629 \u0642\u0644\u0648\u064A\u0629." },
-      { who: "aunt", audio: "aunt-leak-dissolved", text: "\u0627\u062E\u062A\u0628\u0631\u0646\u0627 \u0627\u0644\u0639\u064A\u0646\u0629 \u0648\u0637\u0644\u0639\u062A \u0642\u0644\u0648\u064A\u0629\u060C \u064A\u0639\u0646\u064A \u0641\u064A\u0647\u0627 \u0645\u0627\u062F\u0629 \u062F\u0627\u064A\u0628\u0629." }
+      { who: "aunt", audio: "aunt-try-sediment", text: "\u064A\u0644\u0627 \u0646\u062C\u0631\u0651\u0628 \u0639\u064A\u0651\u0646\u0629 \u0627\u0644\u062A\u0631\u0633\u064A\u0628!" }
     ]);
     go("evap");
   }
@@ -10890,7 +10920,7 @@
       S.toastMsg(labels[i] + ": " + (pick === 0 ? "\u064A\u0633\u064A\u0628 \u0631\u0627\u0633\u0628" : "\u0628\u062F\u0648\u0646 \u0631\u0627\u0633\u0628"), 1200);
     }
     ask = -1;
-    await S.say([{ who: "aunt", audio: "aunt-evap3", text: "\u0627\u0644\u0645\u064A\u0629 \u0627\u0644\u0645\u0642\u0637\u0631\u0629 \u0645\u0627 \u0633\u0627\u0628\u062A\u0634 \u062D\u0627\u062C\u0629. \u0645\u062D\u0644\u0648\u0644 \u0627\u0644\u0645\u0644\u062D \u0648\u0639\u064A\u0646\u0629 \u0627\u0644\u062A\u0633\u0631\u0628 \u0633\u0627\u0628\u0648\u0627 \u0645\u0627\u062F\u0629 \u0635\u0644\u0628\u0629. \u0627\u0644\u0645\u064A\u0629 \u0627\u0644\u0634\u0641\u0627\u0641\u0629 \u0645\u0645\u0643\u0646 \u062A\u0634\u064A\u0644 \u062D\u0627\u062C\u0629 \u0645\u0634 \u0628\u0627\u064A\u0646\u0629 \u0648\u062A\u0633\u064A\u0628\u0647\u0627 \u0644\u0645\u0627 \u062A\u062A\u0628\u062E\u0631. \u062F\u0647 \u062F\u0644\u064A\u0644 \u0645\u0641\u064A\u062F\u060C \u0628\u0633 \u0645\u0634 \u0628\u064A\u0642\u0648\u0644 \u0627\u0633\u0645 \u0627\u0644\u0645\u0627\u062F\u0629." }]);
+    await S.say([{ who: "aunt", text: "\u0627\u0644\u0645\u064A\u0629 \u0627\u0644\u0634\u0641\u0627\u0641\u0629 \u0645\u0645\u0643\u0646 \u062A\u0634\u064A\u0644 \u0645\u0627\u062F\u0629 \u0645\u0634 \u0628\u0627\u064A\u0646\u0629 \u0648\u062A\u0633\u064A\u0628\u0647\u0627 \u0644\u0645\u0627 \u062A\u062A\u0628\u062E\u0631." }]);
     go("gas");
   }
   async function gasScene() {
@@ -10909,7 +10939,7 @@
     let pour = 0;
     let dryW = 1;
     const crust = [0, 0];
-    let heating = false, heat = 0, show = false, reveal = false, phase = "heat";
+    let holding = false, holdT = 0, flameL = 1, heating = false, heat = 0, show = false, reveal = false, phase = "heat";
     const DX = [390, 150];
     const GY = 372;
     const LAB = ["\u0645\u0627\u0621 + \u062B\u0627\u0646\u064A \u0623\u0643\u0633\u064A\u062F \u0627\u0644\u0643\u0631\u0628\u0648\u0646", "\u0645\u0627\u0621 + \u062B\u0627\u0646\u064A \u0623\u0643\u0633\u064A\u062F \u0627\u0644\u0643\u0631\u0628\u0648\u0646"];
@@ -10917,12 +10947,16 @@
     S.onUpdate = (dt) => {
       if (phase === "heat") {
         if (!heating) {
-          heat = Math.max(0, heat - dt * 2);
+          heat = Math.max(0, heat - dt * 1.2);
           return;
         }
-        heat = Math.min(1, heat + dt * 1.4);
+        const hmax = [0, 0.42, 0.7, 1][flameL];
+        if (holding) {
+          holdT += dt;
+          heat = Math.min(hmax, heat + dt * 1.6);
+        } else heat = Math.max(0, heat - dt * 1.2);
         for (let i = 0; i < 2; i++) {
-          gas[i] = Math.max(0, gas[i] - dt * 0.07);
+          gas[i] = Math.max(0, gas[i] - dt * 0.2 * heat * heat);
           if (Math.random() < dt * (6 + 70 * heat * (0.3 + 0.7 * gas[i]))) {
             S.particles.push({ x: DX[i] + (Math.random() - 0.5) * 70, y: GY - 20 - Math.random() * 90, vx: (Math.random() - 0.5) * 14, vy: -50 - Math.random() * 70, life: 1.6, max: 1.6, color: i === 1 ? "rgba(255,240,214,.85)" : "rgba(255,255,255,.8)", r: 2 + Math.random() * 3.5, kind: "spark" });
           }
@@ -11014,9 +11048,9 @@
     ]);
     show = true;
     sfx("stage");
-    await S.say([{ who: "aunt", audio: "aunt-cola-predict", text: "\u0642\u0628\u0644 \u0645\u0627 \u0646\u0628\u062F\u0623\u060C \u062A\u0648\u0642\u0639\u0648\u0627\u060C \u0645\u064A\u0646 \u0641\u064A\u0647\u0645 \u0647\u064A\u0633\u064A\u0628 \u0631\u0627\u0633\u0628\u061F" }]);
+    await S.say([{ who: "aunt", audio: "aunt-gas-predict", text: "\u062A\u0648\u0642\u0639\u0648\u0627\u060C \u0623\u0646\u0647\u064A \u0643\u0648\u0628\u0627\u064A\u0629 \u0647\u062A\u0637\u0644\u0651\u0639 \u063A\u0627\u0632 \u0623\u0643\u062A\u0631 \u0644\u0645\u0627 \u0646\u0633\u062E\u0651\u0646\u0647\u0627\u061F" }]);
     let pick = -1;
-    const pr = ["\u0627\u0644\u0637\u0628\u0642 \u0627\u0644\u0623\u0648\u0644", "\u0627\u0644\u0637\u0628\u0642 \u0627\u0644\u062A\u0627\u0646\u064A", "\u0627\u0644\u0627\u062A\u0646\u064A\u0646"];
+    const pr = ["\u0645\u0646 \u063A\u064A\u0631 \u0633\u0643\u0631", "\u0628\u0633\u0643\u0631", "\u0632\u064A \u0628\u0639\u0636"];
     pr.forEach((o, i) => S.button({ x: 40 + i * 160, y: 580, w: 148, h: 56, label: o, size: 19, onTap: () => {
       pick = i;
     } }));
@@ -11024,30 +11058,34 @@
     S.buttons = [];
     S.toastMsg("\u062A\u0648\u0642\u0639\u0643: " + pr[pick], 1400);
     await S.wait(900);
-    let on = false;
-    S.button({ x: 150, y: 586, w: 240, h: 60, label: "\u0634\u063A\u0651\u0644 \u0627\u0644\u0633\u062E\u0627\u0646", size: 21, onTap: () => {
-      on = true;
-    } });
-    while (!on) await S.wait(60);
-    S.buttons = [];
+    await S.say([{ who: "aunt", audio: "aunt-gas-hold", text: "\u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u0627\u0644\u0633\u062E\u0627\u0646 \u0648\u0641\u0636\u0651\u0644 \u0645\u0627\u0633\u0643\u0647\u060C \u0648\u0634\u0648\u0641 \u0627\u0644\u0641\u0642\u0627\u0639\u0627\u062A." }]);
     heating = true;
-    sfx("stage");
-    await S.say([
-      { who: "zain", audio: "zain-gas-bubbles", text: "\u0627\u0644\u0641\u0642\u0627\u0639\u0627\u062A \u0632\u0627\u062F\u062A \u062E\u0627\u0644\u0635! \u064A\u0639\u0646\u064A \u0627\u0644\u063A\u0627\u0632 \u0628\u064A\u0633\u064A\u0628 \u0627\u0644\u0645\u064A\u0629 \u0644\u0645\u0627 \u0646\u0633\u062E\u0651\u0646\u0647\u0627\u061F" },
-      { who: "aunt", audio: "aunt-gas-solubility", text: "\u0623\u064A\u0648\u0647. \u0643\u0644 \u0645\u0627 \u0627\u0644\u062D\u0631\u0627\u0631\u0629 \u062A\u0632\u064A\u062F\u060C \u0627\u0644\u063A\u0627\u0632 \u0627\u0644\u062F\u0627\u064A\u0628 \u0628\u064A\u0642\u0644\u060C \u0648\u0627\u0644\u0641\u0642\u0627\u0639\u0627\u062A \u0628\u062A\u0637\u0644\u0639 \u0648\u0627\u0644\u063A\u0627\u0632 \u0628\u064A\u0647\u0631\u0628." },
-      { who: "layla", audio: "layla-gas-cool", text: "\u0627\u0644\u062D\u0631\u0627\u0631\u0629 \u0642\u0644\u0644\u062A \u0627\u0644\u063A\u0627\u0632 \u0627\u0644\u062F\u0627\u064A\u0628\u060C \u0641\u0637\u0644\u0639 \u0641\u0642\u0627\u0639\u0627\u062A \u0623\u0643\u062A\u0631 \u0648\u0627\u0644\u063A\u0627\u0632 \u0647\u0631\u0628 \u0623\u0633\u0631\u0639. \u0639\u0634\u0627\u0646 \u0643\u062F\u0647 \u0627\u0644\u0643\u0648\u0628\u0627\u064A\u0629 \u0627\u0644\u0633\u0627\u0642\u0639\u0629 \u0628\u062A\u062D\u0641\u0638 \u0627\u0644\u063A\u0627\u0632." }
-    ]);
-    while (gas[0] > 0.02 || gas[1] > 0.02) await S.wait(100);
+    S.button({ x: 40, y: 586, w: 270, h: 64, label: "\u0627\u0636\u063A\u0637 \u0648\u0627\u0633\u062A\u0645\u0631 \u0644\u062A\u0633\u062E\u064A\u0646", size: 20, keep: true, hold: true, onHold: (v) => {
+      holding = v;
+      if (v) sfx("stage");
+    } });
+    let zainDone = false;
+    while (gas[0] > 0.02 || gas[1] > 0.02) {
+      if (!zainDone && holdT > 1.6) {
+        zainDone = true;
+        await S.say([{ who: "zain", audio: "zain-flame", text: "\u062C\u0631\u0651\u0628 \u062A\u0632\u0648\u0651\u062F \u0627\u0644\u0634\u0639\u0644\u0629!" }]);
+        S.button({ x: 322, y: 586, w: 180, h: 64, label: "\u0632\u0648\u0651\u062F \u0627\u0644\u0634\u0639\u0644\u0629", size: 19, keep: true, id: "flame", onTap: () => {
+          flameL = Math.min(3, flameL + 1);
+          const bb = S.buttons.find((b) => b.id === "flame");
+          if (bb && flameL >= 3) bb.label = "\u0627\u0644\u0634\u0639\u0644\u0629 \u0643\u0628\u064A\u0631\u0629";
+          sfx("stage");
+        } });
+      }
+      await S.wait(100);
+    }
+    S.buttons = [];
+    holding = false;
+    await S.wait(900);
     heating = false;
-    await S.wait(500);
-    await S.say([{ who: "aunt", audio: "aunt-cola-end", text: "\u064A\u0644\u0627 \u0646\u0634\u0648\u0641 \u0625\u064A\u0647 \u0627\u0644\u0644\u064A \u0641\u0636\u0644 \u0641\u064A \u0643\u0644 \u0637\u0628\u0642." }]);
     reveal = true;
     sfx("success");
-    await S.wait(1800);
-    await S.say([
-      { who: "layla", audio: "layla-gas-sugar", text: "\u0627\u0644\u063A\u0627\u0632 \u0643\u0644\u0647 \u062E\u0631\u062C\u060C \u0628\u0633 \u0627\u0644\u0633\u0643\u0631 \u0641\u0636\u0644 \u0641\u064A \u0627\u0644\u0643\u0648\u0628\u0627\u064A\u0629\u060C \u0644\u0623\u0646\u0647 \u0645\u0627\u062F\u0629 \u0635\u0644\u0628\u0629 \u0645\u0634 \u0628\u062A\u062A\u0628\u062E\u0631." },
-      { who: "aunt", audio: "aunt-gas-back", text: "\u0627\u0644\u063A\u0627\u0632 \u0628\u064A\u062A\u062D\u0631\u0631 \u0628\u0627\u0644\u062D\u0631\u0627\u0631\u0629\u060C \u0648\u0628\u0631\u0636\u0647 \u0644\u0645\u0627 \u0646\u0641\u062A\u062D \u0627\u0644\u063A\u0637\u0627. \u064A\u0644\u0627 \u0646\u0631\u062C\u0639 \u0644\u0642\u0627\u0639\u0629 \u0627\u0644\u062C\u062F\u0627\u0631\u064A\u0627\u062A." }
-    ]);
+    await S.wait(1600);
+    await S.say([{ who: "aunt", audio: "aunt-gas-concl", text: "\u0627\u0644\u063A\u0627\u0632 \u0647\u0631\u0628 \u0628\u0627\u0644\u062D\u0631\u0627\u0631\u0629\u060C \u0648\u0627\u0644\u0633\u0643\u0631 \u0641\u0636\u0644. \u064A\u0644\u0627 \u0646\u0631\u062C\u0639 \u0644\u0642\u0627\u0639\u0629 \u0627\u0644\u062C\u062F\u0627\u0631\u064A\u0627\u062A." }]);
     GAME.stageIndex = 4;
     go("map");
   }
@@ -11111,7 +11149,7 @@
       text(ctx, "\u062A\u0645 \u0627\u0644\u0625\u0635\u0644\u0627\u062D", VW / 2, 142, { size: 25, align: "center", color: "#2a7a46", weight: 900 });
       text(ctx, "\u0627\u0644\u0645\u0627\u0633\u0648\u0631\u0629 \u0627\u062A\u0635\u0644\u062D\u062A \u0648\u0627\u0644\u062D\u064A\u0637\u0629 \u0631\u062C\u0639\u062A \u0646\u0636\u064A\u0641\u0629", VW / 2, 178, { size: 17, align: "center", color: "#5a3a1c" });
     };
-    await S.say([{ who: "layla", audio: "layla-solve-ok", text: "\u0627\u0644\u0635\u064A\u0627\u0646\u0629 \u0635\u0644\u062D\u062A \u0627\u0644\u0645\u0627\u0633\u0648\u0631\u0629\u060C \u0648\u062E\u0627\u0644\u062A\u064A \u0628\u062A\u0643\u0645\u0644 \u0627\u0644\u0641\u062D\u0648\u0635 \u0627\u0644\u0645\u062A\u062E\u0635\u0635\u0629 \u0628\u0646\u0641\u0633\u0647\u0627. \u0628\u0639\u062F \u0641\u062A\u0631\u0629 \u0631\u062C\u0639\u0646\u0627\u060C \u0627\u0644\u0633\u0628\u0628 \u0627\u062A\u0639\u0627\u0644\u062C \u0648\u0627\u0644\u0636\u0631\u0631 \u0648\u0642\u0641\u060C \u0648\u0627\u0644\u062C\u062F\u0627\u0631\u064A\u0629 \u0627\u062A\u062D\u0627\u0641\u0638 \u0639\u0644\u064A\u0647\u0627. \u0645\u0634 \u0643\u0644 \u0627\u0644\u0644\u0648\u0646 \u0636\u0627\u0639 \u0631\u062C\u0639\u060C \u0628\u0633 \u0645\u0633\u0627\u0639\u062F\u062A\u0646\u0627 \u0641\u0631\u0642\u062A\u060C \u0648\u0645\u0627\u0628\u0646\u0644\u0645\u0633\u0634 \u0627\u0644\u0623\u062B\u0631." }]);
+    await S.say([{ who: "layla", text: "\u0627\u0644\u0635\u064A\u0627\u0646\u0629 \u0635\u0644\u062D\u062A \u0627\u0644\u0645\u0627\u0633\u0648\u0631\u0629\u060C \u0648\u0627\u0644\u062C\u062F\u0627\u0631\u064A\u0629 \u0627\u062A\u062D\u0627\u0641\u0638 \u0639\u0644\u064A\u0647\u0627." }]);
     GAME.stageIndex = 5;
     go("map");
   }
@@ -11157,12 +11195,6 @@
       await S.say([{ who: "layla", audio: "layla-natron-wrong2", text: "\u0645\u0634 \u0644\u0644\u0632\u064A\u0646\u0629. \u0627\u0644\u0646\u0637\u0631\u0648\u0646 \u0628\u064A\u0645\u062A\u0635 \u0627\u0644\u0645\u064A\u0629 \u0645\u0646 \u0627\u0644\u062C\u0633\u0645. \u062C\u0631\u0628 \u062A\u0627\u0646\u064A." }]);
     }
     await S.say([{ who: "aunt", audio: "aunt-natron3b", text: "\u0635\u062D. \u0627\u0644\u0646\u0637\u0631\u0648\u0646 \u0645\u0646 \u0648\u0627\u062F\u064A \u0627\u0644\u0646\u0637\u0631\u0648\u0646\u060C \u0648\u0628\u064A\u0645\u062A\u0635 \u0627\u0644\u0631\u0637\u0648\u0628\u0629 \u0645\u0646 \u0627\u0644\u062C\u0633\u0645 \u0648\u064A\u062C\u0641\u0641\u0647\u060C \u0641\u0627\u0644\u062C\u0633\u0645 \u0645\u0627\u0628\u064A\u062A\u062D\u0644\u0644\u0634 \u0628\u0633\u0631\u0639\u0629." }]);
-    await S.say([
-      { who: "layla", audio: "layla-natron4", text: "\u0647\u064A \u0627\u0644\u0642\u0634\u0631 \u0627\u0644\u0644\u064A \u0639\u0646\u062F \u0627\u0644\u062C\u062F\u0627\u0631\u064A\u0629 \u0646\u0637\u0631\u0648\u0646\u061F" },
-      { who: "aunt", audio: "aunt-natron5", text: "\u0645\u0627 \u0623\u0642\u062F\u0631\u0634 \u0623\u0642\u0648\u0644 \u0627\u0644\u0642\u0634\u0631\u0629 \u0627\u0644\u0628\u064A\u0636\u0627\u0621 \u0644\u0648\u062D\u062F\u0647\u0627 \u0645\u0627 \u062A\u0643\u0641\u064A\u0634 \u0646\u0639\u0631\u0641 \u0627\u0644\u0645\u062F\u0649\u060C \u0648\u0645\u0634 \u0647\u0633\u0645\u064A\u0647\u0627 \u0642\u0628\u0644 \u0627\u0644\u062A\u062D\u0644\u064A\u0644." },
-      { who: "zain", audio: "zain-natron-alk", text: "\u064A\u0639\u0646\u064A \u0627\u0644\u0646\u0637\u0631\u0648\u0646 \u0642\u0644\u0648\u064A\u060C \u0632\u064A \u0627\u0644\u0635\u0627\u0628\u0648\u0646 \u0627\u0644\u0644\u064A \u0644\u0632\u0651\u0642 \u0627\u0644\u062D\u0645\u0631\u0627\u061F" },
-      { who: "aunt", audio: "aunt-natron-cmp", text: "\u062A\u0634\u0628\u064A\u0647 \u062D\u0644\u0648\u060C \u0628\u0633 \u0627\u062E\u062A\u0628\u0627\u0631\u0627\u062A\u0646\u0627 \u0643\u0627\u0646\u062A \u0639\u0644\u0649 \u0645\u064A\u0629 \u0627\u0644\u0637\u0633\u062A\u060C \u0645\u0634 \u0639\u0644\u0649 \u0627\u0644\u0646\u0637\u0631\u0648\u0646." }
-    ]);
     sfx("success");
     GAME.stageIndex = 6;
     go("end");
@@ -11288,6 +11320,9 @@
     canvas.addEventListener("pointermove", (ev) => S.onMove(toV(ev)));
     canvas.addEventListener("pointerup", (ev) => S.onUp(toV(ev)));
     canvas.addEventListener("pointercancel", (ev) => S.onUp(toV(ev)));
+    window.addEventListener("pointerup", () => {
+      if (S.heldBtn) S.onUp(S.pointer || { x: 0, y: 0 });
+    });
     canvas.addEventListener("touchstart", (ev) => {
       if (Date.now() - lastDownAt < 600) return;
       const t = ev.changedTouches && ev.changedTouches[0];
