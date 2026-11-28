@@ -7852,7 +7852,7 @@
     get partsResolved() {
       return this.kind === "player" ? playerParts() : this.parts;
     }
-    walkTo(x, speed = 260) {
+    walkTo(x, speed = 340) {
       this.targetX = x;
       this.speed = speed;
       this.facing = x >= this.x ? 1 : -1;
@@ -8146,6 +8146,15 @@
     onTop = null;
     onUpdate = null;
     hud = "";
+    gems = 0;
+    gemPulse = 0;
+    cd = null;
+    startCd(max = 15) {
+      this.cd = { t: 0, max };
+    }
+    stopCd() {
+      this.cd = null;
+    }
     roboHint = null;
     roboT = 0;
     onMissTap = null;
@@ -8172,6 +8181,7 @@
       this.onTop = null;
       this.onUpdate = null;
       this.hud = "";
+      this.cd = null;
       this.roboHint = null;
       this.roboT = 0;
       this.onMissTap = null;
@@ -8507,15 +8517,15 @@
         const ln = d.lines[d.i];
         if (ln) {
           const full = ln.text || "";
-          d.typed += dt * 46;
+          d.typed += dt * 75;
           const n = Math.min(full.length, Math.floor(d.typed));
           d.shown = full.slice(0, n);
           if (d.audio && !d.audioEnded && d.audio.startedAt && performance.now() - d.audio.startedAt > d.audio.duration * 1e3 + 1500) d.audioEnded = true;
           d.age = (d.age || 0) + dt;
-          const floor = Math.max(3, full.length * 0.07);
+          const floor = d.audio ? 1.2 : Math.max(2, full.length * 0.045);
           if (n >= full.length && d.audioEnded) {
             d.hold += dt;
-            const wait = this.manualTap ? d.audio ? 2.6 : 4 : d.audio ? 0.9 : 2.4;
+            const wait = this.manualTap ? d.audio ? 2 : 3.2 : d.audio ? 0.35 : 1.5;
             if (d.hold > wait && d.age > floor) this._nextLine();
           }
         }
@@ -8532,6 +8542,8 @@
         return p.life > 0;
       });
       if (this.shakeT > 0) this.shakeT -= dt;
+      if (this.cd) this.cd.t += dt;
+      if (this.gemPulse > 0) this.gemPulse -= dt;
       if (this.flashT > 0) this.flashT -= dt;
       if (this.roboT > 0) this.roboT -= dt;
       if (this.toast) {
@@ -8644,6 +8656,46 @@
       }
       if (this.roboHint && !this.dialogue) this.drawRobo(ctx);
       if (this.hud) this.drawHud(ctx);
+      if (this.gems > 0) {
+        const gp = 1 + Math.max(0, this.gemPulse) * 0.5;
+        ctx.save();
+        ctx.translate(76, 36);
+        ctx.scale(gp, gp);
+        roundRect(ctx, -62, -20, 124, 40, 20);
+        ctx.fillStyle = "rgba(20,12,6,.82)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(127,224,255,.8)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-42, -11);
+        ctx.lineTo(-30, -11);
+        ctx.lineTo(-24, -3);
+        ctx.lineTo(-36, 11);
+        ctx.lineTo(-48, -3);
+        ctx.closePath();
+        ctx.fillStyle = "#7fe0ff";
+        ctx.fill();
+        ctx.strokeStyle = "#fff";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+        text(ctx, String(this.gems), 86, 36, { size: 20, align: "center", weight: 900, color: "#bff0ff" });
+      }
+      if (this.cd) {
+        const rem = Math.max(0, 1 - this.cd.t / this.cd.max);
+        ctx.save();
+        roundRect(ctx, 120, 61, 300, 8, 4);
+        ctx.fillStyle = "rgba(20,12,6,.6)";
+        ctx.fill();
+        if (rem > 0) {
+          roundRect(ctx, 120, 61, 300 * rem, 8, 4);
+          ctx.fillStyle = rem > 0.33 ? "#ffd36b" : "#ff9d5c";
+          ctx.fill();
+        }
+        ctx.restore();
+        if (rem <= 0) text(ctx, "\u062E\u062F \u0648\u0642\u062A\u0643\u060C \u0645\u0641\u064A\u0634 \u0627\u0633\u062A\u0639\u062C\u0627\u0644", 270, 82, { size: 16, align: "center", color: "#ffe9bd", shadow: 6 });
+      }
       if (this.toast) {
         ctx.save();
         ctx.globalAlpha = Math.min(1, this.toast.t * 3);
@@ -9171,11 +9223,11 @@
       a.targetX = x;
       a.walking = false;
     }
-    await S.wait(250);
+    await S.wait(120);
   }
   async function curtain() {
-    S.flash("#0d0805", 0.35);
-    await S.wait(320);
+    S.flash("#0d0805", 0.25);
+    await S.wait(180);
   }
   var SCENES = {};
   var ROBO_HINTS = {
@@ -9200,6 +9252,7 @@
     await curtain();
     S.reset();
     S.manualTap = name === "intro";
+    if (name === "title" || name === "intro") S.gems = 0;
     S.roboHint = ROBO_HINTS[name] || null;
     running = true;
     fn().catch((e) => console.error(e));
@@ -10190,7 +10243,7 @@
     const w = 32, h = 84, WL = 262;
     const dropped = pr.dropAt != null;
     const leaving = !!pr.leaving;
-    const k = leaving ? 1 : dropped ? Math.min(1, Math.max(0, (S.time - pr.dropAt - 0.8) / 4.6)) : 0;
+    const k = leaving ? 1 : dropped ? Math.min(1, Math.max(0, (S.time - pr.dropAt - 0.8) / 3)) : 0;
     let yy = y;
     if (dropped && !leaving) {
       const d = Math.min(1, (S.time - pr.dropAt) / 0.8);
@@ -10231,6 +10284,114 @@
   }
   var STRIP_RED = "#d8372f";
   var STRIP_BLUE = "#2f57c8";
+  var QUIZ = [
+    [
+      { q: "\u0644\u0627 \u064A\u062A\u063A\u064A\u0631 \u0644\u0648\u0646 \u0634\u0631\u064A\u0637\u064A \u062F\u0648\u0651\u0627\u0631 \u0627\u0644\u0634\u0645\u0633 (\u0627\u0644\u0623\u062D\u0645\u0631 \u0648\u0627\u0644\u0623\u0632\u0631\u0642) \u0639\u0646\u062F \u0627\u062E\u062A\u0628\u0627\u0631\u0647\u0645\u0627 \u0628\u0640\u2026", o: ["\u062D\u0645\u0636 \u0627\u0644\u0647\u064A\u062F\u0631\u0648\u0643\u0644\u0648\u0631\u064A\u0643", "\u0627\u0644\u0645\u0627\u0621 \u0627\u0644\u0633\u0643\u0631\u064A", "\u0645\u0627\u0621 \u0627\u0644\u062C\u064A\u0631"], a: 1, h: "\u0627\u0644\u0645\u062D\u0644\u0648\u0644 \u0627\u0644\u0644\u064A \u0645\u0627\u0628\u064A\u063A\u064A\u0651\u0631\u0634 \u0627\u0644\u0644\u0648\u0646 \u062F\u0647 \u0627\u0644\u0645\u062A\u0639\u0627\u062F\u0644." },
+      { q: "\u0645\u062D\u0644\u0648\u0644 \u0645\u062C\u0647\u0648\u0644 \u062D\u0648\u0651\u0644 \u0648\u0631\u0642\u0629 \u062F\u0648\u0651\u0627\u0631 \u0627\u0644\u0634\u0645\u0633 \u0627\u0644\u062D\u0645\u0631\u0627\u0621 \u0625\u0644\u0649 \u0627\u0644\u0632\u0631\u0642\u0627\u0621\u060C \u0641\u0647\u0648 \u0642\u062F \u064A\u0643\u0648\u0646\u2026", o: ["\u0645\u0627\u0621 \u0645\u0627\u0644\u062D", "\u0645\u062D\u0644\u0648\u0644 \u0623\u0645\u0648\u0646\u064A\u0627", "\u062D\u0645\u0636 \u0647\u064A\u062F\u0631\u0648\u0643\u0644\u0648\u0631\u064A\u0643 \u0645\u062E\u0641\u0641"], a: 1, h: "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u062D\u0645\u0631\u0627 \u0628\u062A\u0632\u0631\u0642 \u0645\u0639 \u0627\u0644\u0645\u062D\u0644\u0648\u0644 \u0627\u0644\u0642\u0644\u0648\u064A." },
+      { q: "\u0627\u0644\u062E\u0644 \u0648\u0639\u0635\u064A\u0631 \u0627\u0644\u0644\u064A\u0645\u0648\u0646 \u0644\u0647\u0645\u0627 \u0646\u0641\u0633 \u0627\u0644\u062A\u0623\u062B\u064A\u0631 \u0639\u0644\u0649 \u0648\u0631\u0642\u0629 \u062F\u0648\u0651\u0627\u0631 \u0627\u0644\u0634\u0645\u0633 \u0644\u0623\u0646\u0647\u0645\u0627\u2026", o: ["\u0645\u0646 \u0627\u0644\u0645\u062D\u0627\u0644\u064A\u0644 \u0627\u0644\u0642\u0644\u0648\u064A\u0629", "\u0645\u0646 \u0627\u0644\u0645\u062D\u0627\u0644\u064A\u0644 \u0627\u0644\u062D\u0645\u0636\u064A\u0629", "\u0645\u0646 \u0627\u0644\u0645\u062D\u0627\u0644\u064A\u0644 \u0627\u0644\u0645\u062A\u0639\u0627\u062F\u0644\u0629"], a: 1, h: "\u0627\u0644\u0627\u062A\u0646\u064A\u0646 \u0628\u064A\u062D\u0648\u0651\u0644\u0648\u0627 \u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u0632\u0631\u0642\u0627 \u0644\u062D\u0645\u0631\u0627." }
+    ],
+    [
+      { q: "\u064A\u0631\u0627\u0642\u0628 \u0627\u0644\u0639\u0644\u0645\u0627\u0621 \u0645\u064A\u0627\u0647 \u0627\u0644\u0635\u0631\u0641 \u0627\u0644\u0635\u0646\u0627\u0639\u064A \u0644\u0644\u062A\u0623\u0643\u062F \u0645\u0646 \u0623\u0646\u0647\u0627\u2026", o: ["\u0644\u064A\u0633\u062A \u0634\u062F\u064A\u062F\u0629 \u0627\u0644\u062D\u0645\u0648\u0636\u0629 \u0623\u0648 \u0627\u0644\u0642\u0644\u0648\u064A\u0629", "\u0634\u062F\u064A\u062F\u0629 \u0627\u0644\u0642\u0644\u0648\u064A\u0629 \u062C\u062F\u064B\u0627", "\u0628\u0644\u0627 \u0644\u0648\u0646 \u0641\u0642\u0637"], a: 0, h: "\u0627\u0644\u0623\u0633\u0645\u0627\u0643 \u0648\u0627\u0644\u0637\u064A\u0648\u0631 \u0645\u062D\u062A\u0627\u062C\u0629 \u0628\u064A\u0626\u0629 \u0645\u0646\u0627\u0633\u0628\u0629 \u062A\u0639\u064A\u0634 \u0641\u064A\u0647\u0627." },
+      { q: "\u0636\u0628\u0637 \u062E\u0635\u0627\u0626\u0635 \u0627\u0644\u062A\u0631\u0628\u0629 \u064A\u0633\u0627\u0639\u062F \u0627\u0644\u0645\u0632\u0627\u0631\u0639\u064A\u0646 \u0639\u0644\u0649\u2026", o: ["\u0627\u062E\u062A\u064A\u0627\u0631 \u0627\u0644\u0645\u062D\u0627\u0635\u064A\u0644 \u0648\u062A\u062D\u0633\u064A\u0646 \u0646\u0645\u0648\u0647\u0627", "\u062A\u063A\u064A\u064A\u0631 \u0644\u0648\u0646 \u0627\u0644\u0645\u0627\u0621", "\u0632\u064A\u0627\u062F\u0629 \u0645\u0644\u0648\u062D\u0629 \u0627\u0644\u0646\u0647\u0631"], a: 0, h: "\u0627\u0644\u062A\u0631\u0628\u0629 \u0627\u0644\u062D\u0645\u0636\u064A\u0629 \u0623\u0648 \u0627\u0644\u0642\u0644\u0648\u064A\u0629 \u0628\u062A\u0641\u0631\u0642 \u0641\u064A \u0632\u0631\u0627\u0639\u0629 \u0627\u0644\u0642\u0637\u0646 \u0648\u0627\u0644\u0642\u0645\u062D." },
+      { q: "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u062D\u0645\u0631\u0627 \u0628\u0642\u062A \u0632\u0631\u0642\u0627 \u0645\u0639 \u0639\u064A\u0646\u0629 \u0627\u0644\u062A\u0633\u0631\u0628\u060C \u0641\u0647\u064A \u0642\u062F \u062A\u0643\u0648\u0646\u2026", o: ["\u0645\u0627\u0621 \u0627\u0644\u062C\u064A\u0631", "\u0639\u0635\u064A\u0631 \u0627\u0644\u0644\u064A\u0645\u0648\u0646", "\u0627\u0644\u0645\u0627\u0621 \u0627\u0644\u0645\u0642\u0637\u0631"], a: 0, h: "\u0627\u0644\u062D\u0645\u0631\u0627 \u0627\u0644\u0644\u064A \u0628\u062A\u0632\u0631\u0642 \u0645\u0639\u0646\u0627\u0647\u0627 \u0645\u062D\u0644\u0648\u0644 \u0642\u0644\u0648\u064A." }
+    ],
+    [
+      { q: "\u0639\u0646\u062F \u062A\u0628\u062E\u064A\u0631 \u0627\u0644\u0645\u064A\u0627\u0647 \u0627\u0644\u0641\u0648\u0627\u0631\u0629 \u062A\u0645\u0627\u0645\u064B\u0627\u060C \u064A\u062A\u0628\u0642\u0649 \u0641\u064A \u0627\u0644\u0637\u0628\u0642\u2026", o: ["\u0645\u0633\u062D\u0648\u0642 \u0623\u0628\u064A\u0636", "\u0644\u0627 \u064A\u062A\u0628\u0642\u0649 \u0623\u064A \u0634\u064A\u0621", "\u0628\u0644\u0648\u0631\u0627\u062A \u0645\u0644\u062D"], a: 1, h: "\u0627\u0644\u063A\u0627\u0632 \u0627\u0644\u062F\u0627\u064A\u0628 \u0628\u064A\u0637\u064A\u0631 \u0641\u064A \u0627\u0644\u0647\u0648\u0627\u0621." },
+      { q: "\u0627\u0644\u0641\u0631\u0642 \u0628\u064A\u0646 \u062A\u0628\u062E\u064A\u0631 \u0627\u0644\u0645\u0627\u0621 \u0627\u0644\u0645\u0627\u0644\u062D \u0648\u062A\u0628\u062E\u064A\u0631 \u0627\u0644\u0645\u064A\u0627\u0647 \u0627\u0644\u0641\u0648\u0627\u0631\u0629 \u064A\u0639\u0648\u062F \u0625\u0644\u0649\u2026", o: ["\u062D\u062C\u0645 \u0627\u0644\u0645\u0627\u0621", "\u062F\u0631\u062C\u0629 \u062D\u0631\u0627\u0631\u0629 \u0627\u0644\u0645\u0648\u0642\u062F", "\u0646\u0648\u0639 \u0627\u0644\u0645\u0627\u062F\u0629 \u0627\u0644\u0630\u0627\u0626\u0628\u0629 (\u0635\u0644\u0628\u0629 \u0623\u0645 \u063A\u0627\u0632\u064A\u0629)"], a: 2, h: "\u0627\u0644\u0645\u0644\u062D \u0645\u0627\u062F\u0629 \u0635\u0644\u0628\u0629\u060C \u0648\u0627\u0644\u063A\u0627\u0632 \u0628\u064A\u0637\u064A\u0631." },
+      { q: "\u0639\u0646\u062F \u062A\u0628\u062E\u064A\u0631 \u0645\u062D\u0644\u0648\u0644 \u0635\u0648\u062F\u0627 \u0627\u0644\u062E\u0628\u0632\u060C \u0627\u0644\u0645\u0627\u062F\u0629 \u0627\u0644\u0635\u0644\u0628\u0629 \u0627\u0644\u0630\u0627\u0626\u0628\u0629\u2026", o: ["\u062A\u0637\u064A\u0631 \u0641\u064A \u0627\u0644\u0647\u0648\u0627\u0621", "\u062A\u062A\u0628\u0642\u0649 \u0641\u064A \u0642\u0627\u0639 \u0627\u0644\u0637\u0628\u0642", "\u062A\u062A\u062D\u0648\u0644 \u0625\u0644\u0649 \u063A\u0627\u0632"], a: 1, h: "\u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0635\u0644\u0628\u0629 \u0627\u0644\u062F\u0627\u064A\u0628\u0629 \u0628\u062A\u0641\u0636\u0644 \u0628\u0639\u062F \u0627\u0644\u062A\u0628\u062E\u064A\u0631." }
+    ],
+    [
+      { q: "\u0627\u0644\u063A\u0627\u0632 \u0627\u0644\u0630\u0627\u0626\u0628 \u0641\u064A \u0627\u0644\u0645\u064A\u0627\u0647 \u0627\u0644\u0641\u0648\u0627\u0631\u0629 \u0647\u0648 \u063A\u0627\u0632\u2026", o: ["\u0627\u0644\u0623\u0643\u0633\u062C\u064A\u0646", "\u0627\u0644\u0646\u064A\u062A\u0631\u0648\u062C\u064A\u0646", "\u062B\u0627\u0646\u064A \u0623\u0643\u0633\u064A\u062F \u0627\u0644\u0643\u0631\u0628\u0648\u0646"], a: 2, h: "\u0627\u0644\u063A\u0627\u0632 \u0627\u0644\u0644\u064A \u0628\u064A\u0639\u0645\u0644 \u0627\u0644\u0641\u0642\u0627\u0639\u0627\u062A \u0641\u064A \u0627\u0644\u0643\u0648\u0644\u0627." },
+      { q: "\u0627\u0644\u0645\u0627\u062F\u0629 \u0627\u0644\u063A\u0627\u0632\u064A\u0629 \u0627\u0644\u0630\u0627\u0626\u0628\u0629 \u0641\u064A \u0627\u0644\u0645\u0627\u0621\u060C \u0639\u0646\u062F \u062A\u0633\u062E\u064A\u0646\u0647\u2026", o: ["\u062A\u062A\u0628\u0642\u0649 \u0641\u064A \u0642\u0627\u0639 \u0627\u0644\u0637\u0628\u0642", "\u062A\u062A\u0635\u0627\u0639\u062F \u0648\u062A\u062A\u0637\u0627\u064A\u0631 \u0641\u064A \u0627\u0644\u0647\u0648\u0627\u0621", "\u062A\u062A\u062D\u0648\u0644 \u0625\u0644\u0649 \u0645\u0627\u062F\u0629 \u0635\u0644\u0628\u0629"], a: 1, h: "\u0627\u0644\u063A\u0627\u0632 \u0645\u0627\u0628\u064A\u0641\u0636\u0644\u0634\u060C \u0628\u064A\u0647\u0631\u0628 \u0641\u064A \u0627\u0644\u0647\u0648\u0627\u0621." },
+      { q: "\u0646\u0637\u0641\u0626 \u0645\u0648\u0642\u062F \u0627\u0644\u063A\u0627\u0632 \u0639\u0646\u062F\u0645\u0627 \u064A\u062A\u0628\u0642\u0649 \u0642\u0644\u064A\u0644 \u062C\u062F\u064B\u0627 \u0645\u0646 \u0627\u0644\u0633\u0627\u0626\u0644\u060C \u0644\u0623\u0646\u2026", o: ["\u0627\u0644\u062D\u0631\u0627\u0631\u0629 \u0627\u0644\u0645\u062A\u0628\u0642\u064A\u0629 \u062A\u0643\u0645\u0644 \u0627\u0644\u062A\u0628\u062E\u064A\u0631 \u0628\u0623\u0645\u0627\u0646", "\u0639\u0634\u0627\u0646 \u0646\u0648\u0641\u0631 \u0627\u0644\u063A\u0627\u0632", "\u0639\u0634\u0627\u0646 \u0627\u0644\u0637\u0628\u0642 \u0645\u0627\u064A\u062A\u0643\u0633\u0631\u0634"], a: 0, h: "\u0627\u0644\u062D\u0631\u0627\u0631\u0629 \u0627\u0644\u0644\u064A \u0641\u0627\u0636\u0644\u0629 \u0643\u0641\u0627\u064A\u0629 \u062A\u0643\u0645\u0644 \u0627\u0644\u062A\u0628\u062E\u064A\u0631." }
+    ],
+    [
+      { q: "\u0627\u0644\u0646\u0637\u0631\u0648\u0646 \u0645\u0633\u062D\u0648\u0642 \u0642\u0644\u0648\u064A. \u0644\u0648 \u0627\u062E\u062A\u0628\u0631\u0646\u0627\u0647 \u0628\u0648\u0631\u0642\u0629 \u062F\u0648\u0651\u0627\u0631 \u0627\u0644\u0634\u0645\u0633 \u0627\u0644\u062D\u0645\u0631\u0627\u0621\u060C \u0641\u0625\u0646\u0647\u0627\u2026", o: ["\u062A\u0641\u0636\u0644 \u062D\u0645\u0631\u0627\u0621", "\u062A\u062A\u062D\u0648\u0644 \u0625\u0644\u0649 \u0627\u0644\u0632\u0631\u0642\u0627\u0621", "\u062A\u062A\u062D\u0648\u0644 \u0625\u0644\u0649 \u0627\u0644\u062E\u0636\u0631\u0627\u0621"], a: 1, h: "\u0627\u0644\u0642\u0644\u0648\u064A \u0628\u064A\u062D\u0648\u0651\u0644 \u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u062D\u0645\u0631\u0627 \u0644\u0632\u0631\u0642\u0627." },
+      { q: "\u0644\u0634\u0645 \u0631\u0627\u0626\u062D\u0629 \u0645\u062D\u0644\u0648\u0644 \u0633\u0627\u062E\u0646 \u0641\u064A \u0637\u0628\u0642 \u0627\u0644\u062A\u0628\u062E\u064A\u0631 \u0628\u0623\u0645\u0627\u0646\u060C \u0646\u0633\u062A\u062E\u062F\u0645\u2026", o: ["\u062A\u0642\u0631\u064A\u0628 \u0627\u0644\u0623\u0646\u0641 \u0645\u0646 \u0627\u0644\u0637\u0628\u0642", "\u0627\u0644\u064A\u062F \u0644\u062A\u0648\u062C\u064A\u0647 \u0627\u0644\u0631\u0627\u0626\u062D\u0629 \u0646\u062D\u0648 \u0627\u0644\u0623\u0646\u0641", "\u062A\u063A\u0637\u064A\u0629 \u0627\u0644\u0637\u0628\u0642 \u0628\u0627\u0644\u0643\u0627\u0645\u0644"], a: 1, h: "\u0645\u0627\u064A\u0646\u0641\u0639\u0634 \u0646\u0642\u0631\u0651\u0628 \u0648\u0634\u0646\u0627 \u0645\u0646 \u0627\u0644\u0637\u0628\u0642." },
+      { q: "\u0646\u063A\u0633\u0644 \u0627\u0644\u0633\u0627\u0642 \u0627\u0644\u0632\u062C\u0627\u062C\u064A\u0629 \u062C\u064A\u062F\u064B\u0627 \u0628\u064A\u0646 \u0627\u062E\u062A\u0628\u0627\u0631 \u0648\u0622\u062E\u0631\u060C \u0644\u0623\u0646\u2026", o: ["\u0627\u0644\u0645\u062D\u0627\u0644\u064A\u0644 \u062A\u062E\u062A\u0644\u0637 \u0648\u062A\u0639\u0637\u064A \u0646\u062A\u0627\u0626\u062C \u062E\u0627\u0637\u0626\u0629", "\u0627\u0644\u0633\u0627\u0642 \u062A\u062A\u0628\u0631\u062F", "\u0627\u0644\u0633\u0627\u0642 \u062A\u0644\u0645\u0639"], a: 0, h: "\u0644\u0648 \u0641\u0636\u0644 \u0645\u062D\u0644\u0648\u0644 \u0642\u062F\u064A\u0645 \u0639\u0644\u064A\u0647\u0627\u060C \u0627\u0644\u0646\u062A\u064A\u062C\u0629 \u0647\u062A\u062A\u0644\u062E\u0628\u0637." }
+    ]
+  ];
+  async function quiz(label, qs) {
+    S.onDraw = null;
+    S.onUpdate = null;
+    S.onTop = null;
+    S.panel = null;
+    S.actors = [];
+    S.hotspots = [];
+    S.drags = [];
+    S.props = [];
+    S.buttons = [];
+    let qi = 0, hintTxt = "", cur = 67, stageGot = 0;
+    S.onDraw = (ctx) => {
+      roundRect(ctx, 24, 96, 492, 380, 22);
+      ctx.fillStyle = "rgba(255,248,235,.95)";
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#d9822b";
+      ctx.stroke();
+      text(ctx, "\u062C\u0645\u0651\u0639 \u062C\u0648\u0627\u0647\u0631! " + label, 240, 132, { size: 19, align: "center", weight: 900, color: "#8a5a20" });
+      text(ctx, "\u0633\u0624\u0627\u0644 " + (qi + 1) + " \u0645\u0646 " + qs.length + "  \u2022  " + cur + " \u062C\u0648\u0647\u0631\u0629", 240, 166, { size: 17, align: "center", color: "#1f7a9a", weight: 900 });
+      ctx.save();
+      ctx.font = "900 23px Cairo, Tahoma, sans-serif";
+      const lines = wrap(ctx, qs[Math.min(qi, qs.length - 1)].q, 390);
+      ctx.restore();
+      lines.forEach((l, i) => text(ctx, l, 240, 222 + i * 38, { size: 23, align: "center", weight: 900, color: "#2a1a0c" }));
+      if (hintTxt) {
+        ctx.save();
+        ctx.font = "700 17px Cairo, Tahoma, sans-serif";
+        const hl = wrap(ctx, hintTxt, 400);
+        ctx.restore();
+        hl.forEach((l, i) => text(ctx, l, 250, 396 + i * 26, { size: 17, align: "center", color: "#b5651d" }));
+      }
+    };
+    for (qi = 0; qi < qs.length; qi++) {
+      const q = qs[qi];
+      const full = qi < 2 ? 67 : 66;
+      cur = full;
+      hintTxt = "";
+      let tries = 0, gained = 0;
+      const gone = [];
+      for (; ; ) {
+        let pick = -1;
+        S.buttons = [];
+        q.o.forEach((lab, i) => {
+          if (gone.includes(i)) return;
+          S.button({ x: 40, y: 500 + i * 80, w: 460, h: 64, label: lab, size: 19, onTap: () => {
+            pick = i;
+          } });
+        });
+        while (pick < 0) await S.wait(60);
+        S.buttons = [];
+        if (pick === q.a) {
+          gained = tries === 0 ? full : Math.floor(full / 2);
+          sfx("correct");
+          break;
+        }
+        tries++;
+        gone.push(pick);
+        S.shake(0.25);
+        if (tries >= 2) {
+          hintTxt = "\u0627\u0644\u0625\u062C\u0627\u0628\u0629 \u0627\u0644\u0635\u062D: " + q.o[q.a];
+          await S.wait(1700);
+          break;
+        }
+        hintTxt = "\u062A\u0644\u0645\u064A\u062D: " + q.h + " \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A\u060C \u0648\u0627\u0644\u062C\u0648\u0627\u0647\u0631 \u0647\u062A\u0628\u0642\u0649 \u0627\u0644\u0646\u0635.";
+        cur = Math.floor(full / 2);
+      }
+      if (gained > 0) {
+        S.gems += gained;
+        stageGot += gained;
+        S.gemPulse = 0.6;
+        S.burst(270, 300, "#7fe0ff", 26, 170);
+        S.toastMsg("+" + gained + " \u062C\u0648\u0647\u0631\u0629", 900);
+        await S.wait(850);
+      }
+    }
+    hintTxt = "";
+    S.onDraw = null;
+    S.toastMsg("\u062C\u0645\u0639\u062A " + stageGot + " \u062C\u0648\u0647\u0631\u0629 \u0641\u064A \u0627\u0644\u0645\u0631\u062D\u0644\u0629 \u062F\u064A", 1100);
+    await S.wait(1e3);
+  }
   async function litmusScene() {
     S.setBg("bg-lab", 0.5);
     title("\u0627\u0644\u0645\u0639\u0645\u0644 \u2014 \u0623\u0646\u0648\u0627\u0639 \u0627\u0644\u0645\u062D\u0627\u0644\u064A\u0644");
@@ -10238,9 +10399,9 @@
     S.panel = null;
     let phase = "bench";
     const BENCH = [
-      { key: "glass-lemon", name: "\u0639\u0635\u064A\u0631 \u0644\u064A\u0645\u0648\u0646", x: 54 },
-      { key: "glass-soap", name: "\u0645\u062D\u0644\u0648\u0644 \u0635\u0627\u0628\u0648\u0646", x: 154 },
-      { key: "glass-salt", name: "\u0645\u062D\u0644\u0648\u0644 \u0645\u0644\u062D", x: 254 },
+      { key: "glass-salt", name: "\u0639\u0635\u064A\u0631 \u0644\u064A\u0645\u0648\u0646", x: 54, tag: "\u0639\u064A\u0646\u0629 \u0661" },
+      { key: "glass-salt", name: "\u0645\u062D\u0644\u0648\u0644 \u0635\u0627\u0628\u0648\u0646", x: 154, tag: "\u0639\u064A\u0646\u0629 \u0662" },
+      { key: "glass-salt", name: "\u0645\u062D\u0644\u0648\u0644 \u0645\u0644\u062D", x: 254, tag: "\u0639\u064A\u0646\u0629 \u0663" },
       { key: "glass-hcl", name: "\u062D\u0645\u0636 \u0627\u0644\u0647\u064A\u062F\u0631\u0648\u0643\u0644\u0648\u0631\u064A\u0643", x: 354 }
     ];
     const CAB = { x: 392, y: 238, w: 136, h: 276 };
@@ -10322,6 +10483,7 @@
           return;
         }
         glassAt(ctx, b.key, b.x, 570, 104, 1);
+        if (b.tag) text(ctx, b.tag, b.x, 450, { size: 15, align: "center", weight: 900, color: "#ffe9bd", shadow: 6 });
       });
       if (hint && !S.toast) {
         ctx.save();
@@ -10391,9 +10553,9 @@
     };
     await S.say([{ who: "aunt", audio: "aunt-lab", text: "\u0647\u0646\u062E\u062A\u0628\u0631 \u0627\u0644\u0645\u062D\u0627\u0644\u064A\u0644 \u062F\u064A \u0633\u0648\u0627." }]);
     const samples = [
-      { name: "\u0639\u0635\u064A\u0631 \u0644\u064A\u0645\u0648\u0646", glass: "glass-lemon", after: { red: "#d8372f", blue: "#d8372f" }, answer: 0, who: "zain", audio: "zain-acid", line: "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u0632\u0631\u0642\u0627\u0621 \u0628\u0642\u062A \u062D\u0645\u0631\u0627\u0621.", predAudio: "aunt-predict-lemon", predText: "\u0625\u064A\u0647 \u062A\u0648\u0642\u0639\u0643 \u0627\u0644\u0623\u0648\u0644 \u0644\u0639\u0635\u064A\u0631 \u0627\u0644\u0644\u064A\u0645\u0648\u0646\u061F", conclAudio: "aunt-concl-acid", concl: "\u064A\u0628\u0642\u0649 \u0639\u0635\u064A\u0631 \u0627\u0644\u0644\u064A\u0645\u0648\u0646 \u062D\u0645\u0636\u064A\u060C \u064A\u0639\u0646\u064A \u0645\u0645\u0643\u0646 \u064A\u0643\u0648\u0646 \u0641\u064A\u0647 \u062D\u0645\u0636 \u0637\u0628\u064A\u0639\u064A \u0632\u064A \u062D\u0645\u0636 \u0627\u0644\u0633\u062A\u0631\u064A\u0643." },
-      { name: "\u0645\u062D\u0644\u0648\u0644 \u0635\u0627\u0628\u0648\u0646", glass: "glass-soap", after: { red: "#2f57c8", blue: "#2f57c8" }, answer: 2, who: "layla", audio: "layla-base", line: "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u062D\u0645\u0631\u0627\u0621 \u0628\u0642\u062A \u0632\u0631\u0642\u0627\u0621.", predAudio: "aunt-predict-soap", predText: "\u0625\u064A\u0647 \u062A\u0648\u0642\u0639\u0643 \u0627\u0644\u0623\u0648\u0644 \u0644\u0645\u062D\u0644\u0648\u0644 \u0627\u0644\u0635\u0627\u0628\u0648\u0646\u061F", conclAudio: "aunt-concl-base", concl: "\u064A\u0628\u0642\u0649 \u0627\u0644\u0645\u062D\u0644\u0648\u0644 \u0642\u0644\u0648\u064A\u060C \u064A\u0639\u0646\u064A \u0645\u0645\u0643\u0646 \u064A\u0643\u0648\u0646 \u0645\u062D\u0644\u0648\u0644 \u0635\u0627\u0628\u0648\u0646 \u0623\u0648 \u062D\u0627\u062C\u0629 \u0642\u0627\u0639\u062F\u064A\u0629 \u0632\u064A \u0643\u062F\u0647." },
-      { name: "\u0645\u062D\u0644\u0648\u0644 \u0645\u0644\u062D", glass: "glass-salt", after: { red: "#d8372f", blue: "#2f57c8" }, answer: 1, who: "zain", audio: "zain-none", line: "\u0627\u0644\u0648\u0631\u0642\u062A\u064A\u0646 \u0632\u064A \u0645\u0627 \u0647\u0645\u0627.", predAudio: "aunt-predict-salt", predText: "\u0625\u064A\u0647 \u062A\u0648\u0642\u0639\u0643 \u0627\u0644\u0623\u0648\u0644 \u0644\u0645\u062D\u0644\u0648\u0644 \u0627\u0644\u0645\u0644\u062D\u061F", conclAudio: "aunt-concl-neutral", concl: "\u064A\u0628\u0642\u0649 \u0627\u0644\u0645\u062D\u0644\u0648\u0644 \u0645\u062A\u0639\u0627\u062F\u0644\u060C \u064A\u0639\u0646\u064A \u0645\u0645\u0643\u0646 \u064A\u0643\u0648\u0646 \u0645\u062D\u0644\u0648\u0644 \u0645\u0644\u062D \u0632\u064A \u0645\u064A\u0629 \u0645\u0627\u0644\u062D\u0629." },
+      { name: "\u0639\u0635\u064A\u0631 \u0644\u064A\u0645\u0648\u0646", glass: "glass-salt", mystery: true, after: { red: "#d8372f", blue: "#d8372f" }, answer: 0, who: "zain", audio: "zain-acid", line: "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u0632\u0631\u0642\u0627\u0621 \u0628\u0642\u062A \u062D\u0645\u0631\u0627\u0621.", predAudio: "aunt-predict-lemon", predText: "\u0625\u064A\u0647 \u062A\u0648\u0642\u0639\u0643 \u0627\u0644\u0623\u0648\u0644 \u0644\u0639\u0635\u064A\u0631 \u0627\u0644\u0644\u064A\u0645\u0648\u0646\u061F", conclAudio: "aunt-concl-acid", concl: "\u064A\u0628\u0642\u0649 \u0639\u0635\u064A\u0631 \u0627\u0644\u0644\u064A\u0645\u0648\u0646 \u062D\u0645\u0636\u064A\u060C \u064A\u0639\u0646\u064A \u0645\u0645\u0643\u0646 \u064A\u0643\u0648\u0646 \u0641\u064A\u0647 \u062D\u0645\u0636 \u0637\u0628\u064A\u0639\u064A \u0632\u064A \u062D\u0645\u0636 \u0627\u0644\u0633\u062A\u0631\u064A\u0643." },
+      { name: "\u0645\u062D\u0644\u0648\u0644 \u0635\u0627\u0628\u0648\u0646", glass: "glass-salt", mystery: true, after: { red: "#2f57c8", blue: "#2f57c8" }, answer: 2, who: "layla", audio: "layla-base", line: "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u062D\u0645\u0631\u0627\u0621 \u0628\u0642\u062A \u0632\u0631\u0642\u0627\u0621.", predAudio: "aunt-predict-soap", predText: "\u0625\u064A\u0647 \u062A\u0648\u0642\u0639\u0643 \u0627\u0644\u0623\u0648\u0644 \u0644\u0645\u062D\u0644\u0648\u0644 \u0627\u0644\u0635\u0627\u0628\u0648\u0646\u061F", conclAudio: "aunt-concl-base", concl: "\u064A\u0628\u0642\u0649 \u0627\u0644\u0645\u062D\u0644\u0648\u0644 \u0642\u0644\u0648\u064A\u060C \u064A\u0639\u0646\u064A \u0645\u0645\u0643\u0646 \u064A\u0643\u0648\u0646 \u0645\u062D\u0644\u0648\u0644 \u0635\u0627\u0628\u0648\u0646 \u0623\u0648 \u062D\u0627\u062C\u0629 \u0642\u0627\u0639\u062F\u064A\u0629 \u0632\u064A \u0643\u062F\u0647." },
+      { name: "\u0645\u062D\u0644\u0648\u0644 \u0645\u0644\u062D", glass: "glass-salt", mystery: true, after: { red: "#d8372f", blue: "#2f57c8" }, answer: 1, who: "zain", audio: "zain-none", line: "\u0627\u0644\u0648\u0631\u0642\u062A\u064A\u0646 \u0632\u064A \u0645\u0627 \u0647\u0645\u0627.", predAudio: "aunt-predict-salt", predText: "\u0625\u064A\u0647 \u062A\u0648\u0642\u0639\u0643 \u0627\u0644\u0623\u0648\u0644 \u0644\u0645\u062D\u0644\u0648\u0644 \u0627\u0644\u0645\u0644\u062D\u061F", conclAudio: "aunt-concl-neutral", concl: "\u064A\u0628\u0642\u0649 \u0627\u0644\u0645\u062D\u0644\u0648\u0644 \u0645\u062A\u0639\u0627\u062F\u0644\u060C \u064A\u0639\u0646\u064A \u0645\u0645\u0643\u0646 \u064A\u0643\u0648\u0646 \u0645\u062D\u0644\u0648\u0644 \u0645\u0644\u062D \u0632\u064A \u0645\u064A\u0629 \u0645\u0627\u0644\u062D\u0629." },
       { name: "\u062D\u0645\u0636 \u0627\u0644\u0647\u064A\u062F\u0631\u0648\u0643\u0644\u0648\u0631\u064A\u0643", glass: "glass-hcl", after: { red: "#d8372f", blue: "#d8372f" }, answer: 0, who: "zain", audio: "zain-acid", line: "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u0632\u0631\u0642\u0627\u0621 \u0628\u0642\u062A \u062D\u0645\u0631\u0627\u0621.", predAudio: "aunt-predict-hcl", predText: "\u062F\u064A \u0639\u064A\u0646\u0629 \u062D\u0645\u0636 \u0627\u0644\u0647\u064A\u062F\u0631\u0648\u0643\u0644\u0648\u0631\u064A\u0643 \u0627\u0644\u0645\u062E\u0641\u0641\u060C \u0648\u0623\u0646\u0627 \u0627\u0644\u0644\u064A \u0628\u062A\u0639\u0627\u0645\u0644 \u0645\u0639\u0627\u0647\u0627. \u0644\u0627\u0628\u0633\u064A\u0646 \u0627\u0644\u0646\u0638\u0627\u0631\u0629 \u0648\u0645\u0627\u062D\u062F\u0634 \u0628\u064A\u062F\u0648\u0642. \u0625\u064A\u0647 \u062A\u0648\u0642\u0639\u0643\u061F", conclAudio: "aunt-concl-hcl", concl: "\u064A\u0628\u0642\u0649 \u062D\u0645\u0636\u064A \u0632\u064A \u0627\u0644\u0644\u064A\u0645\u0648\u0646\u060C \u0628\u0633 \u0627\u0644\u062D\u0645\u0636 \u062F\u0647 \u0623\u0642\u0648\u0649 \u0628\u0643\u062A\u064A\u0631\u060C \u0639\u0634\u0627\u0646 \u0643\u062F\u0647 \u0628\u0646\u062A\u0639\u0627\u0645\u0644 \u0645\u0639\u0627\u0647 \u0628\u062D\u0631\u0635." }
     ];
     for (let round = 0; round < (window.__xtest ? 0 : samples.length); round++) {
@@ -10421,7 +10583,7 @@
       await cast.walkTo(BENCH[si].x + 26);
       cast.facing = -1;
       carry = { i: si, t: 0, x: BENCH[si].x, y: 570, mode: "lift" };
-      await S.wait(450);
+      await S.wait(300);
       hint = "\u062F\u0644\u0648\u0642\u062A\u064A \u062D\u0637\u0647 \u0639\u0644\u0649 \u0627\u0644\u0635\u064A\u0646\u064A\u0629";
       await cast.walkTo(STATION.x - 78);
       cast.facing = 1;
@@ -10429,16 +10591,17 @@
       carry.t = 0;
       carry.fx = carry.x;
       carry.fy = carry.y;
-      await S.wait(400);
+      await S.wait(280);
       S.burst(STATION.x, STATION.y - 20, "#ffe6a6", 16, 110);
       sfx("success");
-      await S.wait(450);
+      await S.wait(250);
       hint = "";
       phase = "panel";
       S.panel = PANEL;
       S.actors = [];
       glassKey = s.glass;
-      sampleName = s.name;
+      sampleName = s.mystery ? "\u0639\u064A\u0646\u0629 \u0645\u062C\u0647\u0648\u0644\u0629 \u061F" : s.name;
+      kindLine = "";
       S.hotspots = [];
       S.buttons = [];
       S.drags = [];
@@ -10454,11 +10617,14 @@
           pick = i;
         } });
       }
+      S.startCd();
       while (pick < 0) await S.wait(60);
+      S.stopCd();
       S.buttons = [];
       extraPrompt = "";
-      if (pick !== s.answer) S.toastMsg("\u0627\u0644\u062A\u0648\u0642\u0639 \u0645\u0634 \u0644\u0627\u0632\u0645 \u064A\u0637\u0644\u0639 \u0635\u062D\u060C \u062F\u0647 \u062A\u0648\u0642\u0639", 1500);
-      await S.say([{ who: "layla", audio: "layla-litmus-both", text: "\u0627\u0633\u062D\u0628\u0648\u0627 \u0627\u0644\u0648\u0631\u0642\u062A\u064A\u0646 \u0645\u0639 \u0628\u0639\u0636 \u0644\u0644\u0643\u0648\u0628\u0627\u064A\u0629\u060C \u0648\u0634\u0648\u0641\u0648\u0627 \u0644\u0648\u0646\u0647\u0645 \u0647\u064A\u062A\u063A\u064A\u0631 \u0648\u0644\u0627 \u0644\u0623!" }]);
+      if (!s.mystery && pick !== s.answer) S.toastMsg("\u0627\u0644\u062A\u0648\u0642\u0639 \u0645\u0634 \u0644\u0627\u0632\u0645 \u064A\u0637\u0644\u0639 \u0635\u062D\u060C \u062F\u0647 \u062A\u0648\u0642\u0639", 1500);
+      if (round === 0) await S.say([{ who: "layla", audio: "layla-litmus-both", text: "\u0627\u0633\u062D\u0628\u0648\u0627 \u0627\u0644\u0648\u0631\u0642\u062A\u064A\u0646 \u0645\u0639 \u0628\u0639\u0636 \u0644\u0644\u0643\u0648\u0628\u0627\u064A\u0629\u060C \u0648\u0634\u0648\u0641\u0648\u0627 \u0644\u0648\u0646\u0647\u0645 \u0647\u064A\u062A\u063A\u064A\u0631 \u0648\u0644\u0627 \u0644\u0623!" }]);
+      else extraPrompt = "\u0627\u0633\u062D\u0628 \u0627\u0644\u0648\u0631\u0642\u062A\u064A\u0646 \u0644\u0644\u0643\u0648\u0628\u0627\u064A\u0629";
       await new Promise((done) => {
         const strips = [
           { dx: 24, base: STRIP_RED, to: s.after.red, label: "\u0648\u0631\u0642\u0629 \u062D\u0645\u0631\u0627" },
@@ -10482,10 +10648,10 @@
             S.burst(268, 292, "#ffe6a6", 18, 120);
             const lineR = s.after.red === STRIP_RED ? "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u062D\u0645\u0631\u0627 \u0641\u0636\u0644\u062A \u062D\u0645\u0631\u0627" : "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u062D\u0645\u0631\u0627 \u0628\u0642\u062A \u0632\u0631\u0642\u0627";
             const lineB = s.after.blue === STRIP_BLUE ? "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u0632\u0631\u0642\u0627 \u0641\u0636\u0644\u062A \u0632\u0631\u0642\u0627" : "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u0632\u0631\u0642\u0627 \u0628\u0642\u062A \u062D\u0645\u0631\u0627";
-            await S.wait(5600);
+            await S.wait(3900);
             resRed = lineR;
             resBlue = lineB;
-            await S.wait(1400);
+            await S.wait(900);
             resRed = "";
             resBlue = "";
             pr.leaving = true;
@@ -10499,7 +10665,15 @@
         });
       });
       sfx("success");
-      await S.say([{ who: s.who, audio: s.audio, text: s.line }]);
+      extraPrompt = "";
+      if (s.mystery) {
+        S.props = [];
+        extraPrompt = " ";
+        sampleName = s.name;
+        kindLine = pick === s.answer ? "\u062A\u0648\u0642\u0639\u0643 \u0635\u062D! \u2713" : "\u0644\u0633\u0647\u2026 \u0628\u0646\u062A\u0639\u0644\u0645 \u0645\u0646 \u0627\u0644\u062A\u062C\u0631\u0628\u0629";
+        S.burst(268, 300, pick === s.answer ? "#b6f0c8" : "#ffe6a6", 18, 120);
+        await S.wait(1100);
+      }
       await S.say([{ who: "aunt", audio: s.conclAudio, text: s.concl }]);
       phase = "bench";
       S.panel = null;
@@ -10549,7 +10723,7 @@
       S.burst(SHELVES[s.answer].x, SHELVES[s.answer].y, "#b6f0c8", 18, 120);
       sfx("success");
       hint = "";
-      await S.wait(700);
+      await S.wait(350);
       await cast.walkTo(200);
       cast.facing = 1;
     }
@@ -10635,11 +10809,11 @@
               S.burst(268, 292, "#ffe6a6", 18, 120);
               const lineR = e.after.red === STRIP_RED ? "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u062D\u0645\u0631\u0627 \u0641\u0636\u0644\u062A \u062D\u0645\u0631\u0627" : "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u062D\u0645\u0631\u0627 \u0628\u0642\u062A \u0632\u0631\u0642\u0627";
               const lineB = e.after.blue === STRIP_BLUE ? "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u0632\u0631\u0642\u0627 \u0641\u0636\u0644\u062A \u0632\u0631\u0642\u0627" : "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u0632\u0631\u0642\u0627 \u0628\u0642\u062A \u062D\u0645\u0631\u0627";
-              await S.wait(5600);
+              await S.wait(3900);
               resRed = lineR;
               resBlue = lineB;
               kindLine = e.name + ": " + e.kind;
-              await S.wait(3e3);
+              await S.wait(2e3);
               resRed = "";
               resBlue = "";
               pr.leaving = true;
@@ -10672,6 +10846,7 @@
     S.drags = [];
     S.buttons = [];
     S.props = [];
+    await quiz("\u0648\u0631\u0642 \u062F\u0648\u0651\u0627\u0631 \u0627\u0644\u0634\u0645\u0633", QUIZ[0]);
     go("leak");
   }
   async function leakScene() {
@@ -10727,10 +10902,10 @@
           pr.dropAt = S.time;
           pr.flashAt = S.time;
           S.burst(268, 292, "#ffe6a6", 18, 120);
-          await S.wait(5600);
+          await S.wait(3900);
           resRed = "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u062D\u0645\u0631\u0627 \u0628\u0642\u062A \u0632\u0631\u0642\u0627";
           resBlue = "\u0627\u0644\u0648\u0631\u0642\u0629 \u0627\u0644\u0632\u0631\u0642\u0627 \u0641\u0636\u0644\u062A \u0632\u0631\u0642\u0627";
-          await S.wait(2400);
+          await S.wait(1600);
           resRed = "";
           resBlue = "";
           pr.leaving = true;
@@ -10747,9 +10922,9 @@
     S.props = [];
     S.burst(268, 400, "#9fc0ff", 16, 100);
     await S.say([
-      { who: "aunt", audio: "aunt-leak-concl", text: "\u0639\u064A\u0646\u0629 \u0627\u0644\u062A\u0633\u0631\u0628 \u0648\u0631\u0642\u062A\u0647\u0627 \u0628\u0642\u062A \u0632\u0631\u0642\u0627\u060C \u064A\u0639\u0646\u064A \u0641\u064A\u0647\u0627 \u0645\u0627\u062F\u0629 \u0642\u0644\u0648\u064A\u0629." },
-      { who: "aunt", audio: "aunt-try-sediment", text: "\u064A\u0644\u0627 \u0646\u062C\u0631\u0651\u0628 \u0639\u064A\u0651\u0646\u0629 \u0627\u0644\u062A\u0631\u0633\u064A\u0628!" }
+      { who: "aunt", audio: "aunt-leak-concl", text: "\u0639\u064A\u0646\u0629 \u0627\u0644\u062A\u0633\u0631\u0628 \u0648\u0631\u0642\u062A\u0647\u0627 \u0628\u0642\u062A \u0632\u0631\u0642\u0627\u060C \u064A\u0639\u0646\u064A \u0641\u064A\u0647\u0627 \u0645\u0627\u062F\u0629 \u0642\u0644\u0648\u064A\u0629." }
     ]);
+    await quiz("\u0639\u064A\u0646\u0629 \u0627\u0644\u062A\u0633\u0631\u0628", QUIZ[1]);
     go("evap");
   }
   function dish(ctx, x, y, water, residue, label) {
@@ -10909,9 +11084,9 @@
     heating = true;
     sfx("stage");
     await S.say([{ who: "aunt", audio: "aunt-evap2", text: "\u0623\u0646\u0627 \u0627\u0644\u0644\u064A \u0647\u0633\u062E\u0646\u060C \u0623\u0646\u062A\u0648\u0627 \u0628\u0639\u064A\u062F \u0639\u0646 \u0627\u0644\u0633\u062E\u0627\u0646." }]);
-    await S.wait(5400);
+    await S.wait(4400);
     heating = false;
-    await S.wait(700);
+    await S.wait(450);
     sfx("success");
     for (let i = 0; i < 3; i++) {
       S.resetInput();
@@ -10928,6 +11103,7 @@
     }
     ask = -1;
     await S.say([{ who: "aunt", audio: "aunt-evap3b", text: "\u0627\u0644\u0645\u064A\u0629 \u0627\u0644\u0634\u0641\u0627\u0641\u0629 \u0645\u0645\u0643\u0646 \u062A\u0634\u064A\u0644 \u0645\u0627\u062F\u0629 \u0645\u0634 \u0628\u0627\u064A\u0646\u0629\u060C \u0648\u062A\u0633\u064A\u0628\u0647\u0627 \u0644\u0645\u0627 \u062A\u062A\u0628\u062E\u0631." }]);
+    await quiz("\u0627\u0644\u062A\u0628\u062E\u064A\u0631", QUIZ[2]);
     go("gas");
   }
   async function gasScene() {
@@ -11061,10 +11237,12 @@
     pr.forEach((o, i) => S.button({ x: 40 + i * 160, y: 580, w: 148, h: 56, label: o, size: 19, onTap: () => {
       pick = i;
     } }));
+    S.startCd();
     while (pick < 0) await S.wait(60);
+    S.stopCd();
     S.buttons = [];
-    S.toastMsg("\u062A\u0648\u0642\u0639\u0643: " + pr[pick], 1400);
-    await S.wait(900);
+    S.toastMsg("\u062A\u0648\u0642\u0639\u0643: " + pr[pick], 1100);
+    await S.wait(500);
     await S.say([{ who: "aunt", audio: "aunt-gas-hold", text: "\u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u0627\u0644\u0633\u062E\u0627\u0646 \u0648\u0641\u0636\u0651\u0644 \u0645\u0627\u0633\u0643\u0647\u060C \u0648\u0634\u0648\u0641 \u0627\u0644\u0641\u0642\u0627\u0639\u0627\u062A." }]);
     heating = true;
     S.button({ x: 40, y: 586, w: 270, h: 64, label: "\u0627\u0636\u063A\u0637 \u0648\u0627\u0633\u062A\u0645\u0631 \u0644\u062A\u0633\u062E\u064A\u0646", size: 20, keep: true, hold: true, onHold: (v) => {
@@ -11093,6 +11271,7 @@
     sfx("success");
     await S.wait(1600);
     await S.say([{ who: "aunt", audio: "aunt-gas-concl", text: "\u0627\u0644\u063A\u0627\u0632 \u0647\u0631\u0628 \u0628\u0627\u0644\u062D\u0631\u0627\u0631\u0629\u060C \u0648\u0627\u0644\u0633\u0643\u0631 \u0641\u0636\u0644. \u064A\u0644\u0627 \u0646\u0631\u062C\u0639 \u0644\u0642\u0627\u0639\u0629 \u0627\u0644\u062C\u062F\u0627\u0631\u064A\u0627\u062A." }]);
+    await quiz("\u0627\u0644\u063A\u0627\u0632 \u0627\u0644\u062F\u0627\u064A\u0628", QUIZ[3]);
     GAME.stageIndex = 4;
     go("map");
   }
@@ -11194,7 +11373,9 @@
           guess = i;
         } });
       });
+      S.startCd();
       while (guess < 0) await S.wait(60);
+      S.stopCd();
       S.buttons = [];
       S.onDraw = null;
       sfx("correct");
@@ -11224,6 +11405,7 @@
     }
     await S.say([{ who: "aunt", audio: "aunt-natron3b", text: "\u0635\u062D. \u0627\u0644\u0646\u0637\u0631\u0648\u0646 \u0645\u0646 \u0648\u0627\u062F\u064A \u0627\u0644\u0646\u0637\u0631\u0648\u0646\u060C \u0648\u0628\u064A\u0645\u062A\u0635 \u0627\u0644\u0631\u0637\u0648\u0628\u0629 \u0645\u0646 \u0627\u0644\u062C\u0633\u0645 \u0648\u064A\u062C\u0641\u0641\u0647\u060C \u0641\u0627\u0644\u062C\u0633\u0645 \u0645\u0627\u0628\u064A\u062A\u062D\u0644\u0644\u0634 \u0628\u0633\u0631\u0639\u0629." }]);
     sfx("success");
+    await quiz("\u0627\u0644\u0646\u0637\u0631\u0648\u0646 \u0648\u0627\u0644\u0633\u0644\u0627\u0645\u0629", QUIZ[4]);
     GAME.stageIndex = 6;
     go("end");
   }
@@ -11262,7 +11444,8 @@
       text(ctx, GAME.player.name || "\u0635\u0627\u062D\u0628\u0646\u0627", 270, 350 + bob, { size: 34, align: "center", color: "#b5651d", weight: 900 });
       text(ctx, "\u0644\u0623\u0646\u0643 \u062C\u0645\u0639\u062A \u0627\u0644\u0623\u062F\u0644\u0629\u060C \u0627\u062E\u062A\u0628\u0631\u062A \u0627\u0644\u0645\u062D\u0627\u0644\u064A\u0644\u060C", 270, 412 + bob, { size: 18, align: "center", color: "#4a3320" });
       text(ctx, "\u0648\u0641\u0647\u0645\u062A \u0644\u064A\u0647 \u0638\u0647\u0631\u062A \u0627\u0644\u0642\u0634\u0631\u0629 \u0639\u0644\u0649 \u0627\u0644\u062C\u062F\u0627\u0631\u064A\u0629.", 270, 442 + bob, { size: 18, align: "center", color: "#4a3320" });
-      text(ctx, "\u0645\u062A\u062D\u0641 \u0627\u0644\u0622\u062B\u0627\u0631 \u2014 \u0645\u0639\u0645\u0644 \u0627\u0644\u062A\u0631\u0645\u064A\u0645", 270, 512 + bob, { size: 16, align: "center", color: "#7a5a33" });
+      text(ctx, "\u062C\u0645\u0639\u062A " + S.gems + " \u0645\u0646 1000 \u062C\u0648\u0647\u0631\u0629", 270, 478 + bob, { size: 26, align: "center", color: "#1f7a9a", weight: 900 });
+      text(ctx, "\u0645\u062A\u062D\u0641 \u0627\u0644\u0622\u062B\u0627\u0631 \u2014 \u0645\u0639\u0645\u0644 \u0627\u0644\u062A\u0631\u0645\u064A\u0645", 270, 520 + bob, { size: 16, align: "center", color: "#7a5a33" });
     };
     await S.wait(1200);
     await S.button({ x: VW / 2 - 110, y: 640, w: 220, h: 60, label: "\u0627\u0644\u0639\u0628 \u062A\u0627\u0646\u064A", size: 22, kind: "ghost" });
