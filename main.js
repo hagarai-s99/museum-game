@@ -7657,7 +7657,11 @@
     }
   }
   var roboOpenV = 0;
+  var roboOpenAt = 0;
   function roboMouthOpen() {
+    const nowT = performance.now();
+    if (nowT - roboOpenAt < 6) return roboOpenV;
+    roboOpenAt = nowT;
     const L = curVoice ? curVoice.level() : -1;
     const target = L < 0 ? Math.sin(performance.now() / 1e3 * 16) > 0.2 ? 0.8 : 0.1 : L < 0.02 ? 0 : Math.min(1, L / 0.1);
     roboOpenV += (target - roboOpenV) * 0.5;
@@ -7677,6 +7681,29 @@
     ctx.fillStyle = "#43d9f5";
     ctx.beginPath();
     ctx.ellipse(mx, my, w * 0.06, h * (8e-3 + 0.034 * open), 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  function drawTalkMouth(ctx, key, mx, mouthY, hw, headH, open) {
+    if (open < 0.08) return;
+    const skin = skinFor(key);
+    const rx = hw * 0.245, ry = headH * 0.07;
+    ctx.save();
+    ctx.translate(mx, mouthY);
+    ctx.scale(rx, ry);
+    const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    grad.addColorStop(0, skin);
+    grad.addColorStop(0.78, skin);
+    grad.addColorStop(1, "rgba(247,177,132,0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, 1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.fillStyle = "rgba(60,26,20,.92)";
+    ctx.beginPath();
+    ctx.ellipse(mx, mouthY, headH * 0.038, headH * (0.014 + 0.034 * open), 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
@@ -8059,7 +8086,8 @@
       part(armL, -armX, armTopY, armW, armH, armA, 0);
       const altHead = IMG[P.head2];
       const hasAlt = !!altHead && altHead !== head;
-      const useAlt = hasAlt && this.talking && Math.floor(this.t * 7) % 2 === 0;
+      const mOpen = this.talking ? roboMouthOpen() : 0;
+      const useAlt = hasAlt && this.talking && mOpen > 0.3;
       const hImg = useAlt ? altHead : head;
       const hw = headH * (hImg.width / hImg.height);
       ctx.save();
@@ -8068,29 +8096,7 @@
       ctx.restore();
       const face = FACE[P.head] || { my: 0.7, ey: 0.59 };
       const mouthY = headTop + talkBob + headH * face.my;
-      if (!hasAlt && this.talking) {
-        const skin = skinFor(P.head);
-        const rx = hw * 0.245, ry = headH * 0.07;
-        ctx.save();
-        ctx.translate(0, mouthY);
-        ctx.scale(rx, ry);
-        const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-        grad.addColorStop(0, skin);
-        grad.addColorStop(0.78, skin);
-        grad.addColorStop(1, "rgba(247,177,132,0)");
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(0, 0, 1, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-        const flap = Math.abs(Math.sin(this.t * 9));
-        ctx.save();
-        ctx.fillStyle = "rgba(60,26,20,.92)";
-        ctx.beginPath();
-        ctx.ellipse(0, mouthY, headH * 0.038, headH * (0.014 + 0.034 * flap), 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
+      if (!hasAlt && this.talking) drawTalkMouth(ctx, P.head, 0, mouthY, hw, headH, mOpen);
       ctx.restore();
     }
   };
@@ -8985,7 +8991,20 @@
           ctx.clip();
           const hh = 128, ww = im.width / im.height * hh;
           if (who === "robo") drawRoboFace(ctx, im, px + pw - 74 - ww / 2, py + 66 - hh / 2 + 6 - Math.abs(Math.sin(performance.now() / 1e3 * 9)) * 2, ww, hh, roboMouthOpen());
-          else ctx.drawImage(im, px + pw - 74 - ww / 2, py + 66 - hh / 2 + 6, ww, hh);
+          else if (who === "hassan") ctx.drawImage(im, px + pw - 74 - ww / 2, py + 66 - hh / 2 + 6, ww, hh);
+          else {
+            const mo = roboMouthOpen();
+            const alt = P && P.head2 && IMG[P.head2] !== im ? IMG[P.head2] : null;
+            const useA = alt && mo > 0.3;
+            const pim = useA ? alt : im;
+            const pw2 = pim.width / pim.height * hh;
+            const ox = px + pw - 74 - pw2 / 2, oy = py + 66 - hh / 2 + 6;
+            ctx.drawImage(pim, ox, oy, pw2, hh);
+            if (!alt) {
+              const fc = FACE[P.head] || { my: 0.7, ey: 0.59 };
+              drawTalkMouth(ctx, P.head, ox + pw2 / 2, oy + hh * fc.my, pw2, hh, mo);
+            }
+          }
           ctx.restore();
           ctx.beginPath();
           ctx.arc(px + pw - 74, py + 66, 54, 0, Math.PI * 2);
@@ -9656,9 +9675,10 @@
         const cur = sd ? sd.lines[Math.max(0, sd.i)] : null;
         const speaking = !!(cur && cur.who === "hassan" && sd && (sd.audio && !sd.audioEnded || sd.typed < (cur.text || "").length));
         ctx.drawImage(im, -w2 / 2, -h, w2, h);
-        if (speaking) {
+        const hOpen = speaking ? roboMouthOpen() : 0;
+        if (speaking && hOpen > 0.08) {
           const sc = h / im.height, iw = im.width, ih = im.height;
-          const open = Math.abs(Math.sin(t * 9.5)) * (0.55 + 0.45 * Math.abs(Math.sin(t * 3.1)));
+          const open = hOpen;
           const sx = (v) => -w2 / 2 + v * (w2 / iw), sy = (v) => -h + v * sc;
           ctx.save();
           ctx.beginPath();
@@ -10923,9 +10943,8 @@
               resRed = lineR;
               resBlue = lineB;
               kindLine = e.name + ": " + e.kind;
-              await S.wait(300);
-              await zainResult(e.after.red === STRIP_RED, e.after.blue === STRIP_BLUE);
-              await S.wait(700);
+              sfx("success");
+              await S.wait(2600);
               resRed = "";
               resBlue = "";
               pr.leaving = true;
@@ -10938,7 +10957,6 @@
             }
           });
         });
-        sfx("success");
         done[ci] = true;
         kindLine = "";
         S.props = [];
