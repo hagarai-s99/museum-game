@@ -9235,6 +9235,7 @@
     "zain-cafe4.mp3",
     "zain-gas2.mp3",
     "zain-mural2.mp3",
+    "zain-nudge2.mp3",
     "zain-mural3b.mp3",
     "zain-natron2.mp3",
     "zain-none.mp3"
@@ -10272,7 +10273,7 @@
       }
       if (!nudged && S.time - idleFrom >= 7) {
         nudged = true;
-        await S.say([{ who: "zain", text: "\u062D\u0627\u0633\u0633 \u0628\u062D\u0627\u062C\u0629 \u063A\u0631\u064A\u0628\u0629\u061F \u0627\u0633\u0623\u0644 \u0631\u0648\u0628\u0648." }]);
+        await S.say([{ who: "zain", audio: "zain-nudge2", text: "\u0644\u0648 \u0645\u0634 \u0634\u0627\u064A\u0641 \u062D\u0627\u062C\u0629 \u063A\u0631\u064A\u0628\u0629\u061F \u0627\u0633\u0623\u0644 \u0631\u0648\u0628\u0648." }]);
         idleFrom = S.time;
         continue;
       }
