@@ -9342,10 +9342,10 @@
       }
       const a = S._titleArt;
       if (a && btn) {
-        btn.x = a.x + 180 * a.sc;
-        btn.y = a.y + 1182 * a.sc;
-        btn.w = (586 - 180) * a.sc;
-        btn.h = (1323 - 1182) * a.sc;
+        btn.x = a.x + 177 * a.sc;
+        btn.y = a.y + 1103 * a.sc;
+        btn.w = (536 - 177) * a.sc;
+        btn.h = (1232 - 1103) * a.sc;
       }
     };
     S.onDraw = (ctx) => {
