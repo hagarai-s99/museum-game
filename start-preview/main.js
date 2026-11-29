@@ -9404,13 +9404,36 @@
       const x = (VW - w) / 2, y = top + (availH - h) / 2;
       ctx.drawImage(im, x, y, w, h);
       S._titleArt = { x, y, sc };
+      text(ctx, muted ? "\u{1F507}" : "\u{1F50A}", VW - 36, top + 46, { size: 26, align: "center", shadow: 6 });
+    };
+    let muted = false, musicOn = false;
+    const theme = (on) => {
+      if (on) {
+        unlockAudio();
+        playMusic("start");
+        musicOn = true;
+      } else {
+        stopMusic();
+        musicOn = false;
+      }
+    };
+    const baseDown = S.onDown.bind(S);
+    S.onDown = (p) => {
+      const top = S.visTop;
+      if (p.x > VW - 62 && p.x < VW - 10 && p.y > top + 10 && p.y < top + 62) {
+        muted = !muted;
+        theme(!muted);
+        S.toastMsg(muted ? "\u{1F507} \u0627\u0644\u0645\u0648\u0633\u064A\u0642\u0649 \u0648\u0627\u0642\u0641\u0629" : "\u{1F3B5} \u0627\u0644\u0645\u0648\u0633\u064A\u0642\u0649 \u0634\u063A\u0627\u0644\u0629");
+        return;
+      }
+      if (!musicOn && !muted) theme(true);
+      baseDown(p);
     };
     const tapP = S.button({ x: 0, y: 0, w: 10, h: 10, label: "", hidden: true });
     btn = S.buttons[S.buttons.length - 1];
     await tapP;
-    unlockAudio();
-    playMusic("start");
-    S.toastMsg("\u{1F3B5} \u0627\u0644\u0645\u0648\u0633\u064A\u0642\u0649 \u0634\u063A\u0627\u0644\u0629");
+    if (!musicOn && !muted) theme(true);
+    S.toastMsg(muted ? "\u{1F507} \u0627\u0644\u0645\u0648\u0633\u064A\u0642\u0649 \u0648\u0627\u0642\u0641\u0629" : "\u{1F3B5} \u0627\u0644\u0645\u0648\u0633\u064A\u0642\u0649 \u0634\u063A\u0627\u0644\u0629");
     await S.wait(2200);
     if (window.__allImagesLoaded) {
       S.toastMsg("\u0628\u0646\u062C\u0647\u0651\u0632 \u0627\u0644\u0644\u0639\u0628\u0629\u2026");
