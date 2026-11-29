@@ -11753,6 +11753,8 @@
     let progress = 0;
     const started = (async () => {
       await resolveBase();
+      preloadAudio(["1-start-theme-v2.mp3", "2-transition-tick-wood.mp3"]).catch(() => {
+      });
       const st = document.createElement("style");
       st.textContent = [400, 700, 900].map((w) => `@font-face{font-family:'Cairo';font-style:normal;font-weight:${w};font-display:swap;src:url('${A("assets/fonts/cairo-" + w + ".woff2")}') format('woff2');}`).join("\n");
       document.head.appendChild(st);
@@ -11761,8 +11763,6 @@
         progress = done / total;
       });
       await Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 4e3))]);
-      preloadAudio(["1-start-theme-v2.mp3", "2-transition-tick-wood.mp3"]).catch(() => {
-      });
       window.__allImagesLoaded.then(() => preloadAudio(VOICE_CLIPS)).catch(() => {
       });
     })();
