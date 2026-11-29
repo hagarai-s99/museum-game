@@ -7422,23 +7422,33 @@
     }, true);
   }
   var bareKey = (p) => p.replace(/\?.*$/, "");
+  var INFLIGHT = {};
   async function fetchRaw(path) {
     const k = bareKey(path);
     if (RAW[k]) return RAW[k];
-    for (let attempt = 0; attempt < 3; attempt++) {
-      try {
-        const r = await fetch(A(path), { cache: "force-cache" });
-        if (!r.ok) throw new Error("http " + r.status);
-        const b = await r.arrayBuffer();
-        if (b.byteLength < 400) throw new Error("short body");
-        RAW[k] = b;
-        return b;
-      } catch (e) {
-        await new Promise((res) => setTimeout(res, 300 * (attempt + 1)));
+    if (INFLIGHT[k]) return INFLIGHT[k];
+    const p = (async () => {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const r = await fetch(A(path), { cache: "force-cache" });
+          if (!r.ok) throw new Error("http " + r.status);
+          const b = await r.arrayBuffer();
+          if (b.byteLength < 400) throw new Error("short body");
+          RAW[k] = b;
+          return b;
+        } catch (e) {
+          await new Promise((res) => setTimeout(res, 300 * (attempt + 1)));
+        }
       }
+      console.warn("audio unavailable", path);
+      return null;
+    })();
+    INFLIGHT[k] = p;
+    try {
+      return await p;
+    } finally {
+      delete INFLIGHT[k];
     }
-    console.warn("audio unavailable", path);
-    return null;
   }
   async function decodeClip(path) {
     const k = bareKey(path);
@@ -9417,6 +9427,13 @@
         musicOn = false;
       }
     };
+    theme(true);
+    const onGesture = () => {
+      if (muted) return;
+      unlockAudio();
+      if (!musicOn) theme(true);
+    };
+    for (const t2 of ["pointerdown", "touchstart", "keydown"]) window.addEventListener(t2, onGesture, { capture: true, passive: true });
     const baseDown = S.onDown.bind(S);
     S.onDown = (p) => {
       const top = S.visTop;
