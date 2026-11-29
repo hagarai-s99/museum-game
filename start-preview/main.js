@@ -7318,35 +7318,60 @@
     const im = new Image();
     im.crossOrigin = "anonymous";
     im.decoding = "async";
-    im.src = A(src);
-    pending.push({ key, src, img: im });
+    if (key === "bg-start") im.src = A(src);
+    pending.push({ key, src, img: im, tries: 0 });
   }
   function loadAll(onProgress) {
     const total = pending.length || 1;
-    let done = 0;
+    let settled = 0;
+    let resolveAll;
+    const allDone = new Promise((r) => resolveAll = r);
+    window.__allImagesLoaded = allDone;
     return new Promise((resolve) => {
-      let settled = 0;
-      const tick = () => {
+      let started = false;
+      const startRest = () => {
+        if (started) return;
+        started = true;
+        pending.forEach((p) => {
+          if (p.key !== "bg-start") p.img.src = A(p.src);
+        });
+      };
+      const tick = (key) => {
         settled++;
         onProgress(settled, total);
-        if (settled >= total) resolve();
+        if (key === "bg-start") {
+          startRest();
+          resolve();
+        }
+        if (settled >= total) resolveAll();
       };
-      pending.forEach(({ key, img }) => {
+      pending.forEach((p) => {
+        const { key, img } = p;
         const finish = () => {
           IMG[key] = img;
-          done++;
-          tick();
+          tick(key);
         };
         if (img.complete && img.naturalWidth) finish();
         else {
           img.onload = finish;
           img.onerror = () => {
+            if (p.tries < 2) {
+              p.tries++;
+              setTimeout(() => {
+                img.src = A(p.src) + (QS ? "&" : "?") + "r=" + p.tries;
+              }, 800 * p.tries);
+              return;
+            }
             console.warn("missing image", key);
-            tick();
+            tick(key);
           };
         }
       });
-      setTimeout(resolve, 25e3);
+      setTimeout(() => {
+        startRest();
+        resolve();
+      }, 6e4);
+      setTimeout(resolveAll, 18e4);
     });
   }
   var RAW = {};
@@ -9387,6 +9412,10 @@
     playMusic("start");
     S.toastMsg("\u{1F3B5} \u0627\u0644\u0645\u0648\u0633\u064A\u0642\u0649 \u0634\u063A\u0627\u0644\u0629");
     await S.wait(2200);
+    if (window.__allImagesLoaded) {
+      S.toastMsg("\u0628\u0646\u062C\u0647\u0651\u0632 \u0627\u0644\u0644\u0639\u0628\u0629\u2026");
+      await Promise.race([window.__allImagesLoaded, new Promise((r) => setTimeout(r, 9e4))]);
+    }
     stopMusic();
     sfx("stage");
     go("creator");
@@ -11701,8 +11730,6 @@
     let progress = 0;
     const started = (async () => {
       await resolveBase();
-      preloadAudio(VOICE_CLIPS).catch(() => {
-      });
       const st = document.createElement("style");
       st.textContent = [400, 700, 900].map((w) => `@font-face{font-family:'Cairo';font-style:normal;font-weight:${w};font-display:swap;src:url('${A("assets/fonts/cairo-" + w + ".woff2")}') format('woff2');}`).join("\n");
       document.head.appendChild(st);
@@ -11711,6 +11738,10 @@
         progress = done / total;
       });
       await Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 4e3))]);
+      preloadAudio(["1-start-theme-v2.mp3", "2-transition-tick-wood.mp3"]).catch(() => {
+      });
+      window.__allImagesLoaded.then(() => preloadAudio(VOICE_CLIPS)).catch(() => {
+      });
     })();
     function loadDraw() {
       const f0 = fitOf(canvas.width, canvas.height);
