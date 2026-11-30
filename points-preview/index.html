@@ -281,6 +281,39 @@ main{max-width:1200px;width:100%;margin:0 auto;padding:1rem;flex:1;display:flex;
 .hcorner{position:absolute;font-size:1.7rem;font-weight:900}
 .hcorner.tl{top:.3rem;inset-inline-start:.6rem}.hcorner.br{bottom:.3rem;inset-inline-end:.6rem;transform:rotate(180deg)}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:200;width:100%;height:100%}
+
+/* declutter v3: layout only */
+.topbar{padding:.15rem .8rem;font-size:.72rem;min-height:0}
+.topbar .tag{display:none}
+.topbar>.row{width:100%;justify-content:flex-end;gap:.4rem!important;flex-wrap:nowrap!important}
+.chip-btn{padding:.1rem .6rem}
+.prepared{padding:0 .6rem;font-size:.72rem}
+header{border-bottom-width:2px;box-shadow:0 2px 8px rgba(236,72,153,.3)}
+@media(min-width:768px){header{position:static}}
+.hwrap{padding:.3rem 1rem;gap:.4rem}
+.logo .badge{width:32px;height:32px;font-size:1.05rem}
+.logo h1{font-size:1.15rem}
+.logo p{display:none}
+.addrow{gap:.4rem}
+.addrow input{padding:.3rem .8rem;font-size:.85rem}
+.addrow button{padding:.3rem .8rem!important;font-size:.82rem}
+main{padding:.5rem 1rem}
+.controls{padding:.4rem .7rem;gap:.4rem;margin-bottom:.4rem;border-radius:.8rem}
+.controls .cnt{font-size:.85rem}
+.controls .cnt b{font-size:1rem}
+.cbtns{gap:.35rem}
+.controls .cnt{white-space:nowrap}
+.controls .cnt .small{display:inline}
+.cb{padding:.3rem .65rem;font-size:.8rem;border-radius:.6rem}
+.seg button{padding:.2rem .55rem}
+.turnsl{font-size:.75rem}
+.turnsl input{padding:.1rem .2rem;width:3rem}
+.savenote:not(.warn){display:none}
+.searchwrap{margin-bottom:.4rem}
+.searchwrap input{padding:.35rem 1rem;font-size:.85rem}
+.roundpanel{padding:.45rem .7rem;margin-bottom:.5rem}
+@media(max-width:767px){.hwrap{flex-direction:column;align-items:stretch}.logo{justify-content:center}.addrow input{min-width:120px}}
+#randomControls{width:auto;max-width:none;background:none;padding:0;gap:.35rem}
 </style>
 </head>
 <body>
