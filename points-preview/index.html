@@ -20,6 +20,7 @@ svg.ic{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:2;str
 /* الشريط العلوي */
 .topbar{background:#1e1b4b;color:#e0e7ff;padding:.4rem 1rem;font-weight:600;font-size:.85rem;display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;border-bottom:1px solid #3730a3}
 .topbar .tag{color:#a5b4fc;font-size:.75rem}
+.playmode .searchwrap,.playmode #saveNote,.playmode #importOpenBtn,.playmode #rosterBtn,.playmode #groupMode,.playmode #resetBtn,.playmode header p,.playmode .addrow{display:none!important}
 .chip-btn{background:#3730a3;border:1px solid #4f46e5;color:#fff;padding:.2rem .8rem;border-radius:999px;font-size:.75rem;font-weight:700;display:inline-flex;align-items:center;gap:.4rem}
 .prepared{color:#facc15;font-weight:700;background:rgba(255,255,255,.1);padding:.1rem .8rem;border-radius:999px}
 
@@ -318,11 +319,11 @@ main{max-width:1200px;width:100%;margin:0 auto;padding:1rem;flex:1;display:flex;
         <button class="cb pink" onclick="pickRandomStudent()">🎡 <span data-i18n="wheelOfFortune">اختيار عشوائي</span></button>
         <div class="seg"><button id="modeWheelBtn" class="on" onclick="setPickerMode('wheel')" data-i18n="modeWheel">عجلة</button><button id="modeCardsBtn" onclick="setPickerMode('cards')" data-i18n="modeCards">كروت</button></div>
       </div>
-      <button class="cb" style="background:linear-gradient(to right,#0ea5e9,#6366f1)" onclick="openRoster()">📚 <span data-i18n="rosterBtn">اختيار الطلاب</span></button>
+      <button class="cb" style="background:linear-gradient(to right,#0ea5e9,#6366f1)" id="rosterBtn" onclick="openRoster()">📚 <span data-i18n="rosterBtn">اختيار الطلاب</span></button>
       <div class="seg" id="groupMode" style="align-self:center"><button id="gmInd" onclick="setGroupMode(false)" data-i18n="modeInd">👤 أفراد</button><button id="gmTeam" onclick="setGroupMode(true)" data-i18n="modeTeam">👥 فرق</button></div>
       <button class="cb ghost2" id="undoBtn" onclick="undo()" disabled><span data-ic="undo"></span> <span data-i18n="undoBtn">تراجع</span></button>
       <button class="cb gold" onclick="endCompetition()">🏆 <span data-i18n="endCompetition">إنهاء المسابقة</span></button>
-      <button class="cb ghost" onclick="resetAllPoints()"><span data-ic="undo"></span> <span data-i18n="resetAll">تصفير</span></button>
+      <button class="cb ghost" id="resetBtn" onclick="resetAllPoints()"><span data-ic="undo"></span> <span data-i18n="resetAll">تصفير</span></button>
     </div>
   </div>
   <div class="searchwrap">
@@ -593,7 +594,7 @@ function chipsFor(scope, list){
     if (s.out) return `<button class="rchip out" onclick="toggleOut('${s.id}')">🏁 ${esc(s.name)}</button>`;
     if (s.absent) return `<button class="rchip abs" onclick="toggleAbsent('${s.id}')">${esc(s.name)}</button>`;
     const rm = remOf(scope,s.id);
-    return `<button class="rchip ${rm?'':'done'}" onclick="toggleAbsent('${s.id}')">${esc(s.name)}<b>${rm}</b></button>`;
+    return `<button class="rchip" onclick="toggleAbsent('${s.id}')">${esc(s.name)}</button>`;
   }).join('');
 }
 function renderRound(){
@@ -649,9 +650,9 @@ const i18n = {
   topTagline:"تطبيق أبطال الحصة التفاعلي", preparedBy:"إعداد: معلمة هاجر سعيد",
   appTitle:"أبطال الحصة", appSubtitle:"نظام النقاط والتفاعل",
   addBtn:"إضافة", importBtn:"إضافة بالجملة", studentsCount:"الطلاب:", examModeOff:"وضع الحل (مغلق)", examModeOn:"وضع الحل (مفعل)",
-  wheelOfFortune:"عجلة الحظ", endCompetition:"إنهاء المسابقة", resetAll:"تصفير", undoBtn:"تراجع",
-  modeWheel:"عجلة", modeCards:"كروت", startBtn:"إبدأ!", closeBtn:"إغلاق",
-  noStudents:"لا يوجد طلاب", addStudentsPrompt:"قم بإضافة أسماء الطلاب للبدء!", placeholder:"أدخل اسم الطالب...",
+  wheelOfFortune:"ابدأ", endCompetition:"إنهاء المسابقة", resetAll:"تصفير", undoBtn:"تراجع",
+  modeWheel:"عجلة", modeCards:"كروت", startBtn:"ابدأ!", closeBtn:"إغلاق",
+  noStudents:"لا يوجد طلاب", addStudentsPrompt:"أضف أسماء الطلاب للبدء!", placeholder:"أدخل اسم الطالب...",
   heroRole:"دور البطل:", isCorrect:"هل كانت الإجابة صحيحة؟", correctAnswerBtn:"إجابة صحيحة (+2)", wrongAnswerBtn:"إجابة خاطئة",
   podiumTitle:"🏆 أبطال الحصة 🏆", podiumSub:"تهانينا للفرسان الفائزين!", watermarkTitle:"نجوم التميز",
   captureBtn:"تجهيز كصورة 📸", backBtn:"العودة للتطبيق", exitSnapBtn:"إنهاء وضع التصوير",
@@ -661,40 +662,40 @@ const i18n = {
   resetTitle:"تصفير", resetMsg:"هل تريد تصفير نقاط الجميع؟",
   lvl1:"محاول بطل", lvl2:"نجم الحصة", lvl3:"مبدع الفصل", lvl4:"عبقري الحصة", lvl5:"قائد الأبطال", lvl6:"أسطورة الفصل",
   pInteraction:"تفاعل", pAnswer:"إجابة", pQuestion:"سؤال", pPenalty:"تنبيه",
-  toastExamOn:"وضع الحل: الأزرار مخفية، عجلة الحظ متاحة.", toastExamOff:"تم العودة لوضع الشرح.",
+  toastExamOn:"وضع الحل: الأزرار مخفية، عجلة الحظ متاحة.", toastExamOff:"تمت العودة إلى وضع الشرح.",
   toastCamera:"📸 الشاشة جاهزة! التقط صورة (Screenshot) الآن.", toastWheel:"تم سؤال الجميع! سيتم إعادة تدوير العجلة.",
-  saveNote:"💾 بياناتك محفوظة على جهازك أنت بس، ومبتتبعتش لأي حد.",
-  saveFail:"⚠️ المتصفح مش سامح بالحفظ (يمكن وضع التصفح الخاص). الأسماء والنقاط هتضيع لو قفلتي الصفحة.",
-  undone:"تم التراجع", nothingUndo:"مفيش حاجة تتراجع عنها",
+  saveNote:"💾 بياناتك محفوظة على جهازك فقط، ولا تُرسل إلى أي جهة.",
+  saveFail:"⚠️ المتصفح لا يسمح بالحفظ (ربما بسبب التصفح الخاص). ستضيع الأسماء والنقاط عند إغلاق الصفحة.",
+  undone:"تم التراجع", nothingUndo:"لا يوجد ما يمكن التراجع عنه",
   impTitle:"إضافة طلاب", tabText:"✍️ كتابة", tabFile:"📄 ملف Excel", tabLink:"🔗 Google Sheet",
-  textHint:"اكتبي كل اسم في سطر، أو الصقي قايمة الأسماء من أي مكان.",
-  fileHelp:"اختاري ملف Excel (بامتداد xlsx) أو CSV. الأسماء تبقى في عمود واحد، وأول صف ممكن يكون عنوان زي \"الاسم\". لو ملفك قديم (xls) افتحيه في Excel واحفظيه كـ xlsx.",
-  linkHelpTitle:"مهم: لازم الشيت يكون مشارَك لأي شخص معه الرابط.",
-  linkS1:"افتحي الشيت في Google Sheets.", linkS2:"اضغطي زرار \"مشاركة\" (Share) فوق على اليمين.",
-  linkS3:"تحت \"الوصول العام\" اختاري \"أي شخص معه الرابط\" (Anyone with the link) واتركيه \"مشاهد\" (Viewer).",
-  linkS4:"انسخي الرابط والصقيه هنا.", linkS5:"الأسماء في عمود واحد، وأول صف ممكن يكون عنوان. التطبيق بيقرا الأسماء بس ومبيغيّرش حاجة في الشيت.",
-  fetchBtn:"هات الأسماء", colLabel:"عمود الأسماء:", toClassAll:"ضيفهم كلهم للحصة دلوقتي (أو اختاريهم بعدين من البحث)", addNone:"إضافة",
-  colName:"عمود", foundN:(n,d)=>`لقيت ${n} اسم${d?` (و${d} مكرر هيتخطى)`:''}`,
-  addN:n=>`إضافة ${n} طالب`, added:(n,d)=>`تمت إضافة ${n} طالب`+(d?` وتخطيت ${d} مكرر`:''),
-  noNames:"مش لاقية أسماء. اتأكدي إن الأسماء في عمود واحد وإن الملف مش فاضي.",
-  badFile:"معرفتش أقرا الملف ده. لازم يكون xlsx (Excel) أو csv. لو ملفك xls القديم، احفظيه كـ xlsx من Excel وجربي تاني.",
-  noZip:"المتصفح ده مش بيدعم قراءة Excel. الصقي الأسماء في خانة \"كتابة\" أو استخدمي متصفح أحدث.",
-  badLink:"الرابط ده مش شكل رابط Google Sheet. لازم يبدأ بـ docs.google.com/spreadsheets",
-  linkFail:"معرفتش أفتح الشيت. غالباً السبب إنه مش مشارَك \"لأي شخص معه الرابط\" (اتأكدي من خطوات المشاركة فوق)، أو النت ضعيف. ممكن بدالها تنزّليه كملف Excel (ملف ← تنزيل ← xlsx) وتستوردي الملف.",
-  loading:"بجيب الأسماء...",
- turnsLabel:"كل طالب", timesWord:"مرات", roundTitle:(n,k,m)=>`الجولة ${n}: سؤال ${k} من ${m}`, roundLegend:"الرقم = الأدوار اللي فاضلة. اضغطي على اسم الطالب لو غايب، والجولة تتحسب من جديد.", absentTag:"غايب", absentBtn:"غايب", presentBtn:"حاضر", noPresent:"مفيش طلاب حاضرين للاختيار.", newRoundToast:n=>`🔄 بدأت جولة جديدة (${n})`, roundOf:"جولة", teamRound:(n,k,m)=>`${k} من ${m}`,
- rosterBtn:"اختيار الطلاب", modeInd:"👤 أفراد", modeTeam:"👥 فرق", rosterTitle:"📚 اختاري طلاب الحصة النهاردة", allGrades:"الكل", noGrade:"بدون صف", selectAll:"تحديد الكل", clearAll:"إلغاء التحديد", rosterSearchPh:"ابحثي عن اسم...", selectedN:(n,m)=>`في الحصة: ${n} من ${m}`, doneBtn:"تم", delGrade:"حذف الصف ده", delGradeTitle:"حذف الصف", delGradeMsg:(g,n)=>`هتحذفي "${g}" وفيه ${n} طالب من القايمة؟`, gradeLabel:"اسم الصف أو المجموعة (اختياري):", multiFound:n=>`لقيت ${n} صفوف (كل تبويب = صف)`, addN2:(n,g)=>g>1?`إضافة ${n} طالب في ${g} صفوف`:`إضافة ${n} طالب`, loadingSheet:"بجيب كل الصفوف من الشيت... (ممكن ياخد وقت لو النت بطيء)", rosterEmpty:"القايمة فاضية. اضغطي \"إضافة بالجملة\" عشان تستوردي الأسماء.", noneMatch:"مفيش أسماء مطابقة",
- koLabel:"إقصاء", roundDone:n=>`🏁 انتهت الجولة ${n}`, studentsWord:"طالب", koWho:"مين يكمّل؟ اضغطي على الاسم عشان تخرجيه أو ترجّعيه.", koKeepN:"كام يكملوا؟", koTop:"أعلى بالنقاط", koTies:"في تعادل على آخر مكان، فكملوا كلهم.", startRound:n=>`ابدأ الجولة ${n}`, finishComp:"إنهاء المسابقة", champion:n=>`🏆 فاضل بطل واحد: ${n}`, restoreAll:"رجّع كل الطلاب", endRoundNow:"🏁 إنهاء الجولة", outTag:"خرج", reInfoNoKO:(n,k,T)=>`الجولة ${n} هتبدأ دلوقتي: ${k} طالب × ${T} = ${k*T} سؤال`, teamsOutNote:"اختاري الفرق اللي تكمّل", 
- dragHint:"اسحبي العجلة بصباعك أو اضغطي إبدأ", cardsLeft:n=>`كروت باقية في الجولة: ${n}`, cardsMore:n=>`+${n} كمان في الكومة`, cardsTap:"اضغطي على أي كارت عشان تكشفيه", cardsShuffling:"بنخلط الكروت...", reshuffle:"🔀 اخلط تاني",
- fileProto:"ملحوظة: الصفحة مفتوحة كملف على الجهاز، واستيراد الرابط بيشتغل لما تتفتح من رابط ويب.",
-  teamsBtn:"الفرق", teamsTitle:"👥 تقسيم الحصة لفرق", teamsHint:"اختاري عدد الفرق، وبعدين قسّمي عشوائي أو غيّري فريق أي طالب بإيدك. نقاط الفريق = مجموع نقاط طلابه.", randomSplit:"قسّم عشوائي", applyTeams:"تطبيق", turnOffTeams:"إيقاف الفرق", teamsNeed:"ضيفي طالبين على الأقل للحصة الأول (من خانة البحث).", pickTeam:"اختيار فريق...", pickStudentOf:n=>`${n}: اختيار طالب`, ptsWord:"نقطة", membersWord:"طلاب", podTeams:"الفرق", podStudents:"الطلاب", teamsOnToast:"الفرق شغالة", teamsOffToast:"تم إيقاف الفرق", teamOf:n=>`الفريق: ${n}`,
-  searchPh:"ابحثي عن اسم طالب عشان تضيفيه للحصة...", inClassTag:"في الحصة", rosterTotal:"في القايمة:", noMatch:"مفيش اسم بالشكل ده في القايمة", removeClass:"إخراج من الحصة", clearClass:"فضّي الحصة", emptyClassTitle:"الحصة فاضية", emptyClassPrompt:"اكتبي اسم الطالب في خانة البحث واضغطي عليه عشان يدخل الحصة.", delRoster:"حذف من القايمة نهائياً", allToClass:"ضم كل الطلاب للحصة", pickedToast:n=>`دخل الحصة: ${n}`, outToast:n=>`خرج من الحصة: ${n}`
+  textHint:"اكتب كل اسم في سطر، أو الصق قائمة الأسماء من أي مكان.",
+  fileHelp:"اختر ملف Excel (بصيغة xlsx) أو CSV. تكون الأسماء في عمود واحد، ويمكن أن يكون الصف الأول عنوانًا مثل \"الاسم\". إذا كان ملفك قديمًا (xls) فافتحه في Excel واحفظه بصيغة xlsx.",
+  linkHelpTitle:"مهم: يجب مشاركة الجدول مع «أي شخص لديه الرابط».",
+  linkS1:"افتح الجدول في Google Sheets.", linkS2:"اضغط زر \"مشاركة\" (Share) في أعلى الصفحة.",
+  linkS3:"تحت \"الوصول العام\" اختر \"أي شخص لديه الرابط\" (Anyone with the link) واتركه \"مشاهد\" (Viewer).",
+  linkS4:"انسخ الرابط والصقه هنا.", linkS5:"الأسماء في عمود واحد، ويمكن أن يكون الصف الأول عنوانًا. يقرأ التطبيق الأسماء فقط ولا يغيّر شيئًا في الجدول.",
+  fetchBtn:"جلب الأسماء", colLabel:"عمود الأسماء:", toClassAll:"أضفهم جميعًا إلى الحصة الآن (أو اخترهم لاحقًا من البحث)", addNone:"إضافة",
+  colName:"عمود", foundN:(n,d)=>`تم العثور على ${n} اسمًا${d?` (و${d} مكرر سيُتخطى)`:''}`,
+  addN:n=>`إضافة ${n} طالب`, added:(n,d)=>`تمت إضافة ${n} طالب`+(d?` وتخطي ${d} مكرر`:''),
+  noNames:"لم يتم العثور على أسماء. تأكد أن الأسماء في عمود واحد وأن الملف غير فارغ.",
+  badFile:"تعذرت قراءة هذا الملف. يجب أن يكون xlsx (Excel) أو csv. إذا كان ملفك xls القديم فاحفظه بصيغة xlsx من Excel ثم حاول مرة أخرى.",
+  noZip:"هذا المتصفح لا يدعم قراءة Excel. الصق الأسماء في خانة \"كتابة\" أو استخدم متصفحًا أحدث.",
+  badLink:"هذا ليس رابط Google Sheet صحيحًا. يجب أن يبدأ بـ docs.google.com/spreadsheets",
+  linkFail:"تعذر فتح الجدول. غالبًا لأنه غير مشارَك مع «أي شخص لديه الرابط» (راجع خطوات المشاركة أعلاه)، أو لأن الإنترنت ضعيف. يمكنك بدلًا من ذلك تنزيله كملف Excel (ملف ← تنزيل ← xlsx) واستيراد الملف.",
+  loading:"جارٍ جلب الأسماء...",
+ turnsLabel:"كل طالب", timesWord:"مرات", roundTitle:(n,k,m)=>`الجولة ${n}: سؤال ${k} من ${m}`, roundLegend:"اضغط على اسم الطالب إذا كان غائبًا، وستُحسب الجولة من جديد.", absentTag:"غايب", absentBtn:"غايب", presentBtn:"حاضر", noPresent:"لا يوجد طلاب حاضرون للاختيار.", newRoundToast:n=>`🔄 بدأت جولة جديدة (${n})`, roundOf:"جولة", teamRound:(n,k,m)=>`${k} من ${m}`,
+ rosterBtn:"اختيار الطلاب", modeInd:"👤 أفراد", modeTeam:"👥 فرق", rosterTitle:"📚 اختر طلاب حصة اليوم", allGrades:"الكل", noGrade:"بدون صف", selectAll:"تحديد الكل", clearAll:"إلغاء التحديد", rosterSearchPh:"ابحث عن اسم...", selectedN:(n,m)=>`في الحصة: ${n} من ${m}`, doneBtn:"تم", delGrade:"حذف هذا الصف", delGradeTitle:"حذف الصف", delGradeMsg:(g,n)=>`هل تريد حذف "${g}" وفيه ${n} طالب من القائمة؟`, gradeLabel:"اسم الصف أو المجموعة (اختياري):", multiFound:n=>`تم العثور على ${n} صفوف (كل تبويب = صف)`, addN2:(n,g)=>g>1?`إضافة ${n} طالب في ${g} صفوف`:`إضافة ${n} طالب`, loadingSheet:"جارٍ جلب كل الصفوف من الجدول... (قد يستغرق وقتًا إذا كان الإنترنت بطيئًا)", rosterEmpty:"القائمة فارغة. اضغط \"إضافة بالجملة\" لاستيراد الأسماء.", noneMatch:"لا توجد أسماء مطابقة",
+ koLabel:"إقصاء", roundDone:n=>`🏁 انتهت الجولة ${n}`, studentsWord:"طالب", koWho:"من سيكمل؟ اضغط على الاسم لإخراجه أو إعادته.", koKeepN:"كم عدد من سيكمل؟", koTop:"الأعلى نقاطًا", koTies:"هناك تعادل على آخر مكان، لذلك يكمل الجميع.", startRound:n=>`ابدأ الجولة ${n}`, finishComp:"إنهاء المسابقة", champion:n=>`🏆 بقي بطل واحد: ${n}`, restoreAll:"إعادة كل الطلاب", endRoundNow:"🏁 إنهاء الجولة", outTag:"خرج", reInfoNoKO:(n,k,T)=>`الجولة ${n} هتبدأ دلوقتي: ${k} طالب × ${T} = ${k*T} سؤال`, teamsOutNote:"اختر الفرق التي ستكمل", 
+ dragHint:"اسحب العجلة بإصبعك أو اضغط ابدأ", cardsLeft:n=>`كروت باقية في الجولة: ${n}`, cardsMore:n=>`+${n} كمان في الكومة`, cardsTap:"اضغط على أي كارت لكشفه", cardsShuffling:"جارٍ خلط الكروت...", reshuffle:"🔀 اخلط من جديد",
+ fileProto:"ملاحظة: الصفحة مفتوحة كملف على الجهاز، ويعمل استيراد الرابط عند فتحها من رابط ويب.",
+  teamsBtn:"الفرق", teamsTitle:"👥 تقسيم الحصة لفرق", teamsHint:"اختر عدد الفرق، ثم قسّم عشوائيًا أو غيّر فريق أي طالب بيدك. نقاط الفريق = مجموع نقاط طلابه.", randomSplit:"قسّم عشوائيًا", applyTeams:"تطبيق", turnOffTeams:"إيقاف الفرق", teamsNeed:"أضف طالبين على الأقل إلى الحصة أولًا (من خانة البحث).", pickTeam:"اختيار فريق...", pickStudentOf:n=>`${n}: اختيار طالب`, ptsWord:"نقطة", membersWord:"طلاب", podTeams:"الفرق", podStudents:"الطلاب", teamsOnToast:"الفرق مفعّلة", teamsOffToast:"تم إيقاف الفرق", teamOf:n=>`الفريق: ${n}`,
+  searchPh:"ابحث عن اسم طالب لإضافته إلى الحصة...", inClassTag:"في الحصة", rosterTotal:"في القائمة:", noMatch:"لا يوجد اسم بهذا الشكل في القائمة", removeClass:"إخراج من الحصة", clearClass:"إفراغ الحصة", emptyClassTitle:"الحصة فاضية", emptyClassPrompt:"اكتب اسم الطالب في خانة البحث واضغط عليه ليدخل الحصة.", delRoster:"حذف من القائمة نهائيًا", allToClass:"ضم كل الطلاب إلى الحصة", pickedToast:n=>`دخل الحصة: ${n}`, outToast:n=>`خرج من الحصة: ${n}`
  },
  en:{
   topTagline:"Class Heroes Interactive App", preparedBy:"Prepared by: Ms. Hager",
   appTitle:"Class Heroes", appSubtitle:"Points & Interaction System",
   addBtn:"Add", importBtn:"Bulk add", studentsCount:"Students:", examModeOff:"Exam Mode (Off)", examModeOn:"Exam Mode (On)",
-  wheelOfFortune:"Spin Wheel", endCompetition:"End Competition", resetAll:"Reset All", undoBtn:"Undo",
+  wheelOfFortune:"Start", endCompetition:"End Competition", resetAll:"Reset All", undoBtn:"Undo",
   modeWheel:"Wheel", modeCards:"Cards", startBtn:"Start!", closeBtn:"Close",
   noStudents:"No Students", addStudentsPrompt:"Add student names to begin!", placeholder:"Enter student name...",
   heroRole:"Hero's Turn:", isCorrect:"Was the answer correct?", correctAnswerBtn:"Correct Answer (+2)", wrongAnswerBtn:"Wrong Answer",
@@ -727,7 +728,7 @@ const i18n = {
   badLink:"That doesn't look like a Google Sheet link. It should start with docs.google.com/spreadsheets",
   linkFail:"Couldn't open the sheet. Most likely it isn't shared with \"Anyone with the link\" (see the steps above), or the connection is weak. You can download it as Excel (File > Download > xlsx) and import the file instead.",
   loading:"Loading names...",
- turnsLabel:"Each student", timesWord:"turns", roundTitle:(n,k,m)=>`Round ${n}: question ${k} of ${m}`, roundLegend:"Number = turns left. Tap a name to mark a student absent; the round recalculates.", absentTag:"Absent", absentBtn:"Absent", presentBtn:"Present", noPresent:"No present students to pick from.", newRoundToast:n=>`🔄 New round started (${n})`, roundOf:"Round", teamRound:(n,k,m)=>`${k} of ${m}`,
+ turnsLabel:"Each student", timesWord:"turns", roundTitle:(n,k,m)=>`Round ${n}: question ${k} of ${m}`, roundLegend:"Tap a name to mark a student absent; the round recalculates.", absentTag:"Absent", absentBtn:"Absent", presentBtn:"Present", noPresent:"No present students to pick from.", newRoundToast:n=>`🔄 New round started (${n})`, roundOf:"Round", teamRound:(n,k,m)=>`${k} of ${m}`,
  rosterBtn:"Pick students", modeInd:"👤 Individuals", modeTeam:"👥 Teams", rosterTitle:"📚 Pick today's students", allGrades:"All", noGrade:"No grade", selectAll:"Select all", clearAll:"Clear selection", rosterSearchPh:"Search a name...", selectedN:(n,m)=>`In class: ${n} of ${m}`, doneBtn:"Done", delGrade:"Delete this grade", delGradeTitle:"Delete grade", delGradeMsg:(g,n)=>`Delete "${g}" and its ${n} students from the list?`, gradeLabel:"Grade or group name (optional):", multiFound:n=>`Found ${n} grades (each tab = a grade)`, addN2:(n,g)=>g>1?`Add ${n} students in ${g} grades`:`Add ${n} student${n==1?'':'s'}`, loadingSheet:"Getting all grades from the sheet... (may take a while on slow internet)", rosterEmpty:"The list is empty. Tap \"Bulk add\" to import names.", noneMatch:"No matching names",
  koLabel:"Knockout", roundDone:n=>`🏁 Round ${n} finished`, studentsWord:"students", koWho:"Who continues? Tap a name to knock them out or bring them back.", koKeepN:"How many continue?", koTop:"Top by points", koTies:"Tie for the last spot, so all tied continue.", startRound:n=>`Start round ${n}`, finishComp:"End competition", champion:n=>`🏆 One champion left: ${n}`, restoreAll:"Bring everyone back", endRoundNow:"🏁 End round", outTag:"Out", reInfoNoKO:(n,k,T)=>`Round ${n} starts now: ${k} students × ${T} = ${k*T} questions`, teamsOutNote:"Pick the teams that continue", 
  dragHint:"Drag the wheel with your finger or tap Start", cardsLeft:n=>`Cards left in this round: ${n}`, cardsMore:n=>`+${n} more in the deck`, cardsTap:"Tap any card to reveal it", cardsShuffling:"Shuffling the cards...", reshuffle:"🔀 Shuffle again",
@@ -766,6 +767,8 @@ function getCtx(){
   return actx;
 }
 function initAudio(){ if (soundOn) getCtx(); }
+let master=null;
+function outNode(c){ if (!master || master.c!==c){ const g=c.createGain(); g.gain.value=3.2; const k=c.createDynamicsCompressor(); g.connect(k); k.connect(c.destination); master={c,g}; } return master.g; }
 function tone(notes, off, dur, vol, type){
   const c = actx; if (!c) return;
   const t0 = c.currentTime + off;
@@ -773,7 +776,7 @@ function tone(notes, off, dur, vol, type){
     const o = c.createOscillator(), g = c.createGain();
     o.type = type||'triangle'; o.frequency.value = nf(n);
     g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(vol||0.14,t0+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
-    o.connect(g).connect(c.destination); o.start(t0); o.stop(t0+dur+0.05);
+    o.connect(g).connect(outNode(c)); o.start(t0); o.stop(t0+dur+0.05);
   });
 }
 function clap(off, dur){
@@ -782,7 +785,7 @@ function clap(off, dur){
   const t0 = c.currentTime+off, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
   s.buffer = noiseBuf; f.type='bandpass'; f.frequency.value=1200;
   g.gain.setValueAtTime(0.35,t0); g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
-  s.connect(f).connect(g).connect(c.destination); s.start(t0); s.stop(t0+dur+0.05);
+  s.connect(f).connect(g).connect(outNode(c)); s.start(t0); s.stop(t0+dur+0.05);
 }
 function playSound(type){
   if (!soundOn || !getCtx()) return;
@@ -826,7 +829,7 @@ function cTick(){
 function fireConfetti(el){
   if (!el) return;
   const r = el.getBoundingClientRect();
-  confettiBurst(r.left+r.width/2, r.top+r.height/2, 36, 90, 70);
+  confettiBurst(r.left+r.width/2, r.top+r.height/2, 10, 90, 50);
 }
 
 /* ============ رسائل ونوافذ ============ */
@@ -934,6 +937,7 @@ function resetAllPoints(){
 
 /* وضع الحل */
 function updateExamBtn(){
+  document.body.classList.toggle('playmode', isExamMode);
   const b = document.getElementById('examModeBtn');
   b.innerHTML = (isExamMode ? '✏️ ' : '🎮 ') + `<span>${t(isExamMode?'examModeOn':'examModeOff')}</span>`;
   b.className = 'cb ' + (isExamMode ? 'indigo' : 'teal');
@@ -1076,7 +1080,7 @@ function wheelBanner(text){
 }
 function wheelWinner(wid, wi){
   pendingPick=null;
-  playSound('winner'); fireConfetti(document.getElementById('wheelCanvas')); confettiBurst(innerWidth/2, innerHeight*0.35, 50, 90, 140);
+  playSound('winner');
   const cvs = document.getElementById('wheelCanvas'); cvs.classList.remove('bounce'); void cvs.offsetWidth; cvs.classList.add('bounce');
   wheelHi = wi; const t0 = performance.now();
   (function pulse(now){ const k=(now-t0)/1800; if (k<1 && wheelHi===wi){ drawWheel(wheelAngle, wi, 6*Math.sin(k*18)*(1-k)); requestAnimationFrame(pulse); } else if (wheelHi===wi) drawWheel(wheelAngle, wi, 0); })(t0);
@@ -1148,7 +1152,8 @@ function openCardsStage(stage){
   if (n<1){ isSpinning=false; showToast(t('noPresent'),'info'); return; }
   isSpinning = true; cdOpen = true;
   document.getElementById('cdTitle').textContent = title;
-  buildDeck(n);
+  const deckN = stage==='team' ? Math.max(2,pickableTeams().length) : Math.max(4, poolOf(teamsActive()?String(pickedTeam):'all').length);
+  buildDeck(deckN);
   document.getElementById('cardsModal').classList.remove('hidden');
   runDeck();
 }
@@ -1170,7 +1175,7 @@ function buildDeck(n){
     el.onclick=()=>cardTap(el);
     area.appendChild(el); cdOrder.push(el);
   }
-  document.getElementById('cdInfo').textContent = t('cardsLeft')(n) + (n>m ? ' · '+t('cardsMore')(n-m) : '');
+  document.getElementById('cdInfo').textContent = '';
   document.getElementById('cdHint').textContent='';
   document.getElementById('cdShuffle').disabled=true;
 }
@@ -1187,6 +1192,30 @@ async function riffleOnce(order){
   await Promise.all(out.map((el,k)=>{ el.style.zIndex=k+1; return cdFly(el, bx+(Math.random()-.5)*4, -k*1.5, (Math.random()-.5)*3, 150, k*38, 20); }));
   return out;
 }
+function dealLayout(m, area){
+  const gap=8, W=cdW, cw=cdCW, ch=cdCH, kinds=['grid','scatter','overlap','twoRows'];
+  let k; do { k=kinds[Math.floor(Math.random()*kinds.length)]; } while (k===lastLayout && kinds.length>1); lastLayout=k;
+  const pos=[]; let H;
+  if (k==='grid'){
+    const cols=area._cols, rows=Math.ceil(m/cols);
+    for (let i=0;i<m;i++){ const row=Math.floor(i/cols), inRow=Math.min(cols,m-row*cols), col=i%cols; pos.push({x:(W-(inRow*cw+(inRow-1)*gap))/2+col*(cw+gap), y:row*(ch+gap)+4, r:0}); }
+    H=rows*(ch+gap)+10;
+  } else if (k==='overlap'){
+    const per=Math.min(m,6), rows=Math.ceil(m/per), step=Math.min(cw*.75,(W-cw-8)/Math.max(1,per-1));
+    for (let i=0;i<m;i++){ const row=Math.floor(i/per), inRow=Math.min(per,m-row*per), col=i%per, tw=cw+(inRow-1)*step; pos.push({x:(W-tw)/2+col*step, y:row*(ch*.7)+4, r:(col-(inRow-1)/2)*3, z:row*10+col+1}); }
+    H=(rows-1)*ch*.7+ch+14;
+  } else if (k==='twoRows'){
+    const rows=2, per=Math.ceil(m/rows), step=Math.min(cw+gap,(W-cw-8)/Math.max(1,per-1));
+    for (let i=0;i<m;i++){ const row=Math.floor(i/per), inRow=Math.min(per,m-row*per), col=i%per, tw=cw+(inRow-1)*step; pos.push({x:(W-tw)/2+col*step, y:row*(ch*.8)+4+(col%2?8:0), r:(Math.random()-.5)*6}); }
+    H=ch*.8+ch+24;
+  } else {
+    const rows=Math.max(2,Math.ceil(m/3)); H=rows*(ch*.72)+ch*.5+10;
+    for (let i=0;i<m;i++){ pos.push({x:4+Math.random()*(W-cw-8), y:4+Math.random()*(H-ch-8), r:(Math.random()-.5)*50}); }
+  }
+  area.style.height=Math.max(H,ch+10)+'px';
+  return pos;
+}
+let lastLayout='';
 async function runDeck(){
   cdBusy=true;
   const area=document.getElementById('deckArea'), bx=(cdW-cdCW)/2;
@@ -1198,13 +1227,12 @@ async function runDeck(){
   for (let k=0;k<3 && cdOpen;k++){ cdOrder = await riffleOnce(cdOrder); await cdSleep(80); }
   if (!cdOpen) return;
   // يوزّعهم
-  const cols=area._cols, m=cdOrder.length, gap=8;
+  const m=cdOrder.length, pos=dealLayout(m, area);
   playSound('spinStart');
   await Promise.all(cdOrder.map((el,i)=>{
-    const row=Math.floor(i/cols), inRow=Math.min(cols, m-row*cols), col=i%cols;
-    const x=(cdW-(inRow*cdCW+(inRow-1)*gap))/2 + col*(cdCW+gap), y=row*(cdCH+gap)+4;
     setTimeout(()=>playSound('tick'), i*60);
-    return cdFly(el,x,y,(Math.random()-.5)*4,320,i*60,10);
+    el.style.zIndex = pos[i].z||i+1; el._r = pos[i].r;
+    return cdFly(el,pos[i].x,pos[i].y,pos[i].r,320,i*60,10);
   }));
   if (!cdOpen) return;
   cdOrder.forEach(el=>el.classList.add('live'));
@@ -1258,7 +1286,7 @@ function finishRandom(wid){
   currentRandomStudentId = wid;
   const card = document.getElementById('student-card-'+wid);
   if (card){ card.classList.add('random-selected'); card.scrollIntoView({behavior:'smooth',block:'center'}); }
-  playSound('add'); fireConfetti(card||document.body);
+  playSound('add');
   const at = document.getElementById('answerTeam');
   if (teamsActive() && Number.isInteger(s.team)){ at.textContent = t('teamOf')(teamName(s.team)); at.style.color = TEAM_COL[s.team]; at.classList.remove('hidden'); } else at.classList.add('hidden');
   document.getElementById('answerModalStudentName').textContent = s.name;
