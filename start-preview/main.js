@@ -9367,6 +9367,50 @@
     running = true;
     fn().catch((e) => console.error(e));
   }
+  var MUS = { muted: false, on: false, want: false };
+  function theme(on) {
+    if (on) {
+      unlockAudio();
+      playMusic("start");
+      MUS.on = true;
+    } else {
+      stopMusic();
+      MUS.on = false;
+    }
+  }
+  var musicGestureArmed = false;
+  function armMusicGesture() {
+    if (musicGestureArmed) return;
+    musicGestureArmed = true;
+    const onGesture = () => {
+      if (MUS.muted || !MUS.want) return;
+      unlockAudio();
+      if (!MUS.on) theme(true);
+    };
+    for (const t of ["pointerdown", "touchstart", "keydown"]) window.addEventListener(t, onGesture, { capture: true, passive: true });
+  }
+  function drawMusicToggle(ctx, top) {
+    const cx = VW - 38, cy = top + 34, r = 23;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(18,11,6,.8)";
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#ffd36b";
+    ctx.stroke();
+    ctx.restore();
+    text(ctx, MUS.muted ? "\u{1F507}" : "\u{1F50A}", cx, cy + 1, { size: 22, align: "center" });
+    text(ctx, "\u0627\u0644\u0635\u0648\u062A", cx, cy + r + 13, { size: 13, align: "center", weight: 900, color: "#ffe6b8", shadow: 4 });
+  }
+  function musicToggleHit(p) {
+    return p.x > VW - 70 && p.x < VW - 6 && p.y > S.visTop + 6 && p.y < S.visTop + 82;
+  }
+  function flipMusic() {
+    MUS.muted = !MUS.muted;
+    theme(!MUS.muted);
+    S.toastMsg(MUS.muted ? "\u{1F507} \u0627\u0644\u0645\u0648\u0633\u064A\u0642\u0649 \u0648\u0627\u0642\u0641\u0629" : "\u{1F3B5} \u0627\u0644\u0645\u0648\u0633\u064A\u0642\u0649 \u0634\u063A\u0627\u0644\u0629");
+  }
   async function titleScene() {
     let t = 0;
     let btn = null;
@@ -9414,55 +9458,44 @@
       const x = (VW - w) / 2, y = top + (availH - h) / 2;
       ctx.drawImage(im, x, y, w, h);
       S._titleArt = { x, y, sc };
-      text(ctx, muted ? "\u{1F507}" : "\u{1F50A}", VW - 36, top + 46, { size: 26, align: "center", shadow: 6 });
+      drawMusicToggle(ctx, top);
     };
-    let muted = false, musicOn = false;
-    const theme = (on) => {
-      if (on) {
-        unlockAudio();
-        playMusic("start");
-        musicOn = true;
-      } else {
-        stopMusic();
-        musicOn = false;
-      }
-    };
-    theme(true);
-    const onGesture = () => {
-      if (muted) return;
-      unlockAudio();
-      if (!musicOn) theme(true);
-    };
-    for (const t2 of ["pointerdown", "touchstart", "keydown"]) window.addEventListener(t2, onGesture, { capture: true, passive: true });
+    MUS.want = true;
+    if (!MUS.muted) theme(true);
+    armMusicGesture();
     const baseDown = S.onDown.bind(S);
     S.onDown = (p) => {
-      const top = S.visTop;
-      if (p.x > VW - 62 && p.x < VW - 10 && p.y > top + 10 && p.y < top + 62) {
-        muted = !muted;
-        theme(!muted);
-        S.toastMsg(muted ? "\u{1F507} \u0627\u0644\u0645\u0648\u0633\u064A\u0642\u0649 \u0648\u0627\u0642\u0641\u0629" : "\u{1F3B5} \u0627\u0644\u0645\u0648\u0633\u064A\u0642\u0649 \u0634\u063A\u0627\u0644\u0629");
+      if (musicToggleHit(p)) {
+        flipMusic();
         return;
       }
-      if (!musicOn && !muted) theme(true);
+      if (!MUS.on && !MUS.muted) theme(true);
       baseDown(p);
     };
     const tapP = S.button({ x: 0, y: 0, w: 10, h: 10, label: "", hidden: true });
     btn = S.buttons[S.buttons.length - 1];
     await tapP;
-    if (!musicOn && !muted) theme(true);
-    S.toastMsg(muted ? "\u{1F507} \u0627\u0644\u0645\u0648\u0633\u064A\u0642\u0649 \u0648\u0627\u0642\u0641\u0629" : "\u{1F3B5} \u0627\u0644\u0645\u0648\u0633\u064A\u0642\u0649 \u0634\u063A\u0627\u0644\u0629");
-    await S.wait(2200);
+    if (!MUS.on && !MUS.muted) theme(true);
     if (window.__allImagesLoaded) {
       S.toastMsg("\u0628\u0646\u062C\u0647\u0651\u0632 \u0627\u0644\u0644\u0639\u0628\u0629\u2026");
       await Promise.race([window.__allImagesLoaded, new Promise((r) => setTimeout(r, 9e4))]);
     }
-    stopMusic();
     sfx("stage");
     go("creator");
   }
   async function creatorScene() {
     S.setBg("bg-lab", 0.78);
     title("\u0627\u0639\u0645\u0644 \u0634\u062E\u0635\u064A\u062A\u0643");
+    MUS.want = true;
+    S.onTop = (ctx) => drawMusicToggle(ctx, S.visTop);
+    const baseDownC = S.onDown.bind(S);
+    S.onDown = (p) => {
+      if (musicToggleHit(p)) {
+        flipMusic();
+        return;
+      }
+      baseDownC(p);
+    };
     const P = GAME.player;
     const me = S.add("player", { x: 168, y: 676, height: 392, facing: 1 });
     me.targetX = me.x;
@@ -9587,6 +9620,8 @@
     go("intro");
   }
   async function introScene() {
+    MUS.want = false;
+    theme(false);
     S.setBg("bg-lab", 0.6);
     title("\u0627\u0644\u0641\u0631\u064A\u0642");
     const nin = window.__nameInput;
