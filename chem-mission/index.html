@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مهمة الكيمياء: لغز الفلزات والمحاليل</title>
+<!-- chemistry-mission v1 | chapter 10: تفاعل المحاليل مع الفلزات -->
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:'Segoe UI',Tahoma,'Noto Kufi Arabic',Arial,sans-serif;
+  background:#0b1026;color:#fff;overflow:hidden;
+  user-select:none;-webkit-user-select:none;touch-action:manipulation;
+}
+#app{position:fixed;inset:0;height:100dvh;display:flex;flex-direction:column}
+/* ---------- top bar ---------- */
+#topbar{position:absolute;top:0;left:0;right:0;z-index:60;display:flex;align-items:center;justify-content:space-between;padding:8px 10px;pointer-events:none}
+#topbar>*{pointer-events:auto}
+.pill{background:rgba(8,12,34,.82);border:2px solid #f5c542;border-radius:999px;padding:5px 12px;font-weight:700;font-size:15px;color:#ffe9a8;display:flex;align-items:center;gap:6px;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+#gems{min-width:76px;justify-content:center}
+#badges{display:flex;gap:6px}
+#badges .bdg{width:34px;height:34px;border-radius:50%;background:rgba(8,12,34,.82);border:2px solid #3a4a7a;display:flex;align-items:center;justify-content:center;font-size:17px;filter:grayscale(1);opacity:.45}
+#badges .bdg.on{border-color:#f5c542;filter:none;opacity:1;box-shadow:0 0 10px #f5c54288}
+#muteBtn{width:44px;height:44px;border-radius:50%;background:rgba(8,12,34,.85);border:2px solid #f5c542;color:#ffe9a8;font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+#muteBtn small{position:absolute;bottom:-16px;font-size:10px;color:#f5c542;font-weight:700}
+#muteWrap{position:relative}
+/* ---------- screens ---------- */
+#screen{flex:1;position:relative;overflow:hidden}
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:64px 14px 14px;overflow-y:auto;overflow-x:hidden}
+/* ---------- title ---------- */
+#s-title{background:radial-gradient(ellipse at 50% 30%,#1c2b5e 0%,#0b1026 65%),#0b1026;justify-content:center;text-align:center}
+.gate{width:min(72vw,300px);height:min(72vw,300px);border-radius:50%;border:6px solid #2de2ff55;box-shadow:0 0 40px #2de2ff66,inset 0 0 60px #2de2ff33;display:flex;align-items:center;justify-content:center;font-size:110px;margin-bottom:18px;animation:gatePulse 3s ease-in-out infinite;background:radial-gradient(circle,#123 0%,#0b1026 75%)}
+@keyframes gatePulse{0%,100%{box-shadow:0 0 30px #2de2ff55,inset 0 0 50px #2de2ff2a}50%{box-shadow:0 0 65px #2de2ff99,inset 0 0 80px #2de2ff55}}
+h1.gtitle{font-size:clamp(26px,7.4vw,44px);font-weight:900;color:#ffe9a8;text-shadow:0 0 18px #f5c54266,0 3px 0 #7a5a10;line-height:1.35;margin-bottom:6px}
+.gsub{color:#9fdcff;font-size:clamp(14px,4vw,19px);margin-bottom:8px;font-weight:700}
+.gq{color:#c8d4ff;font-size:clamp(13px,3.6vw,16px);margin-bottom:22px}
+/* ---------- buttons ---------- */
+.btn{font-family:inherit;font-weight:900;border:none;cursor:pointer;border-radius:16px;transition:transform .08s}
+.btn:active{transform:scale(.96)}
+.btn-gold{background:linear-gradient(180deg,#ffe08a,#f0b429 55%,#c98a0a);color:#3a2600;font-size:clamp(17px,4.8vw,22px);padding:14px 34px;box-shadow:0 4px 0 #7a5a10,0 8px 22px rgba(240,180,41,.35);border:2px solid #fff3}
+.btn-cyan{background:linear-gradient(180deg,#7ee7ff,#2bb3e6 60%,#1289b8);color:#04222e;font-size:clamp(15px,4.2vw,19px);padding:11px 26px;box-shadow:0 4px 0 #0b5a7a,0 8px 18px rgba(43,179,230,.3);border:2px solid #fff3}
+.btn:disabled{filter:grayscale(.8);opacity:.5;pointer-events:none}
+/* ---------- hero pick ---------- */
+#s-hero{background:radial-gradient(ellipse at 50% 20%,#123a4e 0%,#0b1026 70%)}
+h2.stitle{font-size:clamp(20px,5.6vw,30px);font-weight:900;color:#ffe9a8;text-shadow:0 0 14px #f5c54255;margin-bottom:14px;text-align:center}
+.team{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(94vw,560px)}
+.hero-card{background:linear-gradient(180deg,rgba(30,45,95,.9),rgba(14,20,48,.95));border:3px solid #3a4a7a;border-radius:18px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;transition:transform .12s,border-color .12s}
+.hero-card:active{transform:scale(.97)}
+.hero-card.sel{border-color:#f5c542;box-shadow:0 0 18px #f5c54277;transform:scale(1.02)}
+.hero-card .em{font-size:52px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+.hero-card .nm{font-weight:900;font-size:16px;color:#ffe9a8}
+.hero-card .ds{font-size:11.5px;color:#c8d4ff;text-align:center;line-height:1.55}
+#nameRow{margin-top:16px;width:min(94vw,420px);display:flex;flex-direction:column;gap:12px;align-items:center}
+#pname{font-family:inherit;font-size:18px;font-weight:700;text-align:center;padding:12px 16px;border-radius:14px;border:3px solid #3a4a7a;background:rgba(8,12,34,.85);color:#ffe9a8;width:100%;outline:none}
+#pname:focus{border-color:#f5c542}
+/* ---------- stage header ---------- */
+.stg-head{width:min(96vw,640px);background:linear-gradient(90deg,rgba(20,32,72,.92),rgba(10,16,40,.92));border:2px solid #f5c542;border-radius:14px;padding:9px 14px;font-weight:900;font-size:clamp(15px,4.4vw,19px);color:#ffe9a8;display:flex;align-items:center;gap:10px;margin-bottom:12px;box-shadow:0 3px 12px rgba(0,0,0,.4)}
+.stg-head .ic{font-size:24px}
+/* ---------- dialogue ---------- */
+#dlg{position:absolute;left:0;right:0;bottom:0;z-index:40;background:linear-gradient(180deg,rgba(10,16,42,.96),rgba(6,10,30,.99));border-top:3px solid #f5c542;padding:14px 14px calc(14px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:flex-start;cursor:pointer;min-height:110px}
+#dlgAv{width:64px;height:64px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#2a3d80,#101a44);border:3px solid #f5c542;display:flex;align-items:center;justify-content:center;font-size:34px;animation:halo 1.6s ease-in-out infinite}
+@keyframes halo{0%,100%{box-shadow:0 0 8px 2px #f5c54255}50%{box-shadow:0 0 22px 6px #f5c542aa}}
+#dlgBody{flex:1;text-align:right}
+#dlgName{display:inline-block;background:#f5c542;color:#3a2600;font-weight:900;font-size:13px;border-radius:8px;padding:2px 10px;margin-bottom:5px}
+#dlgText{font-size:clamp(15px,4.3vw,18.5px);line-height:1.75;color:#f4f7ff;font-weight:600}
+#dlgNext{position:absolute;left:12px;bottom:8px;color:#f5c542;font-size:12px;font-weight:700;animation:blink 1.2s infinite}
+@keyframes blink{0%,100%{opacity:.35}50%{opacity:1}}
+/* ---------- challenge area ---------- */
+.ch{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;padding-bottom:120px}
+.ch-hint{background:rgba(79,216,255,.12);border:2px solid #4fd8ff55;color:#bfefff;border-radius:12px;padding:8px 14px;font-size:clamp(13px,3.8vw,16px);font-weight:700;text-align:center;width:min(96vw,560px)}
+/* chest sort */
+#chest{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(96vw,560px)}
+.item{border-radius:14px;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;background:linear-gradient(180deg,rgba(34,48,100,.9),rgba(14,20,48,.95));border:2px solid #3a4a7a;cursor:grab;touch-action:none;transition:transform .1s}
+.item:active{cursor:grabbing}
+.item .ic{font-size:38px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5))}
+.item .lb{font-size:14px;font-weight:800;color:#eaf0ff}
+.item.done{opacity:0;pointer-events:none;transform:scale(.4);transition:all .35s}
+.item.nope{animation:shake .4s;border-color:#ff5d5d}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#bag{width:min(96vw,560px);min-height:92px;border:3px dashed #f5c542;border-radius:16px;background:rgba(245,197,66,.07);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:10px}
+#bag .cap{color:#f5c542;font-weight:800;font-size:14px;opacity:.8}
+#bag .got{background:linear-gradient(180deg,#ffe08a,#f0b429);color:#3a2600;font-weight:800;font-size:13px;border-radius:10px;padding:6px 10px;animation:pop .3s}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+/* pick-N challenge */
+.opts{display:flex;flex-direction:column;gap:10px;width:min(96vw,560px)}
+.opt{background:linear-gradient(180deg,rgba(30,45,95,.9),rgba(14,20,48,.95));border:3px solid #3a4a7a;border-radius:14px;padding:13px 16px;font-size:clamp(14px,4vw,17px);font-weight:700;color:#eaf0ff;cursor:pointer;text-align:right;line-height:1.6;transition:border-color .12s}
+.opt.sel{border-color:#4fd8ff;background:linear-gradient(180deg,rgba(23,60,84,.95),rgba(12,30,50,.95))}
+.opt.ok{border-color:#3ddc84;background:rgba(24,80,50,.55)}
+.opt.bad{border-color:#ff5d5d;animation:shake .4s}
+/* ordering */
+#ordPool,#ordSlots{display:flex;flex-direction:column;gap:8px;width:min(96vw,560px)}
+.ord-slot{display:flex;gap:10px;align-items:center;min-height:56px;border:2px dashed #3a4a7a;border-radius:12px;padding:6px 10px;background:rgba(10,16,42,.5)}
+.ord-slot .num{width:30px;height:30px;flex:none;border-radius:50%;background:#f5c542;color:#3a2600;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:15px}
+.ord-slot.filled{border-style:solid;border-color:#3ddc84}
+.ord-chip{background:linear-gradient(180deg,#2a3d80,#17224f);border:2px solid #4fd8ff88;border-radius:10px;padding:9px 12px;font-size:clamp(12.5px,3.6vw,15px);font-weight:700;color:#dff4ff;cursor:pointer;line-height:1.55;text-align:right}
+.ord-chip.sel{outline:3px solid #f5c542}
+.ord-slot .ord-chip{flex:1;border-color:#3ddc84aa}
+/* lab bench */
+#bench{display:flex;gap:18px;justify-content:center;align-items:flex-end;min-height:230px;width:100%}
+.tube-w{display:flex;flex-direction:column;align-items:center;gap:6px}
+.tube{width:64px;height:180px;border:4px solid #bcd; border-top-width:2px;border-radius:8px 8px 30px 30px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));position:relative;overflow:hidden}
+.tube .liq{position:absolute;bottom:0;left:0;right:0;height:0;transition:height .8s,background .5s}
+.tube .metal{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:26px;height:40px;border-radius:4px;background:linear-gradient(135deg,#e8edf5,#9aa7bd 60%,#c9d3e6);transition:all 2.5s}
+.tube .bubs{position:absolute;bottom:8px;left:0;right:0;height:70%;display:none}
+.tube .bubs i{position:absolute;bottom:0;width:6px;height:6px;border-radius:50%;background:#eaffffcc;animation:rise 1.4s linear infinite}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-110px);opacity:0}}
+.tlb{font-weight:800;font-size:13.5px;color:#cfe0ff;text-align:center}
+#toolsRow{display:flex;gap:14px;justify-content:center;width:100%}
+.tool{background:linear-gradient(180deg,#2a3d80,#17224f);border:3px solid #4fd8ff88;border-radius:14px;padding:10px 18px;font-size:clamp(14px,4vw,16.5px);font-weight:800;color:#dff4ff;cursor:pointer;display:flex;align-items:center;gap:8px}
+.tool.sel{outline:3px solid #f5c542}
+.tool.used{opacity:.35;pointer-events:none}
+#benchNote{min-height:30px;font-weight:800;font-size:clamp(14px,4vw,17px);color:#ffe9a8;text-align:center}
+/* comparison table */
+#cmp{width:min(96vw,600px);display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cmp-h{text-align:center;font-weight:900;font-size:clamp(14px,4vw,17px);padding:8px;border-radius:10px}
+.cmp-h.a{background:rgba(79,216,255,.18);border:2px solid #4fd8ff}
+.cmp-h.b{background:rgba(245,197,66,.15);border:2px solid #f5c542}
+.cmp-cell{min-height:64px;border:2px dashed #3a4a7a;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:6px;background:rgba(10,16,42,.5)}
+.cmp-cell .cap{font-size:12px;color:#8fa2d8;font-weight:700;text-align:center}
+.cmp-cell.filled{border-style:solid;border-color:#3ddc84}
+.cmp-row-lbl{grid-column:1/-1;text-align:center;color:#9fdcff;font-weight:800;font-size:13.5px;margin-top:2px}
+.cmp-chip{background:linear-gradient(180deg,#2a3d80,#17224f);border:2px solid #4fd8ff88;border-radius:10px;padding:7px 12px;font-size:clamp(12.5px,3.6vw,15px);font-weight:800;color:#dff4ff;cursor:pointer;text-align:center}
+.cmp-chip.sel{outline:3px solid #f5c542}
+#cmpPool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:min(96vw,600px)}
+/* ---------- quiz ---------- */
+#quizWrap{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;gap:14px;padding-bottom:16px;justify-content:center}
+.qcard{width:min(96vw,600px);background:linear-gradient(180deg,rgba(20,32,72,.95),rgba(10,16,40,.97));border:3px solid #f5c542;border-radius:18px;padding:18px 16px;display:flex;flex-direction:column;gap:14px}
+.qtxt{font-size:clamp(15.5px,4.5vw,19px);font-weight:800;line-height:1.8;color:#fff}
+.qwhy{display:none;background:rgba(61,220,132,.12);border:2px solid #3ddc8466;border-radius:10px;padding:9px 12px;font-size:14px;font-weight:700;color:#c9f5dd;line-height:1.7}
+.qwhy.show{display:block}
+.tfrow{display:flex;gap:12px}
+.tfrow .opt{flex:1;text-align:center;font-size:18px}
+.qbar{width:min(96vw,600px);display:flex;justify-content:space-between;color:#8fa2d8;font-weight:800;font-size:13px}
+/* ---------- badge popup ---------- */
+#pop{position:fixed;inset:0;z-index:80;background:rgba(4,8,24,.78);display:flex;align-items:center;justify-content:center;padding:20px}
+#pop .card{background:linear-gradient(180deg,#1c2b5e,#0e1430);border:3px solid #f5c542;border-radius:22px;padding:26px 22px;width:min(92vw,430px);text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;animation:pop .4s}
+#pop .bic{font-size:74px;filter:drop-shadow(0 0 18px #f5c542aa)}
+#pop h3{color:#ffe9a8;font-size:22px;font-weight:900}
+#pop p{color:#dbe4ff;font-size:15px;line-height:1.8;font-weight:600}
+/* ---------- ending ---------- */
+#s-end{background:radial-gradient(ellipse at 50% 25%,#3a2a08 0%,#0b1026 70%);justify-content:center;text-align:center}
+.badgeRow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.bcard{background:linear-gradient(180deg,rgba(30,45,95,.92),rgba(14,20,48,.96));border:3px solid #f5c542;border-radius:16px;padding:12px;width:min(28vw,150px);display:flex;flex-direction:column;gap:6px;align-items:center}
+.bcard .ic{font-size:42px}
+.bcard .t{font-weight:900;font-size:13px;color:#ffe9a8}
+.bcard .d{font-size:10.5px;color:#c8d4ff;line-height:1.6;font-weight:600}
+#endScore{font-size:20px;font-weight:900;color:#ffe9a8;margin:8px 0 16px}
+/* gem float */
+.gemF{position:fixed;z-index:90;font-size:26px;pointer-events:none;animation:gemUp 1s ease-out forwards}
+@keyframes gemUp{0%{transform:translateY(0) scale(.6);opacity:0}20%{opacity:1}100%{transform:translateY(-90px) scale(1.3);opacity:0}}
+/* confetti */
+.conf{position:fixed;top:-30px;z-index:85;font-size:22px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media (min-width:700px){.team{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <div style="display:flex;gap:8px;align-items:center">
+      <div class="pill" id="gems">💎 0</div>
+      <div id="badges">
+        <div class="bdg" id="bdg0" title="شارة الخواص">💠</div>
+        <div class="bdg" id="bdg1" title="شارة الحذر والتحول">🧪</div>
+        <div class="bdg" id="bdg2" title="شارة المادة الجديدة">🥣</div>
+      </div>
+    </div>
+    <div id="muteWrap"><button class="btn" id="muteBtn">🔊</button><small style="position:absolute;bottom:-16px;left:8px;font-size:10px;color:#f5c542;font-weight:700">الصوت</small></div>
+  </div>
+  <div id="screen"></div>
+</div>
+<script>
+'use strict';
+/* ================= SCENARIO (story layer — swappable) ================= */
+/* Cast = SAME characters as the museum (chapter 9) game, per Hagar's decision.
+   player = the protagonist detective (own name + look), خالتو سلمى = the museum restorer & chemistry expert,
+   ليلى = smart friend, زين = curious troublemaker, روبو = hint robot. */
+const HEROES={
+ player:{name:'المحقق',emoji:'🕵️‍♂️',desc:'أنت! بطل التحقيق الذي يحلل الأدلة ولا تفوته أي تفصيلة. سلاحك: التفكير المنطقي.'},
+ salma:{name:'خالتو سلمى',emoji:'👩‍🔬',desc:'مرممة الآثار في المتحف وخبيرة الكيمياء. تفكر دائمًا في احتياطات السلامة أولًا.'},
+ laila:{name:'ليلى',emoji:'👱‍♀️',desc:'صديقتنا الذكية الهادئة. تحفظ المعلومة وتربطها بالدليل.'},
+ zein:{name:'زين',emoji:'🧒',desc:'الصديق المضحك والفضولي. متسرع جدًا ويريد لمس كل شيء دون حذر!'},
+ robo:{name:'روبو',emoji:'🤖',desc:'مرشدنا الآلي الصغير. يطرح أسئلة التفكير النقدي ويحلل البيانات.'}
+};
+const SCN={
+ title:'مهمة الكيمياء: لغز الفلزات والمحاليل',
+ subtitle:'من سرق القطعة الأثرية الذهبية من متحف خالتو سلمى؟',
+ ask:'هل أنت مستعد للتحدي؟',
+ start:'🎮 اضغط هنا لبدء المهمة',
+ teamTitle:'فريق التحقيق',
+ makeHero:'اصنع شخصيتك',
+ boy:'ولد',girl:'بنت',
+ namePh:'اكتب اسمك هنا',
+ go:'🚀 يلا بينا',
+ stages:[
+  {icon:'🔑',title:'المرحلة 1: مسرح الجريمة (غرفة الكنوز)',
+   pre:[
+    {who:'robo',text:'حالة طوارئ! القطعة الأثرية الذهبية اختفت من متحف خالتو سلمى الليلة.. ووضع اللص مكانها قطعة تقليد!'},
+    {who:'zein',text:'واو! انظروا لهذا الصندوق في مسرح الجريمة! حديد، ألومنيوم، ذهب، نحاس، فضة.. وحتى خشب وبلاستيك! سآخذها كلها أدلة!'},
+    {who:'robo',text:'توقف يا زين! المهمة الأولى: استخرجوا (الفلزات) فقط للعبور. هل تعرفون كيف تميزونها؟'},
+    {who:'player',text:'الأمر بسيط، الفلزات لها خواص محددة: أولًا، معظمها مواد صلبة. وثانيًا، هي مواد لامعة ولها بريق معدني يميزها عن الخشب والبلاستيك.'},
+    {who:'laila',text:'وثالثًا، هي جيدة التوصيل للحرارة والكهرباء. ورابعًا — وهذا هو الأهم اليوم — بعضها يذوب في المحاليل المائية!'}
+   ],
+   post:[{who:'robo',text:'أحسنتم! وبين الأدلة وجدنا: برادة معدن لامعة بجوار الخزانة! سجّلوها في ملف القضية.. شخص ما كان يعمل بالمعادن هنا الليلة الماضية.'}]},
+  {icon:'🧪',title:'المرحلة 2: معمل التحليل (الماء مقابل الحمض)',
+   pre:[
+    {who:'player',text:'سنختبر برادة المعدن التي وجدناها بجوار الخزانة.. إنها من نفس مادة القطعة المزيفة. لنرَ كيف تتصرف مع الماء أولًا، ثم مع حمض الهيدروكلوريك المخفف.'},
+    {who:'zein',text:'هاه؟ الماء لم يفعل شيئًا.. ممل! سأصب حمض الهيدروكلوريك المخفف فورًا! بسرعة!'},
+    {who:'salma',text:'انتظر يا زين! تنبيهات السلامة أولًا! لن أسمح بأي تجربة قبل أن تختاروا إرشادات السلامة الصحيحة.'}
+   ],
+   mid:[{who:'salma',text:'ممتاز! ارتداء النظارات دائمًا، والتأكد من تهوية الغرفة، وإذا لامس الحمض جلدك يجب غسله فورًا بالماء الجاري! الآن.. إلى التجربة.'}],
+   post:[
+    {who:'player',text:'مذهل! البرادة تذوب وتتصاعد فقاعات! هذا (غاز الهيدروجين). إذن معدن التقليد يتفاعل مع الحمض!'},
+    {who:'robo',text:'دليل جديد في ملف القضية: زجاجة حمض الهيدروكلوريك المخفف مفتوحة في ورشة الترميم بالمتحف! والآن فهمنا لماذا لا يُحفظ هذا الحمض في أوانٍ من الألومنيوم أبدًا!'}
+   ]},
+  {icon:'♨️',title:'المرحلة 3: لغز المسحوق الأبيض والتبخير',
+   pre:[
+    {who:'robo',text:'السائل توقف عن الفوران. التحدي الآن: ماذا يتبقى في السائل بعد ذوبان الفلز؟ قد يقودنا إلى مادة التقليد الحقيقية!'},
+    {who:'salma',text:'سأقوم بتبخير السائل بحذر. تذكروا قواعد التبخير: لا نقرب الوجه لاستنشاق الأبخرة، ولا نلمس الأدوات الساخنة، ونستخدم الملعقة لجمع الناتج بدلًا من اليد، ونطفئ الموقد قبل الجفاف التام لنستغل الحرارة المتبقية!'},
+    {who:'robo',text:'رتبوا خطوات تجربة التبخير بشكل صحيح لنكشف حقيقة المسحوق!'}
+   ],
+   post:[{who:'player',text:'لقد تبخّر السائل بالكامل.. وتبقّت مادة صلبة بيضاء غير لامعة! ما هذه المادة؟!'}]},
+  {icon:'🔬',title:'المرحلة 4: المادة الجديدة (شاشة التحليل)',
+   pre:[
+    {who:'zein',text:'مستحيل! هل هذا المسحوق الأبيض هو نفس معدن القطعة المزيفة؟'},
+    {who:'robo',text:'أيها المحقق، أجرِ مقارنة شاملة بين (الفلز الأصلي) و(المادة الجديدة) لكشف الحقيقة.'}
+   ],
+   post:[
+    {who:'player',text:'الفلز الأصلي كان لامعًا ويتفاعل مع الحمض منتجًا فقاعات. أما هذه المادة فهي بيضاء غير لامعة، ولا تتفاعل مع الحمض أبدًا!'},
+    {who:'robo',text:'الاستنتاج: التفاعل الكيميائي أنتج (مادة جديدة كليًا) وصاحبه انطلاق (طاقة). ووجدنا أثر هذا المسحوق الأبيض على مسند القطعة بالمتحف: اللص عالج التقليد بالحمض ليبدو قديمًا! سجّلوا الدليل الثالث.'}
+   ]},
+  {icon:'🌍',title:'المرحلة 5: سر الفراعنة وحل القضية',
+   pre:[
+    {who:'zein',text:'لحظة! طيب والقطعة الحقيقية؟ كيف نعرف أصلًا أن الذهب ما كانش هيتفاعل؟'},
+    {who:'salma',text:'انظروا إلى قناع توت عنخ آمون! احتفظ بجماله وبريقه آلاف السنين، لأن الذهب فلز شديد الثبات: لا يتفاعل بسهولة مع المواد المحيطة ولا يذوب في المحاليل القوية مثل حمض الهيدروكلوريك.'},
+    {who:'robo',text:'تحليل نهائي: معدن القطعة المعروضة تفاعل مع الحمض وتصاعدت منه فقاعات.. والذهب لا يفعل ذلك أبدًا. إذن المعروضة تقليد، والقطعة الأصلية سُرقت فعلًا. القضية حُلّت علميًا!'},
+    {who:'laila',text:'وفهم هذه التفاعلات يُنقذ الأرض أيضًا: نستخدم (التبخير) لاستخلاص مواد عالية النقاء، ونقوم بـ(إعادة تدوير) المعادن القديمة لتقليل الهدر والحفاظ على موارد كوكبنا.'}
+   ],
+   post:[{who:'laila',text:'الأدوات المعدنية القديمة ليست نفايات عديمة الفائدة.. يمكن تدويرها وتحويلها لمواد ومنتجات جديدة. هذا مستقبل أكثر استدامة لمصر!'}]}
+ ],
+ finalTitle:'المهمة الأخيرة: مين الحرامي؟',
+ finalPre:[
+  {who:'robo',text:'ملف القضية اكتمل! ثلاثة مشتبه بهم: أمين المخزن، ومساعد الترميم الجديد، والحارس الليلي. استخدموا الأدلة لاستبعاد البريء وكشف اللص!'},
+  {who:'player',text:'تذكروا الأدلة: برادة المعدن بجوار الخزانة، زجاجة الحمض المفتوحة في ورشة الترميم، وأثر المسحوق الأبيض على مسند القطعة. يلا نحلل!'}
+ ],
+ suspects:[
+  {id:'keeper',icon:'🗝️',name:'أمين المخزن',info:'مسؤول عن سجلات ومفاتيح المخزن، ولا يدخل المعمل أو الورشة.'},
+  {id:'tech',icon:'🧰',name:'مساعد الترميم الجديد',info:'انضم إلى المتحف حديثًا، ويتعلم عمله بمراقبة خالتو سلمى وهي تعمل بالمعادن والأحماض في ورشة الترميم.'},
+  {id:'guard',icon:'💂',name:'الحارس الليلي',info:'كان في المناوبة ليلة السرقة، وكل الشكوك حوله!'}
+ ],
+ finalQs:[
+  {q:'الدليل الأول: معدن القطعة المزيفة تفاعل مع حمض الهيدروكلوريك وتصاعدت منه فقاعات. ماذا يعني هذا علميًا؟',
+   opts:['القطعة ذهب خالص','القطعة ليست ذهبًا؛ لأن الذهب شديد الثبات لا يتفاعل بسهولة','الحمض كان منتهي الصلاحية'],a:1,
+   why:'الذهب لا يتفاعل ولا يذوب في المحاليل القوية. تفاعل المعدن وتصاعد فقاعات الهيدروجين يثبت أنه فلز آخر.'},
+  {q:'الدليلان الثاني والثالث: برادة معدن وزجاجة حمض مفتوحة وُجدا في ورشة الترميم. مَن مِن المشتبه بهم يستخدم المعادن والأحماض يوميًا؟',
+   opts:['أمين المخزن','مساعد الترميم الجديد','الحارس الليلي'],a:1,
+   why:'مساعد الترميم هو الوحيد الذي يعمل بالمعادن والأحماض يوميًا؛ أمين المخزن عمله سجلات ومفاتيح، والحارس عمله الجولات.'},
+  {q:'الدليل الحاسم: سجل البوابة الإلكترونية يقول إن بطاقة مساعد الترميم فتحت الورشة 11:30 مساءً. أمين المخزن كان في دورة تدريبية موثقة خارج المتحف، والحارس كان في جولة مع المشرف بالجناح الشرقي. مَن كان في مسرح الجريمة وقتها؟',
+   opts:['أمين المخزن','الحارس الليلي','مساعد الترميم الجديد'],a:2,
+   why:'السجل الإلكتروني يثبت أن مساعد الترميم الجديد هو الوحيد الذي كان في الورشة ليلة السرقة.'},
+  {q:'كل الأدلة اكتملت.. مين الحرامي؟',
+   opts:['أمين المخزن','الحارس الليلي','مساعد الترميم الجديد'],a:2,
+   why:'مساعد الترميم الجديد هو الحرامي: تعلم المعادن والأحماض من مراقبة خالتو سلمى، وبطاقته فتحت الورشة ليلة السرقة. والحارس الليلي بريء رغم أن كل الشكوك كانت حوله!'}
+ ],
+ reveal:[
+  {who:'robo',text:'أحسنت أيها المحقق! مساعد الترميم الجديد هو اللص: تعلم تقليد القطع بمراقبة خالتو سلمى وهي تعمل بالمعادن والأحماض، وسجل البوابة يثبت وجوده!'},
+  {who:'zein',text:'والحارس الليلي؟! كنت متأكد أنه هو!'},
+  {who:'salma',text:'الحارس بريء يا زين.. لهذا نحن لا نتسرع في الاتهام أبدًا: الدليل العلمي وحده هو الذي يكشف الحقيقة!'}
+ ],
+ end:{title:'تمت المهمة بنجاح! 🏆',
+  robo:'لقد حللت القضية يا {name}! أثبتَّ بالعلم أن القطعة مزيفة، وكشفت اللص بالأدلة.. وجمعت اليوم 3 شارات استكشاف:',
+  badges:[
+   {ic:'💠',t:'شارة الخواص',d:'الفلزات صلبة، لامعة، موصلة للحرارة والكهرباء، وبعضها يذوب في المحاليل الحمضية.'},
+   {ic:'🧪',t:'شارة الحذر والتحول',d:'الأحماض تنتج غاز الهيدروجين وتطلق طاقة، وتتطلب احتياطات سلامة صارمة.'},
+   {ic:'🥣',t:'شارة المادة الجديدة',d:'التفاعل ينتج مادة بخصائص مختلفة كليًا، ويمكن فصلها بالتبخير مع إطفاء الموقد قبل الجفاف التام لضمان الأمن.'}
+  ],
+  next:'استعد.. فمغامرتنا القادمة في عالم الكيمياء ستكون أكثر إثارة!',
+  again:'🔁 العب مرة أخرى'}
+};
+/* ================= QUESTION BANK (from the Adwaa chapter, verbatim answers) ================= */
+const QUESTIONS={
+ s1:[
+  {q:'تنتمي المواد الصلبة اللامعة مثل الألومنيوم والحديد إلى:',opts:['اللافلزات','الفلزات','الغازات','البلاستيك'],a:1,why:'الفلزات مواد لامعة لها بريق معدني ومعظمها صلب.'},
+  {q:'صح أم خطأ: «الفلزات هي مواد معتمة ليس لها بريق أو لمعان ومعظمها يوجد في الحالة السائلة».',tf:false,why:'خطأ: الفلزات مواد لامعة لها بريق معدني ومعظمها صلب.'},
+  {q:'من الفلزات اللامعة التي نستخدمها في حياتنا اليومية:',opts:['الخشب','الألومنيوم','البلاستيك','الورق'],a:1,why:'الألومنيوم فلز لامع؛ أما الخشب والبلاستيك والورق فهي لافلزات.'},
+  {q:'اكتب المصطلح العلمي: مواد لامعة لها بريق، معظمها صلب، نستخدمها كثيرًا في حياتنا اليومية.',opts:['اللافلزات','المحاليل المائية','الفلزات','الأحماض'],a:2,why:'هذا هو تعريف الفلزات.'}
+ ],
+ s2:[
+  {q:'ما الغاز المتصاعد في صورة فقاعات عند تفاعل حمض الهيدروكلوريك المخفف مع الألومنيوم أو الحديد؟',opts:['غاز الأكسجين','غاز الهيدروجين','بخار الماء','غاز ثاني أكسيد الكربون'],a:1,why:'تتصاعد فقاعات غاز الهيدروجين أثناء التفاعل.'},
+  {q:'الإجراء الصحيح عند ملامسة الحمض للجلد هو غسله فورًا بـ:',opts:['الكحول','الماء الجاري','الصابون فقط','الزيت الدافئ'],a:1,why:'من تنبيهات السلامة: يُغسل الجلد فورًا بالماء الجاري.'},
+  {q:'علل: لا يُحفظ حمض الهيدروكلوريك في أوانٍ مصنوعة من الألومنيوم أو الحديد.',opts:['لأن الألومنيوم غالي الثمن','لأن الحمض يتفاعل معها مما يسبب ذوبان الأواني','لأن الحمض يغيّر لون الأواني فقط','لأن هذه الأواني ثقيلة'],a:1,why:'حمض الهيدروكلوريك يتفاعل مع الألومنيوم مما يسبب ذوبان الأواني.'},
+  {q:'ماذا يحدث عند إضافة الماء إلى سلك تنظيف الأواني (الحديد) في أنبوب الاختبار؟',opts:['يذوب السلك','تتصاعد فقاعات غازية','لا يحدث أي تغيير','يتغير لون الماء'],a:2,why:'الماء سائل متعادل لا يؤثر في قطع الألومنيوم أو الحديد.'},
+  {q:'صح أم خطأ: «تذوب جميع الفلزات في حمض الهيدروكلوريك».',tf:false,why:'خطأ: بعض الفلزات فقط يذوب في الحمض، وبعضها شديد الثبات مثل الذهب لا يذوب.'}
+ ],
+ s3:[
+  {q:'ما آخر خطوة يجب القيام بها للمحافظة على السلامة في تجربة تبخير محلول مائي؟',opts:['أطفئ النار بينما يتبقى قليل من السائل','أستمر في التسخين على نار قوية حتى يجف تمامًا','أزيد شدة اللهب لتسريع التبخير'],a:0,why:'نطفئ الموقد قبل الجفاف التام ونترك الحرارة المتبقية لتجفف ما تبقى.'},
+  {q:'ماذا يتبقى عند تسخين محلول حمض الهيدروكلوريك المخفف الذي ذاب فيه الألومنيوم في طبق التبخير؟',opts:['مادة صلبة بيضاء ليست فلزًا','الألومنيوم اللامع الأصلي','لا يتبقى شيء'],a:0,why:'تظهر مادة صلبة بيضاء غير لامعة (مادة جديدة).'},
+  {q:'المادة التي تتبقى في طبق التبخير بعد تسخين السائل الناتج عن ذوبان الألومنيوم في حمض الهيدروكلوريك المخفف لونها:',opts:['أسود','أزرق','أبيض','أحمر'],a:2,why:'المادة المتبقية صلبة بيضاء غير لامعة.'},
+  {q:'علل: عدم تقريب الوجه من طبق التبخير أثناء تسخين محلول الألومنيوم المذاب في الحمض المخفف.',opts:['لتجنب استنشاق الأبخرة المتصاعدة','لنرى التجربة بشكل أوضح','لأن الطبق قد يختفي'],a:0,why:'من تنبيهات السلامة: لا تستنشق الأبخرة المتصاعدة مباشرة.'},
+  {q:'يمكن فصل المادة الناتجة عن تفاعل الألومنيوم مع الحمض المخفف عن المحلول عن طريق عملية:',opts:['التبخير','التجميد','الرجّ باليد'],a:0,why:'تقنية التبخير تفصل المواد الصلبة المذابة عن المحاليل: يتبخر الماء ويبقى المذاب الصلب.'}
+ ],
+ s4:[
+  {q:'الدليل البصري على حدوث تفاعل كيميائي وذوبان الفلز في الحمض هو:',opts:['تجمد المحلول','تصاعد فقاعات غازية','تبخر الماء','عدم تغير الفلز'],a:1,why:'تصاعد الفقاعات الغازية (غاز الهيدروجين) دليل على حدوث التفاعل الكيميائي.'},
+  {q:'تتميز المادة الناتجة من تبخير السائل الناتج عن ذوبان الألومنيوم في حمض الهيدروكلوريك المخفف بأنها:',opts:['أكثر لمعانًا','سائلة','ليست لامعة','تتبخر فورًا'],a:2,why:'المادة الجديدة صلبة بيضاء غير لامعة، مختلفة عن الفلز الأصلي.'},
+  {q:'عند إضافة المادة المتبقية من تبخير محلول الألومنيوم المذاب في حمض الهيدروكلوريك المخفف إلى نفس الحمض مرة أخرى فإنها:',opts:['تذوب بسرعة','لا تذوب ولا ينتج فقاعات','تنتج فقاعات كثيرة','تحترق'],a:1,why:'المادة الجديدة لا تتفاعل مع الحمض ولا تتكون فقاعات.'},
+  {q:'صح أم خطأ: «يعتبر ذوبان الفلز في المحلول المائي الحمضي تغييرًا يُنتج مادة جديدة».',tf:true,why:'صح: التفاعل الكيميائي ينتج مادة جديدة تختلف في خصائصها عن الفلز الأصلي.'},
+  {q:'نستنتج من عدم تفاعل المادة البيضاء المتبقية مع الحمض مرة أخرى أن:',opts:['الحمض أصبح ضعيفًا','الفلز تحول لمادة جديدة بخصائص مختلفة','المادة البيضاء هي ألومنيوم نقي','التبخير لم يكتمل'],a:1,why:'عدم التفاعل دليل على تكوّن مادة جديدة مختلفة الخصائص تمامًا.'}
+ ],
+ s5:[
+  {q:'علل: احتفظ قناع توت عنخ آمون الذهبي ببريقه رغم مرور آلاف السنين.',opts:['لأنه كان مدفونًا في الرمال','لأن الذهب فلز شديد الثبات لا يتفاعل بسهولة ولا يذوب في المحاليل القوية','لأنه مطلي بطبقة بلاستيكية','لأن الفراعنة كانوا يلمعونه كل يوم'],a:1,why:'الذهب فلز شديد الثبات، لا يتفاعل بسهولة ولا يذوب في المحاليل القوية مثل حمض الهيدروكلوريك.'},
+  {q:'إعادة التدوير هي:',opts:['إعادة استخدام المواد والاستفادة منها مرة أخرى لتقليل الهدر','إلقاء المواد القديمة في النفايات','حرق المواد القديمة للتخلص منها','تخزين المعادن تحت الأرض'],a:0,why:'إعادة التدوير: إعادة استخدام المواد والاستفادة منها مرة أخرى لتقليل الهدر.'},
+  {q:'تُستخدم تقنية التبخير في بعض الصناعات لاستخلاص:',opts:['مواد عالية النقاء','الغازات فقط','الألوان الصناعية'],a:0,why:'تفصل تقنية التبخير المواد الصلبة المذابة عن المحاليل لاستخلاص مواد عالية النقاء.'},
+  {q:'ماذا يصاحب تفاعل الحديد أو الألومنيوم مع حمض الهيدروكلوريك المخفف؟',opts:['تصاعد فقاعات غاز الهيدروجين وانطلاق قدر من الطاقة','انبعاث رائحة عطرية','تجمد المحلول','لا شيء إطلاقًا'],a:0,why:'يتصاعد غاز الهيدروجين وتتحول المواد المتفاعلة إلى مواد جديدة مع انطلاق قدر من الطاقة.'}
+ ],
+ fin:[
+  {q:'صح أم خطأ: «يمكننا تقريب وجهنا من طبق التبخير لنستنشق الأبخرة المتصاعدة ونتعرف عليها».',tf:false,why:'خطأ: لا نقرّب الوجه من طبق التبخير ولا نستنشق الأبخرة المتصاعدة مباشرة.'},
+  {q:'أداة تُستخدم لنقل قطرات من حمض الهيدروكلوريك المخفف إلى أنبوب الاختبار بأمان:',opts:['الماصة','الملعقة','الإصبع','الكوب'],a:0,why:'الماصة هي الأداة الآمنة لنقل قطرات المحلول.'},
+  {q:'صح أم خطأ: «الذهب والحديد والألومنيوم من أمثلة الفلزات التي نستخدمها في حياتنا».',tf:true,why:'صح: الحديد والألومنيوم والذهب والنحاس والفضة من أمثلة الفلزات.'},
+  {q:'علل: يقل حجم قطعة الحديد تدريجيًا عند وضعها في كأس بها محلول حمض الهيدروكلوريك.',opts:['لأن الحمض يذيبها تدريجيًا أثناء التفاعل','لأنها تتبخر في الهواء','لأنها تنكمش من البرد'],a:0,why:'الحديد يتفاعل مع الحمض ويذوب تدريجيًا مع تصاعد فقاعات غاز الهيدروجين.'},
+  {q:'صح أم خطأ: «المادة المتبقية من التبخير تنتج فقاعات عند وضعها في حمض الهيدروكلوريك مرة أخرى».',tf:false,why:'خطأ: المادة الجديدة لا تتفاعل مع الحمض ولا تتكون فقاعات.'},
+  {q:'ما آخر خطوة للمحافظة على السلامة في تجربة التبخير؟',opts:['أطفئ النار بينما يتبقى قليل من السائل','أرفع طبق التبخير بيدي فورًا','أشم الطبق لأتأكد'],a:0,why:'نطفئ الموقد قبل الجفاف التام ونترك الحرارة المتبقية، ولا نلمس الأدوات حتى تبرد.'}
+ ]
+};
+/* ================= ENGINE ================= */
+const $=s=>document.querySelector(s);
+const G={stage:0,gems:0,badges:[false,false,false],hero:'boy',pname:'',muted:false};
+const scr=$('#screen');
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+function setGems(){ $('#gems').textContent='💎 '+G.gems; }
+function addGem(n){ n=n||1; G.gems+=n; setGems();
+  const g=document.createElement('div'); g.className='gemF'; g.textContent='💎+'+n;
+  g.style.left=(30+Math.random()*40)+'%'; g.style.top='45%'; document.body.appendChild(g);
+  setTimeout(()=>g.remove(),1000);
+}
+/* ---------- audio (WebAudio, no files) ---------- */
+let AC=null,musicTimer=null;
+function ac(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){} } if(AC&&AC.state==='suspended')AC.resume(); return AC; }
+function tone(f,t0,dur,type,vol){ if(G.muted)return; const c=ac(); if(!c)return;
+  const o=c.createOscillator(),g=c.createGain(); o.type=type||'sine'; o.frequency.value=f;
+  g.gain.setValueAtTime(0.0001,c.currentTime+t0); g.gain.exponentialRampToValueAtTime(vol||0.18,c.currentTime+t0+0.03);
+  g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+t0+dur);
+  o.connect(g); g.connect(c.destination); o.start(c.currentTime+t0); o.stop(c.currentTime+t0+dur+0.05);
+}
+const SFX={
+ click(){tone(660,0,.08,'triangle',.12);},
+ start(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.13,.22,'triangle',.2));},
+ stage(){[392,523,659].forEach((f,i)=>tone(f,i*.12,.2,'triangle',.18));},
+ success(){[659,784,1047].forEach((f,i)=>tone(f,i*.09,.3,'sine',.2)); tone(1319,.28,.4,'sine',.16);},
+ badge(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.1,.35,'triangle',.2));},
+ applause(){ if(G.muted)return; const c=ac(); if(!c)return;
+   for(let k=0;k<40;k++){ const t=Math.random()*1.6;
+     const b=c.createBuffer(1,2205,c.sampleRate), d=b.getChannelData(0);
+     for(let i=0;i<2205;i++)d[i]=(Math.random()*2-1)*(1-i/2205);
+     const s=c.createBufferSource(); s.buffer=b;
+     const f=c.createBiquadFilter(); f.type='bandpass'; f.frequency.value=800+Math.random()*1600;
+     const g=c.createGain(); g.gain.value=.06+Math.random()*.07;
+     s.connect(f);f.connect(g);g.connect(c.destination); s.start(c.currentTime+t);
+   }
+   [523,659,784,1047].forEach((f,i)=>tone(f,.2+i*.15,.4,'triangle',.14));
+ },
+ music(on){ // soft loop: title + hero pick only
+   if(musicTimer){clearInterval(musicTimer);musicTimer=null;}
+   if(!on)return;
+   const seq=[262,330,392,330,294,349,440,349];
+   let i=0; const tick=()=>{ if(!G.muted)tone(seq[i%seq.length],0,.5,'sine',.05); i++; };
+   tick(); musicTimer=setInterval(tick,480);
+ }
+};
+document.addEventListener('pointerdown',()=>{ac();},{once:true});
+$('#muteBtn').addEventListener('click',e=>{e.stopPropagation(); G.muted=!G.muted; $('#muteBtn').textContent=G.muted?'🔇':'🔊'; if(G.muted)SFX.music(false); else if(G.stage===-1||G.stage===-2)SFX.music(true);});
+/* ---------- dialogue ---------- */
+function runDialog(lines,done){
+  const old=$('#dlg'); if(old)old.remove();
+  let i=0;
+  const box=document.createElement('div'); box.id='dlg';
+  box.innerHTML='<div id="dlgAv"></div><div id="dlgBody"><span id="dlgName"></span><div id="dlgText"></div></div><div id="dlgNext">اضغط للمتابعة ◀</div>';
+  scr.appendChild(box);
+  function show(){
+    const l=lines[i], h=HEROES[l.who]||HEROES.robo;
+    $('#dlgAv').textContent=h.emoji; $('#dlgName').textContent=h.name; $('#dlgText').textContent=l.text;
+    SFX.click();
+  }
+  box.addEventListener('click',()=>{ i++; if(i>=lines.length){box.remove();done&&done();}else show(); });
+  show();
+}
+/* ---------- badge popup ---------- */
+function showPop(ic,title,body,btn,cb){
+  const p=document.createElement('div'); p.id='pop';
+  p.innerHTML='<div class="card"><div class="bic">'+ic+'</div><h3></h3><p></p></div>';
+  p.querySelector('h3').textContent=title; p.querySelector('p').textContent=body;
+  const b=document.createElement('button'); b.className='btn btn-gold'; b.textContent=btn;
+  b.addEventListener('click',()=>{SFX.click();p.remove();cb&&cb();});
+  p.querySelector('.card').appendChild(b);
+  document.body.appendChild(p);
+}
+function awardBadge(i,cb){
+  G.badges[i]=true; $('#bdg'+i).classList.add('on'); SFX.badge(); addGem(3);
+  const b=SCN.end.badges[i];
+  showPop(b.ic,'حصلت على '+b.t+'!',b.d,'متابعة ◀',cb);
+}
+/* ---------- quiz ---------- */
+function runQuiz(list,done){
+  let i=0,retry=false;
+  scr.innerHTML='<div class="scene" id="s-quiz" style="background:radial-gradient(ellipse at 50% 20%,#14224e 0%,#0b1026 70%)"><div class="stg-head"><span class="ic">❓</span><span>أسئلة التحدي (من الكتاب)</span></div><div id="quizWrap"></div></div>';
+  function render(){
+    const q=list[i];
+    const w=$('#quizWrap');
+    w.innerHTML='<div class="qbar"><span>سؤال '+(i+1)+' من '+list.length+'</span><span>💎 '+G.gems+'</span></div><div class="qcard"><div class="qtxt"></div><div class="opts"></div><div class="qwhy"></div></div>';
+    w.querySelector('.qtxt').textContent=q.q;
+    const opts=w.querySelector('.opts');
+    const choices=q.tf!==undefined?['صح ✓','خطأ ✗']:q.opts;
+    const correctIdx=q.tf!==undefined?(q.tf?0:1):q.a;
+    if(q.tf!==undefined)opts.classList.add('tfrow');
+    choices.forEach((c,idx)=>{
+      const o=document.createElement('div'); o.className='opt'; o.textContent=c;
+      o.addEventListener('click',()=>{
+        if(o.classList.contains('ok')||o.classList.contains('bad'))return;
+        if(idx===correctIdx){
+          o.classList.add('ok'); SFX.success();
+          if(!retry)addGem(1);
+          const wy=w.querySelector('.qwhy'); wy.textContent='💡 '+q.why; wy.classList.add('show');
+          opts.querySelectorAll('.opt').forEach(x=>x.style.pointerEvents='none');
+          setTimeout(()=>{ i++; retry=false; if(i>=list.length)done&&done(); else render(); },1900);
+        }else{
+          o.classList.add('bad');
+          if(retry){
+            opts.querySelectorAll('.opt')[correctIdx].classList.add('ok');
+            const wy=w.querySelector('.qwhy'); wy.textContent='💡 '+q.why; wy.classList.add('show');
+            opts.querySelectorAll('.opt').forEach(x=>x.style.pointerEvents='none');
+            setTimeout(()=>{ i++; retry=false; if(i>=list.length)done&&done(); else render(); },2200);
+          }else{
+            retry=true;
+            setTimeout(()=>{o.classList.remove('bad');},600);
+            const wy=w.querySelector('.qwhy'); wy.textContent='🤖 روبو: فكر مرة أخرى بهدوء..'; wy.classList.add('show');
+          }
+        }
+      });
+      opts.appendChild(o);
+    });
+  }
+  render();
+}
+/* ---------- stage shell ---------- */
+function stageHead(icon,title){
+  return '<div class="stg-head"><span class="ic">'+icon+'</span><span>'+esc(title)+'</span></div>';
+}
+/* ================= STAGE 1: chest sort ================= */
+function challengeChest(done){
+  const items=[
+    {n:'حديد',ic:'⛓️',m:true},{n:'ألومنيوم',ic:'🥫',m:true},{n:'ذهب',ic:'🥇',m:true},
+    {n:'نحاس',ic:'🔶',m:true},{n:'فضة',ic:'🥈',m:true},
+    {n:'خشب',ic:'🪵',m:false,h:'الخشب لافلز: ليس لامعًا وليس له بريق معدني.'},
+    {n:'بلاستيك',ic:'🥤',m:false,h:'البلاستيك لافلز: غير لامع ولا يوصل الحرارة والكهرباء.'},
+    {n:'زجاج',ic:'🫙',m:false,h:'الزجاج لافلز: ليس له بريق معدني.'},
+    {n:'ورق',ic:'📄',m:false,h:'الورق لافلز: ليس صلبًا ولا لامعًا.'},
+    {n:'مطاط',ic:'🎈',m:false,h:'المطاط لافلز: غير لامع ولا يوصل الكهرباء.'}
+  ].sort(()=>Math.random()-.5);
+  const area=$('#chArea');
+  area.innerHTML='<div class="ch-hint">🎯 التحدي: اضغط على (الفلزات) فقط لتجمعها في حقيبة الأدلة.. واترك اللافلزات!</div><div id="chest"></div><div id="bag"><span class="cap">🎒 حقيبة الأدلة (الفلزات فقط)</span></div>';
+  const chest=$('#chest'),bag=$('#bag');
+  let got=0;
+  items.forEach(it=>{
+    const d=document.createElement('div'); d.className='item';
+    d.innerHTML='<span class="ic">'+it.ic+'</span><span class="lb"></span>';
+    d.querySelector('.lb').textContent=it.n;
+    d.addEventListener('click',()=>{
+      if(it.m){
+        d.classList.add('done'); got++; SFX.success(); addGem(1);
+        const t=document.createElement('span'); t.className='got'; t.textContent=it.ic+' '+it.n;
+        const cap=bag.querySelector('.cap'); if(cap)cap.remove();
+        bag.appendChild(t);
+        if(got===5){
+          setTimeout(()=>{
+            showPop('🔑','فُتح باب غرفة الكنوز!','جمعتم الفلزات الخمسة: حديد، ألومنيوم، ذهب، نحاس، فضة. كلها مواد لامعة لها بريق معدني ومعظمها صلب!','تابع التحقيق ◀',done);
+          },600);
+        }
+      }else{
+        d.classList.add('nope'); setTimeout(()=>d.classList.remove('nope'),500);
+        runDialog([{who:'robo',text:it.h}],null);
+      }
+    });
+    chest.appendChild(d);
+  });
+}
+/* ================= STAGE 2: safety pick + experiment ================= */
+function challengeSafety(done){
+  const rules=[
+    {t:'أرتدي نظارات السلامة دائمًا',ok:true},
+    {t:'أتأكد من تهوية الغرفة (المعمل) جيدًا',ok:true},
+    {t:'إذا لامس الحمض جلدي أغسله فورًا بالماء الجاري',ok:true},
+    {t:'أشم الحمض مباشرة لأتعرف على رائحته',ok:false},
+    {t:'أجرب بدون نظارات لأرى بشكل أوضح',ok:false},
+    {t:'ألمس أنابيب الاختبار بيدي أثناء التفاعل',ok:false}
+  ].sort(()=>Math.random()-.5);
+  const area=$('#chArea');
+  area.innerHTML='<div class="ch-hint">🎯 التحدي: زين متسرع! اختر إرشادات السلامة الثلاثة الصحيحة قبل بدء التجربة</div><div class="opts" id="safeOpts"></div>';
+  const box=$('#safeOpts'); let picked=0;
+  rules.forEach(r=>{
+    const o=document.createElement('div'); o.className='opt'; o.textContent=r.t;
+    o.addEventListener('click',()=>{
+      if(o.classList.contains('ok')||o.classList.contains('bad'))return;
+      if(r.ok){ o.classList.add('ok'); SFX.success(); addGem(1); picked++;
+        if(picked===3)setTimeout(done,700);
+      }else{
+        o.classList.add('bad'); setTimeout(()=>o.classList.remove('bad'),600);
+        runDialog([{who:'laila',text:'لا! هذا خطر عليك. ركز في إرشادات السلامة التي قرأناها في الكتاب.'}],null);
+      }
+    });
+    box.appendChild(o);
+  });
+}
+function challengeExperiment(done){
+  const area=$('#chArea');
+  area.innerHTML='<div class="ch-hint">🎯 التحدي: انقل المحلول بالماصة إلى الأنبوب.. جرّب الماء أولًا ثم حمض الهيدروكلوريك المخفف. راقب وسجّل!</div>'+
+   '<div id="bench">'+
+   '<div class="tube-w"><div class="tube" id="tube1"><div class="liq" id="liq1"></div><div class="metal"></div><div class="bubs" id="b1"></div></div><div class="tlb">أنبوب 1<br>(قطعة ألومنيوم)</div></div>'+
+   '<div class="tube-w"><div class="tube" id="tube2"><div class="liq" id="liq2"></div><div class="metal" id="metal2"></div><div class="bubs" id="b2"></div></div><div class="tlb">أنبوب 2<br>(سلك تنظيف الأواني)</div></div>'+
+   '</div><div id="benchNote">اختر أداة من الأسفل ثم اضغط على الأنبوب</div>'+
+   '<div id="toolsRow"><div class="tool" id="toolWater">💧 ماصة ماء</div><div class="tool" id="toolAcid">🧪 ماصة حمض هيدروكلوريك مخفف</div></div>';
+  for(let k=0;k<10;k++){const b=document.createElement('i');b.style.left=(8+Math.random()*70)+'%';b.style.animationDelay=(Math.random()*1.4)+'s';$('#b2').appendChild(b);}
+  let sel=null,waterDone=false,acidDone=false;
+  const note=$('#benchNote');
+  $('#toolWater').addEventListener('click',()=>{if(waterDone)return;sel='water';$('#toolWater').classList.add('sel');$('#toolAcid').classList.remove('sel');note.textContent='اضغط على أي أنبوب لتضيف الماء..';});
+  $('#toolAcid').addEventListener('click',()=>{if(acidDone)return;sel='acid';$('#toolAcid').classList.add('sel');$('#toolWater').classList.remove('sel');note.textContent='اضغط على الأنبوب لتضيف الحمض.. بحرص!';});
+  function pour(tid){
+    if(!sel)return;
+    if(sel==='water'){
+      const liq=$('#liq'+tid); liq.style.height='55%'; liq.style.background='rgba(120,190,255,.45)';
+      $('#toolWater').classList.add('used'); $('#toolWater').classList.remove('sel'); sel=null;
+      if(!waterDone){waterDone=true;note.textContent='راقب جيدًا..'; 
+        setTimeout(()=>{ runDialog([{who:'player',text:'ملاحظة مسجلة: عند إضافة الماء لا يحدث أي تغيير! الماء سائل متعادل لا يؤثر في الفلزات.'},{who:'robo',text:'الآن جرّبوا حمض الهيدروكلوريك المخفف على الأنبوب الآخر.. توقعوا ماذا سيحدث؟'}],null); },700);
+      }
+    }else if(sel==='acid'){
+      const liq=$('#liq'+tid); liq.style.height='55%'; liq.style.background='rgba(255,230,120,.35)';
+      $('#toolAcid').classList.add('used'); $('#toolAcid').classList.remove('sel'); sel=null;
+      if(!acidDone){acidDone=true;
+        $('#b'+tid).style.display='block';
+        const m=tid===2?$('#metal2'):null;
+        if(m){ setTimeout(()=>{m.style.height='22px';m.style.opacity='.55';},400); }
+        SFX.stage();
+        note.textContent='🫧 تتصاعد فقاعات غازية.. والفلز يذوب تدريجيًا!';
+        setTimeout(()=>{
+          runDialog([{who:'zein',text:'انظروا! فقاعات كثيرة! والفلز يختفي تدريجيًا!'}],()=>{
+            showPop('🧪','اكتملت تجربة الماء مقابل الحمض!','الماء: لا تغيير. حمض الهيدروكلوريك المخفف: يذيب الفلز تدريجيًا مع تصاعد فقاعات غاز الهيدروجين.. وتتحول المواد المتفاعلة إلى مواد جديدة مع انطلاق قدر من الطاقة!','سجّل النتيجة ◀',done);
+          });
+        },2600);
+      }
+    }
+  }
+  $('#tube1').addEventListener('click',()=>pour(1));
+  $('#tube2').addEventListener('click',()=>pour(2));
+}
+/* ================= STAGE 3: evaporation ordering ================= */
+function challengeOrder(done){
+  const steps=[
+    'ضع السائل الذي يحتوي على الفلز المذاب في طبق التبخير',
+    'سخّن السائل برفق على نار هادئة باستخدام موقد الغاز',
+    'أطفئ الموقد عندما يتبقى مقدار قليل من السائل، واترك الحرارة المتبقية لتجفف ما تبقى تمامًا',
+    'لاحظ المادة المتبقية (المسحوق) في طبق التبخير',
+    'ضع المسحوق في أنبوب اختبار آخر يحتوي على حمض هيدروكلوريك مخفف وتحقق من عدم تصاعد أي فقاعات غازية'
+  ];
+  const shuffled=steps.map((s,i)=>({s:s,i:i})).sort(()=>Math.random()-.5);
+  const area=$('#chArea');
+  area.innerHTML='<div class="ch-hint">🎯 التحدي: رتّب خطوات تجربة التبخير بالترتيب الصحيح (اضغط الخطوة ثم اضغط مكانها)</div><div id="ordSlots"></div><div id="ordPool"></div>';
+  const pool=$('#ordPool'),slots=$('#ordSlots');
+  let selChip=null,filled=0;
+  for(let i=0;i<5;i++){
+    const s=document.createElement('div'); s.className='ord-slot'; s.dataset.pos=i;
+    s.innerHTML='<span class="num">'+(i+1)+'</span>';
+    s.addEventListener('click',()=>{
+      if(!selChip||s.querySelector('.ord-chip'))return;
+      const correct=Number(selChip.dataset.idx)===i;
+      if(correct){
+        s.appendChild(selChip); s.classList.add('filled'); selChip.classList.remove('sel');
+        SFX.success(); addGem(1); filled++; selChip=null;
+        if(filled===5)setTimeout(()=>{
+          showPop('♨️','تم التبخير بنجاح!','تبخّر الماء وتبقّت مادة صلبة بيضاء غير لامعة في الطبق.. وعند وضعها في الحمض: لا تذوب ولا تتصاعد فقاعات!','شاهد المسحوق ◀',done);
+        },600);
+      }else{
+        selChip.classList.remove('sel');
+        const w=selChip; w.style.borderColor='#ff5d5d'; setTimeout(()=>{w.style.borderColor='';},700); selChip=null;
+        runDialog([{who:'laila',text:'فكر في تسلسل التجربة بهدوء.. ماذا نفعل أولًا؟ ومتى نطفئ الموقد؟'}],null);
+      }
+    });
+    slots.appendChild(s);
+  }
+  shuffled.forEach(o=>{
+    const c=document.createElement('div'); c.className='ord-chip'; c.dataset.idx=o.i; c.textContent=o.s;
+    c.addEventListener('click',()=>{
+      if(c.parentElement!==pool)return;
+      pool.querySelectorAll('.ord-chip').forEach(x=>x.classList.remove('sel'));
+      c.classList.add('sel'); selChip=c; SFX.click();
+    });
+    pool.appendChild(c);
+  });
+}
+/* ================= STAGE 4: comparison table ================= */
+function challengeCmp(done){
+  const rows=[
+    {lbl:'🔍 البريق',a:'لامع',b:'غير لامع'},
+    {lbl:'🧪 مع حمض الهيدروكلوريك',a:'يتفاعل مع الحمض',b:'لا يتفاعل مع الحمض'},
+    {lbl:'🫧 الغازات',a:'تتصاعد فقاعات (غاز الهيدروجين)',b:'لا تتصاعد فقاعات'}
+  ];
+  const chips=[rows[0].a,rows[0].b,rows[1].a,rows[1].b,rows[2].a,rows[2].b].sort(()=>Math.random()-.5);
+  const area=$('#chArea');
+  let h='<div class="ch-hint">🎯 التحدي: قارن بين (الفلز الأصلي) و(المادة الجديدة).. اضغط الخاصية ثم اضغط مكانها الصحيح في الجدول</div><div id="cmp">';
+  h+='<div class="cmp-h a">⛓️ الفلز الأصلي</div><div class="cmp-h b">⚪ المادة الجديدة</div>';
+  rows.forEach((r,i)=>{ h+='<div class="cmp-row-lbl">'+r.lbl+'</div><div class="cmp-cell" data-col="a" data-row="'+i+'"></div><div class="cmp-cell" data-col="b" data-row="'+i+'"></div>'; });
+  h+='</div><div id="cmpPool"></div>';
+  area.innerHTML=h;
+  let sel=null,filled=0;
+  chips.forEach(c=>{
+    const d=document.createElement('div'); d.className='cmp-chip'; d.textContent=c;
+    d.addEventListener('click',()=>{ $('#cmpPool').querySelectorAll('.cmp-chip').forEach(x=>x.classList.remove('sel')); d.classList.add('sel'); sel=d; SFX.click(); });
+    $('#cmpPool').appendChild(d);
+  });
+  area.querySelectorAll('.cmp-cell').forEach(cell=>{
+    cell.addEventListener('click',()=>{
+      if(!sel||cell.querySelector('.cmp-chip'))return;
+      const i=Number(cell.dataset.row), col=cell.dataset.col;
+      const want=col==='a'?rows[i].a:rows[i].b;
+      if(sel.textContent===want){
+        cell.appendChild(sel); cell.classList.add('filled'); sel.classList.remove('sel'); sel=null;
+        SFX.success(); addGem(1); filled++;
+        if(filled===6)setTimeout(()=>{
+          showPop('🔬','المقارنة اكتملت!','المادة الجديدة مختلفة كليًا عن الفلز الأصلي: غير لامعة ولا تتفاعل مع الحمض. التفاعل الكيميائي أنتج مادة جديدة بخصائص جديدة!','سجّل الاستنتاج ◀',done);
+        },500);
+      }else{
+        const w=sel; sel.classList.remove('sel'); sel=null;
+        w.style.borderColor='#ff5d5d'; setTimeout(()=>{w.style.borderColor='';},700);
+        runDialog([{who:'robo',text:'تذكر ما رأيناه في التجربة: الفلز لامع ويتفاعل مع الحمض منتجًا فقاعات.. والمادة الجديدة عكس ذلك تمامًا.'}],null);
+      }
+    });
+  });
+}
+/* ================= STAGE 5: gold reasons + recycling cycle ================= */
+function challengeGold(done){
+  const opts=[
+    {t:'الذهب فلز شديد الثبات لا يتفاعل بسهولة مع المواد المحيطة',ok:true},
+    {t:'الذهب لا يذوب في المحاليل القوية مثل حمض الهيدروكلوريك',ok:true},
+    {t:'الفراعنة كانوا يلمعون القناع كل يوم',ok:false},
+    {t:'الذهب يتفاعل مع الهواء فيصبح أقوى',ok:false}
+  ].sort(()=>Math.random()-.5);
+  const area=$('#chArea');
+  area.innerHTML='<div class="ch-hint">🎯 التحدي: لماذا احتفظ قناع توت عنخ آمون الذهبي ببريقه آلاف السنين؟ اختر السببين الصحيحين</div><div class="opts" id="goldOpts"></div>';
+  const box=$('#goldOpts'); let picked=0;
+  opts.forEach(r=>{
+    const o=document.createElement('div'); o.className='opt'; o.textContent=r.t;
+    o.addEventListener('click',()=>{
+      if(o.classList.contains('ok')||o.classList.contains('bad'))return;
+      if(r.ok){ o.classList.add('ok'); SFX.success(); addGem(1); picked++;
+        if(picked===2)setTimeout(()=>{
+          showPop('🥇','سر الذهب انكشف!','الذهب فلز شديد الثبات: لا يتفاعل بسهولة مع المواد المحيطة ولا يذوب في المحاليل القوية. لذلك حافظت كنوز الفراعنة الذهبية على بريقها!','تابع ◀',done);
+        },600);
+      }else{
+        o.classList.add('bad'); setTimeout(()=>o.classList.remove('bad'),600);
+        runDialog([{who:'salma',text:'لا يا بطل.. ركز في خواص الذهب الكيميائية التي قرأناها في الكتاب.'}],null);
+      }
+    });
+    box.appendChild(o);
+  });
+}
+function challengeCycle(done){
+  const steps=[
+    'نجمع الأدوات والأشياء المعدنية القديمة',
+    'نعيد تدويرها في المصانع',
+    'نحصل على مواد جديدة',
+    'نصنع منها منتجات مفيدة تحافظ على موارد الكوكب'
+  ];
+  const shuffled=steps.map((s,i)=>({s:s,i:i})).sort(()=>Math.random()-.5);
+  const area=$('#chArea');
+  area.innerHTML='<div class="ch-hint">🎯 تحدي الاستدامة: رتّب خطوات إعادة تدوير المعادن (اضغط الخطوة ثم اضغط مكانها)</div><div id="ordSlots"></div><div id="ordPool"></div>';
+  const pool=$('#ordPool'),slots=$('#ordSlots');
+  let selChip=null,filled=0;
+  for(let i=0;i<4;i++){
+    const s=document.createElement('div'); s.className='ord-slot'; s.dataset.pos=i;
+    s.innerHTML='<span class="num">'+(i+1)+'</span>';
+    s.addEventListener('click',()=>{
+      if(!selChip||s.querySelector('.ord-chip'))return;
+      if(Number(selChip.dataset.idx)===i){
+        s.appendChild(selChip); s.classList.add('filled'); selChip.classList.remove('sel');
+        SFX.success(); addGem(1); filled++; selChip=null;
+        if(filled===4)setTimeout(()=>{
+          showPop('🌍','مستقبل أكثر استدامة!','إعادة تدوير المعادن القديمة تحوّلها لمواد ومنتجات جديدة، فنقلل الهدر ونحافظ على موارد كوكبنا.','إلى المهمة الأخيرة ◀',done);
+        },500);
+      }else{
+        selChip.classList.remove('sel');
+        const w=selChip; w.style.borderColor='#ff5d5d'; setTimeout(()=>{w.style.borderColor='';},700); selChip=null;
+        runDialog([{who:'laila',text:'فكر في دورة إعادة التدوير: ماذا يحدث أولًا للأشياء المعدنية القديمة؟'}],null);
+      }
+    });
+    slots.appendChild(s);
+  }
+  shuffled.forEach(o=>{
+    const c=document.createElement('div'); c.className='ord-chip'; c.dataset.idx=o.i; c.textContent=o.s;
+    c.addEventListener('click',()=>{
+      if(c.parentElement!==pool)return;
+      pool.querySelectorAll('.ord-chip').forEach(x=>x.classList.remove('sel'));
+      c.classList.add('sel'); selChip=c; SFX.click();
+    });
+    pool.appendChild(c);
+  });
+}
+/* ================= FINAL MISSION ================= */
+function finalMission(){
+  G.stage=5;
+  scr.innerHTML='<div class="scene" id="s-final" style="background:radial-gradient(ellipse at 50% 20%,#3a1030 0%,#0b1026 70%)">'+stageHead('🏆',SCN.finalTitle)+'<div class="ch" id="chArea"></div></div>';
+  const area=$('#chArea');
+  runDialog(SCN.finalPre,()=>{
+    area.innerHTML='<div class="ch-hint">لوحة المشتبه بهم — تذكرها جيدًا قبل تحليل الأدلة:</div><div class="team" id="susp"></div>';
+    const board=$('#susp');
+    SCN.suspects.forEach(s=>{
+      const c=document.createElement('div'); c.className='hero-card';
+      c.innerHTML='<span class="em">'+s.icon+'</span><span class="nm"></span><span class="ds"></span>';
+      c.querySelector('.nm').textContent=s.name; c.querySelector('.ds').textContent=s.info;
+      board.appendChild(c);
+    });
+    const b=document.createElement('button'); b.className='btn btn-gold'; b.style.marginTop='16px'; b.textContent='🔍 ابدأ تحليل الأدلة';
+    b.addEventListener('click',()=>{ SFX.click(); b.remove(); board.remove(); runQuiz(SCN.finalQs,afterQs); });
+    area.appendChild(b);
+  });
+  function afterQs(){
+    scr.innerHTML='<div class="scene" id="s-final2" style="background:radial-gradient(ellipse at 50% 20%,#3a1030 0%,#0b1026 70%)">'+stageHead('🏆',SCN.finalTitle)+'<div class="ch" id="chArea"></div></div>';
+    runDialog(SCN.reveal,()=>{
+      confetti(); SFX.applause();
+      showPop('🔓','القضية حُلّت بالكامل!','مساعد الترميم الجديد هو الحرامي، والحارس الليلي بريء. الدليل العلمي وحده يكشف الحقيقة!','⚡ مراجعة البرق الأخيرة ◀',()=>{
+        runQuiz(QUESTIONS.fin.slice(0,3),showEnding);
+      });
+    });
+  }
+}
+/* ================= ENDING ================= */
+function confetti(){
+  const em=['🎉','⭐','💎','🏆','🧪','✨'];
+  for(let i=0;i<42;i++){
+    const s=document.createElement('span'); s.className='conf'; s.textContent=em[i%em.length];
+    s.style.left=Math.random()*100+'vw'; s.style.animationDuration=(1.6+Math.random()*1.8)+'s';
+    s.style.animationDelay=(Math.random()*.8)+'s';
+    document.body.appendChild(s); setTimeout(()=>s.remove(),4200);
+  }
+}
+function showEnding(){
+  G.stage=6; SFX.music(false);
+  confetti(); SFX.applause();
+  const e=SCN.end;
+  scr.innerHTML='<div class="scene" id="s-end">'+
+    '<h1 class="gtitle" style="font-size:clamp(24px,6.4vw,38px)">'+esc(e.title)+'</h1>'+
+    '<div class="gsub" id="endLine"></div>'+
+    '<div class="badgeRow">'+e.badges.map(b=>'<div class="bcard"><span class="ic">'+b.ic+'</span><span class="t"></span><span class="d"></span></div>').join('')+'</div>'+
+    '<div id="endScore">💎 '+G.gems+' جوهرة</div>'+
+    '<div class="gq" id="endNext"></div>'+
+    '<button class="btn btn-gold" id="againBtn">'+esc(e.again)+'</button></div>';
+  $('#endLine').textContent=e.robo.replace('{name}',G.pname||'المحقق الصغير');
+  scr.querySelectorAll('.bcard').forEach((c,i)=>{ c.querySelector('.t').textContent=e.badges[i].t; c.querySelector('.d').textContent=e.badges[i].d; });
+  $('#endNext').textContent=e.next;
+  $('#againBtn').addEventListener('click',()=>{ SFX.click(); location.reload(); });
+}
+/* ================= TITLE + HERO PICK ================= */
+function showTitle(){
+  G.stage=-2;
+  scr.innerHTML='<div class="scene" id="s-title"><div class="gate">🏛️</div>'+
+    '<h1 class="gtitle">'+esc(SCN.title)+'</h1>'+
+    '<div class="gsub">'+esc(SCN.subtitle)+'</div>'+
+    '<div class="gq">'+esc(SCN.ask)+'</div>'+
+    '<button class="btn btn-gold" id="startBtn">'+esc(SCN.start)+'</button></div>';
+  SFX.music(true);
+  $('#startBtn').addEventListener('click',()=>{ SFX.start(); showHero(); });
+}
+function showHero(){
+  G.stage=-1;
+  const others=['salma','laila','zein','robo'];
+  let h='<div class="scene" id="s-hero"><h2 class="stitle">'+esc(SCN.makeHero)+'</h2>';
+  h+='<div class="team" id="heroPick"><div class="hero-card sel" data-g="boy"><span class="em">🕵️‍♂️</span><span class="nm">'+esc(SCN.boy)+'</span></div>';
+  h+='<div class="hero-card" data-g="girl"><span class="em">🕵️‍♀️</span><span class="nm">'+esc(SCN.girl)+'</span></div></div>';
+  h+='<div id="nameRow"><input id="pname" maxlength="20" placeholder="'+esc(SCN.namePh)+'" autocomplete="off"></div>';
+  h+='<h2 class="stitle" style="margin-top:16px">'+esc(SCN.teamTitle)+'</h2><div class="team">';
+  others.forEach(k=>{ const t=HEROES[k]; h+='<div class="hero-card"><span class="em">'+t.emoji+'</span><span class="nm"></span><span class="ds"></span></div>'; });
+  h+='</div><button class="btn btn-cyan" id="goBtn" style="margin:16px 0 30px">'+esc(SCN.go)+'</button></div>';
+  scr.innerHTML=h;
+  const cards=scr.querySelectorAll('#heroPick .hero-card');
+  cards.forEach(c=>c.addEventListener('click',()=>{
+    cards.forEach(x=>x.classList.remove('sel')); c.classList.add('sel'); G.hero=c.dataset.g; SFX.click();
+  }));
+  const teamCards=scr.querySelectorAll('.team')[1].querySelectorAll('.hero-card');
+  teamCards.forEach((c,i)=>{ const t=HEROES[others[i]]; c.querySelector('.nm').textContent=t.name; c.querySelector('.ds').textContent=t.desc; });
+  $('#goBtn').addEventListener('click',()=>{
+    G.pname=($('#pname').value||'').trim();
+    HEROES.player.name=G.pname||'المحقق الصغير';
+    HEROES.player.emoji=G.hero==='girl'?'🕵️‍♀️':'🕵️‍♂️';
+    SFX.music(false); SFX.start();
+    runStage(0);
+  });
+}
+/* ================= STAGE RUNNER ================= */
+function runStage(i){
+  G.stage=i; const st=SCN.stages[i];
+  SFX.stage();
+  scr.innerHTML='<div class="scene" id="s-stage">'+stageHead(st.icon,st.title)+'<div class="ch" id="chArea"></div></div>';
+  const badgeOf={0:0,1:1,3:2};
+  runDialog(st.pre,()=>{
+    const afterChallenge=()=>{
+      const go=()=>{
+        const quiz=QUESTIONS['s'+(i+1)]||[];
+        runQuiz(quiz,()=>{
+          const fin=()=>{ if(i+1<SCN.stages.length)runStage(i+1); else finalMission(); };
+          if(badgeOf[i]!==undefined)awardBadge(badgeOf[i],fin); else fin();
+        });
+      };
+      if(st.post&&st.post.length)runDialog(st.post,go); else go();
+    };
+    if(i===1){ // stage 2: safety first, then mid dialog, then experiment
+      challengeSafety(()=>{ runDialog(st.mid||[],()=>challengeExperiment(afterChallenge)); });
+    }else if(i===0){ challengeChest(afterChallenge); }
+    else if(i===2){ challengeOrder(afterChallenge); }
+    else if(i===3){ challengeCmp(afterChallenge); }
+    else if(i===4){ challengeGold(()=>challengeCycle(afterChallenge)); }
+  });
+}
+/* ================= BOOT ================= */
+showTitle();
+</script>
+</body>
+</html>
