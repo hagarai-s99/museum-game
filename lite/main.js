@@ -7651,11 +7651,13 @@
   }
   var musicHandle = null;
   var musicName = "";
+  var MASTER = { muted: false };
+  var musicWant = false;
   var ducked = false;
   var musicVol = 0.5;
   function playMusic(key, { loop = true, vol = 0.5 } = {}) {
     const path = MUSIC[key];
-    if (!path || musicName === key) return;
+    if (!path || musicName === key || MASTER.muted) return;
     stopMusic();
     musicName = key;
     musicVol = vol;
@@ -7711,6 +7713,7 @@
     if (musicHandle) musicHandle.setVolume(on ? musicVol * 0.24 : musicVol);
   }
   function sfx(key, vol = 0.85) {
+    if (MASTER.muted) return;
     const path = MUSIC[key];
     if (!path) return;
     const h = new ClipHandle();
@@ -7719,6 +7722,7 @@
   }
   var curVoice = null;
   function voice(name) {
+    if (MASTER.muted) return null;
     try {
       if (curVoice) {
         try {
@@ -7736,6 +7740,15 @@
       return h;
     } catch (e) {
       return null;
+    }
+  }
+  function stopVoice() {
+    if (curVoice) {
+      try {
+        curVoice.pause();
+      } catch (e) {
+      }
+      curVoice = null;
     }
   }
   var roboOpenV = 0;
@@ -8383,7 +8396,7 @@
         const au = voice(ln.audio);
         const li = d.i;
         d.audio = au;
-        d.audioEnded = false;
+        d.audioEnded = !au;
         if (au) {
           const mine = () => this.dialogue === d && d.i === li && d.audio === au;
           au.addEventListener("ended", () => {
@@ -9413,6 +9426,33 @@
     running = true;
     fn().catch((e) => console.error(e));
   }
+  function drawMusicToggle(ctx, top) {
+    const cx = 38, cy = top + 34, r = 23;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(18,11,6,.8)";
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#ffd36b";
+    ctx.stroke();
+    ctx.restore();
+    text(ctx, MASTER.muted ? "🔇" : "🔊", cx, cy + 1, { size: 22, align: "center" });
+    text(ctx, "الصوت", cx, cy + r + 13, { size: 13, align: "center", weight: 900, color: "#ffe6b8", shadow: 4 });
+  }
+  function musicToggleHit(p) {
+    return p.x > 6 && p.x < 70 && p.y > S.visTop + 6 && p.y < S.visTop + 82;
+  }
+  function flipMusic() {
+    MASTER.muted = !MASTER.muted;
+    if (MASTER.muted) {
+      stopMusic();
+      stopVoice();
+    } else if (musicWant) {
+      playMusic("start");
+    }
+    S.toastMsg(MASTER.muted ? "🔇 الصوت واقف" : "🔊 الصوت شغال");
+  }
   async function titleScene() {
     S.setBg("bg-map", 0.25, 1.4);
     let t = 0;
@@ -9442,11 +9482,11 @@
     l.targetX = l.x;
     await S.button({ x: VW / 2 - 150, y: 760, w: 300, h: 68, label: "\u064A\u0644\u0627 \u0628\u064A\u0646\u0627", size: 26 });
     unlockAudio();
+    musicWant = true;
     playMusic("start");
     S.toastMsg("\u{1F3B5} \u0627\u0644\u0645\u0648\u0633\u064A\u0642\u0649 \u0634\u063A\u0627\u0644\u0629");
     await S.wait(500);
     await S.button({ x: VW / 2 - 130, y: 760, w: 260, h: 68, label: "\u0627\u0628\u062F\u0623 \u0627\u0644\u0632\u064A\u0627\u0631\u0629", size: 26 });
-    stopMusic();
     sfx("stage");
     go("creator");
   }
@@ -9577,6 +9617,8 @@
     go("intro");
   }
   async function introScene() {
+    musicWant = false;
+    stopMusic();
     S.setBg("bg-lab", 0.6);
     title("\u0627\u0644\u0641\u0631\u064A\u0642");
     const nin = window.__nameInput;
@@ -9807,7 +9849,10 @@
     return { x: m.x * VW, y: 240 + m.y * 720 };
   }
   async function mapScene() {
+    musicWant = false;
+    stopMusic();
     S.setBg("bg-map", 0.3);
+    /* music actually cut at the team intro; this is belt-and-suspenders */
     const step = GAME.stageIndex;
     const target = step === 2 && !GAME.hassanDone ? "hassan" : ROUTE[Math.min(step, ROUTE.length - 1)];
     title("\u062E\u0631\u064A\u0637\u0629 \u0627\u0644\u0645\u062A\u062D\u0641");
@@ -11741,6 +11786,14 @@
       const t = ev.changedTouches && ev.changedTouches[0];
       if (t) S.onMove(toV(t));
     }, { passive: true });
+    const baseDownAll = S.onDown.bind(S);
+    S.onDown = (p) => {
+      if (musicToggleHit(p)) {
+        flipMusic();
+        return;
+      }
+      baseDownAll(p);
+    };
     let last = performance.now();
     function frame(now) {
       const dt = Math.min(0.05, (now - last) / 1e3);
@@ -11755,6 +11808,7 @@
       S.visTop = -f.oy / f.sc;
       S.visBot = (canvas.height - f.oy) / f.sc;
       S.draw(ctx);
+      drawMusicToggle(ctx, S.visTop);
       requestAnimationFrame(frame);
     }
     let progress = 0;
