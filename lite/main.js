@@ -8299,6 +8299,8 @@
     // arcade gem-collect effect: flyGems launches one flyer per ~10 earned
     // (cap 10); they swoop into the counter, which ticks up as each lands
     gemFlyers = [];
+    // perf: blur once into an offscreen cache per bg/size, then cheap drawImage
+    _blurCache = {};
     visBot = 960;
     btnDy = 0;
     noLift = false;
@@ -8311,6 +8313,26 @@
     }
     stopCd() {
       this.cd = null;
+    }
+    _blurred(im, key, w, h, blur) {
+      const k = key + "|" + Math.round(w) + "x" + Math.round(h);
+      let e = this._blurCache[k];
+      if (!e) {
+        const keys = Object.keys(this._blurCache);
+        if (keys.length > 5) delete this._blurCache[keys[0]];
+        const cv = document.createElement("canvas");
+        cv.width = Math.max(1, Math.round(w));
+        cv.height = Math.max(1, Math.round(h));
+        const c = cv.getContext("2d");
+        try {
+          c.filter = blur;
+        } catch (e2) {
+        }
+        c.drawImage(im, 0, 0, cv.width, cv.height);
+        e = { cv, w: cv.width, h: cv.height };
+        this._blurCache[k] = e;
+      }
+      return e;
     }
     flyGems(x, y, total) {
       const n = Math.max(1, Math.min(6, total));   // always ~6 flyers, any amount
@@ -8746,19 +8768,12 @@
         return;
       }
       const zoom = 1 + Math.sin(this.time * 0.12) * 0.012 * this.bgZoom;
-      const sc = Math.max(cw / im.width, ch / im.height) * zoom * this.bgScale;
-      const w = im.width * sc, h = im.height * sc;
-      try {
-        ctx.filter = "blur(18px) saturate(.9)";
-      } catch (e) {
-      }
+      const sc0 = Math.max(cw / im.width, ch / im.height) * this.bgScale;
+      const e = this._blurred(im, "cover|" + im.src + "|" + this.bgScale, im.width * sc0, im.height * sc0, "blur(18px) saturate(.9)");
+      const w = e.w * zoom, h = e.h * zoom;
       ctx.globalAlpha = 0.9;
-      ctx.drawImage(im, (cw - w) / 2, ch - h + this.bgY * sc, w, h);
+      ctx.drawImage(e.cv, (cw - w) / 2, ch - h + this.bgY * sc0 * zoom, w, h);
       ctx.globalAlpha = 1;
-      try {
-        ctx.filter = "none";
-      } catch (e) {
-      }
       ctx.fillStyle = `rgba(14,9,5,${Math.min(0.92, this.bgDim + 0.22)})`;
       ctx.fillRect(0, 0, cw, ch);
       const g = ctx.createLinearGradient(0, ch * 0.55, 0, ch);
@@ -8778,29 +8793,44 @@
       if (this.bg) {
         const im = this.bg;
         const zoom = 1 + Math.sin(t * 0.12) * 0.012 * this.bgZoom;
-        const w0 = VW * zoom, h0 = im.height / im.width * w0;
-        ctx.save();
-        ctx.globalAlpha = 0.55;
-        const fsc = Math.max(VW / im.width, VH / im.height) * zoom * 1.15;
-        try {
-          ctx.filter = "blur(10px)";
-        } catch (e) {
+        // background: soft fill + sharp art + dim + gradient are static per scene,
+        // rendered ONCE into a plate; the breathing zoom is applied at blit time
+        const pk = "plate|" + im.src + "|" + this.bgScale + "|" + this.bgY + "|" + this.bgDim;
+        let plate = this._blurCache[pk];
+        if (!plate) {
+          const keys = Object.keys(this._blurCache);
+          if (keys.length > 5) delete this._blurCache[keys[0]];
+          const cv = document.createElement("canvas");
+          cv.width = VW;
+          cv.height = VH;
+          const c = cv.getContext("2d");
+          c.save();
+          c.globalAlpha = 0.55;
+          const fsc0 = Math.max(VW / im.width, VH / im.height) * 1.15;
+          try {
+            c.filter = "blur(10px)";
+          } catch (e2) {
+          }
+          c.drawImage(im, (VW - im.width * fsc0) / 2, (VH - im.height * fsc0) / 2 - 60, im.width * fsc0, im.height * fsc0);
+          try {
+            c.filter = "none";
+          } catch (e2) {
+          }
+          c.restore();
+          const sw0 = VW * this.bgScale, sh0 = im.height / im.width * VW * this.bgScale;
+          c.drawImage(im, (VW - sw0) / 2, VH - sh0 + this.bgY, sw0, sh0);
+          c.fillStyle = `rgba(14,9,5,${this.bgDim})`;
+          c.fillRect(0, 0, VW, VH);
+          const g = c.createLinearGradient(0, VH * 0.55, 0, VH);
+          g.addColorStop(0, "rgba(10,6,3,0)");
+          g.addColorStop(1, "rgba(10,6,3,0.75)");
+          c.fillStyle = g;
+          c.fillRect(0, VH * 0.55, VW, VH * 0.45);
+          plate = { cv, w: VW, h: VH };
+          this._blurCache[pk] = plate;
         }
-        ctx.drawImage(im, (VW - im.width * fsc) / 2, (VH - im.height * fsc) / 2 - 60, im.width * fsc, im.height * fsc);
-        try {
-          ctx.filter = "none";
-        } catch (e) {
-        }
-        ctx.restore();
-        const sw = w0 * this.bgScale, sh = h0 * this.bgScale;
-        ctx.drawImage(im, (VW - sw) / 2, VH - sh + this.bgY, sw, sh);
-        ctx.fillStyle = `rgba(14,9,5,${this.bgDim})`;
-        ctx.fillRect(0, 0, VW, VH);
-        const g = ctx.createLinearGradient(0, VH * 0.55, 0, VH);
-        g.addColorStop(0, "rgba(10,6,3,0)");
-        g.addColorStop(1, "rgba(10,6,3,0.75)");
-        ctx.fillStyle = g;
-        ctx.fillRect(0, VH * 0.55, VW, VH * 0.45);
+        // anchored at the bottom edge so the ground line stays put while breathing
+        ctx.drawImage(plate.cv, (VW - VW * zoom) / 2, VH - VH * zoom, VW * zoom, VH * zoom);
       } else {
         ctx.fillStyle = "#140f0a";
         ctx.fillRect(0, 0, VW, VH);
