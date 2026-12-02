@@ -8296,6 +8296,9 @@
     onUpdate = null;
     hud = "";
     gems = 0;
+    // arcade gem-collect effect: flyGems launches one flyer per ~10 earned
+    // (cap 10); they swoop into the counter, which ticks up as each lands
+    gemFlyers = [];
     visBot = 960;
     btnDy = 0;
     noLift = false;
@@ -8308,6 +8311,18 @@
     }
     stopCd() {
       this.cd = null;
+    }
+    flyGems(x, y, total) {
+      const n = Math.max(1, Math.min(6, total));   // always ~6 flyers, any amount
+      const per = Math.floor(total / n);
+      for (let i = 0; i < n; i++) {
+        this.gemFlyers.push({
+          x: x + (Math.random() - 0.5) * 100,
+          y: y + (Math.random() - 0.5) * 44,
+          t: -(i * 0.07),
+          v: i === n - 1 ? total - per * (n - 1) : per
+        });
+      }
     }
     roboHint = null;
     roboT = 0;
@@ -8699,6 +8714,15 @@
         }
         return p.life > 0;
       });
+      this.gemFlyers = this.gemFlyers.filter((f) => {
+        f.t += dt;
+        if (f.t >= 0.55) {
+          this.gems += f.v;
+          this.gemPulse = 0.6;
+          return false;
+        }
+        return true;
+      });
       if (this.shakeT > 0) this.shakeT -= dt;
       if (this.cd) this.cd.t += dt;
       if (this.gemPulse > 0) this.gemPulse -= dt;
@@ -8841,6 +8865,31 @@
         ctx.stroke();
         ctx.restore();
         text(ctx, String(this.gems), 86, Math.max(36, this.visTop + 34), { size: 20, align: "center", weight: 900, color: "#bff0ff" });
+      }
+      for (const f of this.gemFlyers) {
+        if (f.t < 0) continue;
+        const k = Math.min(1, f.t / 0.55);
+        const e = k * k * k;
+        const gy2 = Math.max(36, this.visTop + 34);
+        const gx = f.x + (76 - f.x) * e;
+        const gyy = f.y + (gy2 - f.y) * e - Math.sin(k * Math.PI) * 36;
+        const s2 = 1.35 - 0.75 * k;
+        ctx.save();
+        ctx.translate(gx, gyy);
+        ctx.scale(s2, s2);
+        ctx.beginPath();
+        ctx.moveTo(-6, -11);
+        ctx.lineTo(6, -11);
+        ctx.lineTo(12, -3);
+        ctx.lineTo(0, 11);
+        ctx.lineTo(-12, -3);
+        ctx.closePath();
+        ctx.fillStyle = "#7fe0ff";
+        ctx.fill();
+        ctx.strokeStyle = "#fff";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
       }
       if (this.cd) {
         const rem = Math.max(0, 1 - this.cd.t / this.cd.max);
@@ -9426,8 +9475,11 @@
     running = true;
     fn().catch((e) => console.error(e));
   }
+  function musicToggleCY(top) {
+    return top + (S.gems > 0 ? 96 : 34);
+  }
   function drawMusicToggle(ctx, top) {
-    const cx = 38, cy = top + 34, r = 23;
+    const cx = 38, cy = musicToggleCY(top), r = 23;
     ctx.save();
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -9441,7 +9493,8 @@
     text(ctx, "الصوت", cx, cy + r + 13, { size: 13, align: "center", weight: 900, color: "#ffe6b8", shadow: 4 });
   }
   function musicToggleHit(p) {
-    return p.x > 6 && p.x < 70 && p.y > S.visTop + 6 && p.y < S.visTop + 82;
+    const cy = musicToggleCY(S.visTop);
+    return p.x > 6 && p.x < 70 && p.y > cy - 28 && p.y < cy + 48;
   }
   function flipMusic() {
     MASTER.muted = !MASTER.muted;
@@ -10591,9 +10644,8 @@
         cur = Math.floor(full / 2);
       }
       if (gained > 0) {
-        S.gems += gained;
         stageGot += gained;
-        S.gemPulse = 0.6;
+        S.flyGems(270, 300, gained);
         S.burst(270, 300, "#7fe0ff", 26, 170);
         S.toastMsg("+" + gained + " \u062C\u0648\u0647\u0631\u0629", 900);
         await S.wait(850);
