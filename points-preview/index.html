@@ -1185,14 +1185,14 @@ function openCardsStage(stage){
   if (n<1){ isSpinning=false; showToast(t('noPresent'),'info'); return; }
   isSpinning = true; cdOpen = true;
   document.getElementById('cdTitle').textContent = title;
-  const deckN = stage==='team' ? Math.max(2,pickableTeams().length) : Math.max(4, poolOf(teamsActive()?String(pickedTeam):'all').length);
+  const deckN = Math.max(12, stage==='team' ? pickableTeams().length : poolOf(teamsActive()?String(pickedTeam):'all').length);
   buildDeck(deckN);
   document.getElementById('cardsModal').classList.remove('hidden');
   runDeck();
 }
 function buildDeck(n){
   const area = document.getElementById('deckArea'); area.innerHTML='';
-  const m = Math.min(n, 14);
+  const m = Math.min(n, 16);
   cdCW = innerWidth>=700 ? 72 : 58; cdCH = innerWidth>=700 ? 104 : 84;
   area.style.setProperty('--cw', cdCW+'px'); area.style.setProperty('--ch', cdCH+'px');
   cdW = area.clientWidth || 340;
