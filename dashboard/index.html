@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0713">
-<title>مهام مُنجز 📋</title>
+<title>Monjez Tasks 📋</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -118,31 +118,31 @@ footer{text-align:center;color:var(--muted);font-size:0.78rem;margin-top:1.6rem}
 <div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
 <div class="bar">
   <div class="logo">📋</div>
-  <div><div class="t1">مُنجز</div><div class="t2">لوحة المهام</div></div>
+  <div><div class="t1">Monjez</div><div class="t2">Task Board</div></div>
   <div class="live"></div>
 </div>
 <div class="wrap">
   <div class="hero">
-    <h1>مهام مُنجز</h1>
-    <p>كل طلب وحالته، أول بأول ✨</p>
+    <h1>Monjez Tasks</h1>
+    <p>Every request and its status, live ✨</p>
   </div>
   <div class="stats">
-    <div class="stat all"><div class="n" id="cAll">0</div><div class="l">كل المهام</div></div>
-    <div class="stat done"><div class="n" id="cDone">0</div><div class="l">تم ✅</div></div>
-    <div class="stat doing"><div class="n" id="cDoing">0</div><div class="l">قيد التنفيذ ⏳</div></div>
+    <div class="stat all"><div class="n" id="cAll">0</div><div class="l">All tasks</div></div>
+    <div class="stat done"><div class="n" id="cDone">0</div><div class="l">Done ✅</div></div>
+    <div class="stat doing"><div class="n" id="cDoing">0</div><div class="l">In progress ⏳</div></div>
   </div>
   <div class="filters">
-    <button class="chip on" data-f="all">الكل</button>
-    <button class="chip" data-f="doing">قيد التنفيذ</button>
-    <button class="chip" data-f="done">تم</button>
+    <button class="chip on" data-f="all">All</button>
+    <button class="chip" data-f="doing">In progress</button>
+    <button class="chip" data-f="done">Done</button>
   </div>
   <div id="list"></div>
-  <div id="empty" class="hide" style="text-align:center;color:var(--muted);padding:34px 10px;font-size:15px;line-height:2">مفيش مهام هنا دلوقتي 🎉</div>
-  <footer>مُنجز 🤖 بيحدّث القايمة دي أول بأول</footer>
+  <div id="empty" class="hide" style="text-align:center;color:var(--muted);padding:34px 10px;font-size:15px;line-height:2">Nothing here right now 🎉</div>
+  <footer>Monjez 🤖 keeps this list up to date</footer>
 </div>
 <script>
-/* ================= المهام: سطر لكل مهمة =================
-   d = التاريخ (yyyy-mm-dd) | t = المهمة | s = done أو doing | n = ملاحظة (اختياري) */
+/* ================= TASKS: one line per task =================
+   d = date (yyyy-mm-dd) | t = task | s = done or doing | n = note (optional) */
 const TASKS = [
   { d: '2026-12-03', t: 'شيت شهر 12 بقى ملف لوحده + اللينك اتبعت', s: 'done' },
   { d: '2026-12-03', t: 'تسجيل حضور النهارده (مالك حصة 2، محمد سادسة حصة 1)', s: 'done' },
@@ -156,8 +156,8 @@ const TASKS = [
   { d: '2026-12-03', t: 'داشبورد مُنجز بالأكواد (الصفحة دي)', s: 'done' },
 ];
 /* ====================================================== */
-const AR = { done: 'تم', doing: 'قيد التنفيذ' };
-const DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const AR = { done: 'Done', doing: 'In progress' };
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const list = document.getElementById('list');
 let cDone = 0, cDoing = 0;
 TASKS.slice().reverse().forEach((t, i) => {
@@ -169,13 +169,13 @@ TASKS.slice().reverse().forEach((t, i) => {
   el.innerHTML =
     '<div class="row">' +
       '<span class="pill ' + t.s + '"><span class="dot"></span>' + AR[t.s] + '</span>' +
-      '<div class="body"><div class="date">' + t.d + '</div><div class="title"></div></div>' +
+      '<div class="body"><div class="date">' + t.d + '</div><div class="title" dir="auto"></div></div>' +
       '<span class="chev">▼</span>' +
     '</div>' +
     '<div class="det">' +
-      '<div class="line"><span class="k">اليوم:</span> ' + day + '</div>' +
-      '<div class="line"><span class="k">الحالة:</span> ' + AR[t.s] + '</div>' +
-      (t.n ? '<div class="line"><span class="k">ملاحظة:</span> ' + t.n + '</div>' : '') +
+      '<div class="line"><span class="k">Day:</span> ' + day + '</div>' +
+      '<div class="line"><span class="k">Status:</span> ' + AR[t.s] + '</div>' +
+      (t.n ? '<div class="line"><span class="k">Note:</span> <span dir="auto">' + t.n + '</span></div>' : '') +
     '</div>';
   el.querySelector('.title').textContent = t.t;
   el.addEventListener('click', () => el.classList.toggle('open'));
