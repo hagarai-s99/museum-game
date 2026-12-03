@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monjez Tasks</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#FAF6EF">
+<style>
+  :root{
+    --paper:#FAF6EF; --ink:#17141F; --card:#FFFFFF;
+    --teal:#2EC4B6; --yellow:#FFC93C; --coral:#FF6B5B; --lilac:#B388FF;
+    --bw:2.5px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{font-size:clamp(16px,4.6vw,40px)}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    min-height:100dvh;
+    padding:1.1rem 1rem 3rem;
+    max-width:34rem;
+    margin:0 auto;
+  }
+  /* ---------- header ---------- */
+  header{margin:0.6rem 0 1.4rem}
+  .eyebrow{
+    display:inline-block;font-size:0.62rem;font-weight:800;letter-spacing:0.14em;
+    text-transform:uppercase;background:var(--ink);color:var(--paper);
+    padding:0.28rem 0.6rem;border-radius:0.5rem;margin-bottom:0.55rem;
+  }
+  h1{
+    font-size:1.9rem;font-weight:900;line-height:1.05;letter-spacing:-0.01em;
+  }
+  h1 .hl{
+    background:linear-gradient(transparent 62%, var(--yellow) 62%);
+    padding:0 0.12em;
+  }
+  .date{
+    margin-top:0.5rem;font-size:0.72rem;font-weight:700;opacity:0.65;
+  }
+  /* ---------- stats ---------- */
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:0.7rem;margin-bottom:1.3rem}
+  .stat{
+    border:var(--bw) solid var(--ink);border-radius:1rem;
+    padding:0.75rem 0.9rem 0.65rem;box-shadow:0.28rem 0.28rem 0 var(--ink);
+    animation:pop .45s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  .stat.done{background:var(--teal)}
+  .stat.doing{background:var(--yellow);animation-delay:.08s}
+  .stat .num{font-size:1.7rem;font-weight:900;line-height:1}
+  .stat .lbl{font-size:0.62rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;margin-top:0.25rem}
+  /* ---------- filters ---------- */
+  .filters{display:flex;gap:0.5rem;margin-bottom:1.1rem;animation:pop .45s .14s cubic-bezier(.34,1.56,.64,1) both}
+  .fbtn{
+    font:inherit;font-size:0.68rem;font-weight:800;
+    background:var(--card);color:var(--ink);
+    border:var(--bw) solid var(--ink);border-radius:2rem;
+    padding:0.42rem 0.85rem;cursor:pointer;
+    box-shadow:0.18rem 0.18rem 0 var(--ink);
+    transition:transform .12s, box-shadow .12s, background .12s;
+  }
+  .fbtn:active{transform:translate(0.12rem,0.12rem);box-shadow:0.05rem 0.05rem 0 var(--ink)}
+  .fbtn.on{background:var(--ink);color:var(--paper)}
+  /* ---------- task cards ---------- */
+  #list{display:flex;flex-direction:column;gap:0.7rem}
+  .task{
+    background:var(--card);border:var(--bw) solid var(--ink);border-radius:1rem;
+    box-shadow:0.28rem 0.28rem 0 var(--ink);
+    padding:0.75rem 0.85rem;cursor:pointer;
+    animation:rise .4s cubic-bezier(.22,1,.36,1) both;
+    transition:transform .12s, box-shadow .12s;
+  }
+  .task:active{transform:translate(0.12rem,0.12rem);box-shadow:0.08rem 0.08rem 0 var(--ink)}
+  .task .top{display:flex;align-items:center;gap:0.55rem}
+  .chip{
+    flex:none;font-size:0.55rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;
+    border:2px solid var(--ink);border-radius:0.5rem;padding:0.16rem 0.42rem;
+  }
+  .chip.done{background:var(--teal)}
+  .chip.doing{background:var(--lilac)}
+  .task .txt{flex:1;font-size:0.82rem;font-weight:700;line-height:1.5}
+  .task .txt.s-done{opacity:0.55;text-decoration:line-through;text-decoration-thickness:2px}
+  .task .arrow{flex:none;font-size:0.7rem;font-weight:900;transition:transform .25s;opacity:0.5}
+  .task.open .arrow{transform:rotate(90deg)}
+  .task .more{
+    max-height:0;overflow:hidden;transition:max-height .3s ease,margin .3s ease;
+    margin-top:0;
+  }
+  .task.open .more{max-height:8rem;margin-top:0.6rem}
+  .more .row{
+    display:flex;gap:0.5rem;align-items:baseline;
+    font-size:0.68rem;font-weight:600;line-height:1.6;
+    border-top:2px dashed rgba(23,20,31,0.2);padding-top:0.55rem;
+  }
+  .more .k{flex:none;font-size:0.55rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;opacity:0.55}
+  .empty{
+    text-align:center;padding:2.2rem 1rem;font-weight:800;font-size:0.8rem;opacity:0.5;
+    border:2.5px dashed rgba(23,20,31,0.3);border-radius:1rem;
+  }
+  /* ---------- quick links ---------- */
+  .sect{
+    margin:1.6rem 0 0.8rem;font-size:0.62rem;font-weight:800;letter-spacing:0.14em;
+    text-transform:uppercase;display:flex;align-items:center;gap:0.6rem;
+  }
+  .sect::after{content:"";flex:1;height:2.5px;background:var(--ink);border-radius:2px}
+  #links{display:flex;flex-direction:column;gap:0.7rem}
+  .qlink{
+    display:flex;align-items:center;gap:0.7rem;text-decoration:none;color:var(--ink);
+    background:var(--card);border:var(--bw) solid var(--ink);border-radius:1rem;
+    box-shadow:0.28rem 0.28rem 0 var(--ink);padding:0.65rem 0.8rem;
+    animation:rise .4s cubic-bezier(.22,1,.36,1) both;
+    transition:transform .12s, box-shadow .12s;
+  }
+  .qlink:active{transform:translate(0.12rem,0.12rem);box-shadow:0.08rem 0.08rem 0 var(--ink)}
+  .qlink .ic{
+    flex:none;width:2.1rem;height:2.1rem;display:grid;place-items:center;
+    font-size:1.05rem;border:2px solid var(--ink);border-radius:0.7rem;background:var(--coral);
+  }
+  .qlink:nth-child(2) .ic{background:var(--yellow)}
+  .qlink:nth-child(3) .ic{background:var(--teal)}
+  .qlink .lt{flex:1;font-size:0.8rem;font-weight:800}
+  .qlink .go{flex:none;font-weight:900;font-size:0.85rem;opacity:0.5}
+  footer{margin-top:2rem;text-align:center;font-size:0.58rem;font-weight:700;opacity:0.45}
+  @media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} }
+  @keyframes rise{from{opacity:0;transform:translateY(0.8rem)}to{opacity:1;transform:none}}
+  @keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="eyebrow">Monjez · مُنجز</span>
+  <h1>Task <span class="hl">Board</span></h1>
+  <div class="date" id="date"></div>
+</header>
+
+<div class="stats">
+  <div class="stat done"><div class="num" id="nDone">0</div><div class="lbl">Done</div></div>
+  <div class="stat doing"><div class="num" id="nDoing">0</div><div class="lbl">In progress</div></div>
+</div>
+
+<div class="filters">
+  <button class="fbtn on" data-f="all">All</button>
+  <button class="fbtn" data-f="done">Done</button>
+  <button class="fbtn" data-f="doing">In progress</button>
+</div>
+
+<div id="list"></div>
+
+<div class="sect">Quick Links</div>
+<div id="links"></div>
+
+<footer>Monjez Tasks · alt preview</footer>
+
+<script>
+/* ================= TASKS: one line per task =================
+   d = date (YYYY-MM-DD), t = task text, s = 'done' | 'doing', n = optional note */
+const TASKS = [
+  { d: '2026-12-03', t: 'شيت شهر 12 بقى ملف لوحده + اللينك اتبعت', s: 'done' },
+  { d: '2026-12-03', t: 'تسجيل حضور النهارده (مالك حصة 2، محمد سادسة حصة 1)', s: 'done' },
+  { d: '2026-12-03', t: 'تعديل مستحق محمد سادسة لـ400 (4 حصص في الشهر)', s: 'done' },
+  { d: '2026-12-03', t: 'تسجيل دفع محمد سادسة 400 لشهر 11', s: 'done' },
+  { d: '2026-12-03', t: 'غياب فرح: حصة 1 و8 في نوفمبر + حصة 1 في ديسمبر', s: 'done' },
+  { d: '2026-12-03', t: 'تسجيل إيصال 1,040 (عبد الرحمن 640 + عمر 400) لشهر 12', s: 'done', n: 'متبقي 0' },
+  { d: '2026-12-03', t: 'زيد وركان 6 حصص في نوفمبر', s: 'done' },
+  { d: '2026-12-03', t: 'لعبة النقاط: 12 كارت كحد أدنى + زرار ابدأ جنب إنهاء المسابقة', s: 'done' },
+  { d: '2026-12-03', t: 'قائمة المتأخرين في شهر 11', s: 'done' },
+  { d: '2026-12-03', t: 'داشبورد مُنجز بالأكواد (الصفحة دي)', s: 'done' },
+];
+/* ================= LINKS: one line per link ================= */
+const LINKS = [
+  { t: 'لعبة النقاط', u: 'https://hagarai-s99.github.io/museum-game/points-preview/index.html?v=6', i: '🎯' },
+  { t: 'لعبة المتحف', u: 'https://hagarai-s99.github.io/museum-game/start-preview/', i: '🏛️' },
+  { t: 'لعبة الكيمياء', u: 'https://hagarai-s99.github.io/museum-game/chem-mission/index.html', i: '🧪' },
+];
+/* ========================================================== */
+const AR = { done: 'Done', doing: 'In progress' };
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const list = document.getElementById('list');
+let cDone = 0, cDoing = 0;
+TASKS.slice().reverse().forEach((t, i) => {
+  t.s === 'done' ? cDone++ : cDoing++;
+  const el = document.createElement('div');
+  el.className = 'task' + (t.s === 'doing' ? ' doing' : '');
+  el.dataset.s = t.s;
+  el.style.animationDelay = (i * 55) + 'ms';
+  el.innerHTML =
+    '<div class="top">' +
+      '<span class="chip ' + t.s + '">' + (t.s === 'done' ? '✓ ' : '') + AR[t.s] + '</span>' +
+      '<span class="txt' + (t.s === 'done' ? ' s-done' : '') + '" dir="auto"></span>' +
+      '<span class="arrow">›</span>' +
+    '</div>' +
+    '<div class="more"><div class="row"><span class="k">Date</span><span>' +
+      t.d + '</span></div>' +
+      (t.n ? '<div class="row"><span class="k">Note</span><span dir="auto"></span></div>' : '') +
+    '</div>';
+  el.querySelector('.txt').textContent = t.t;
+  if (t.n) el.querySelector('.more [dir=auto]').textContent = t.n;
+  el.addEventListener('click', () => el.classList.toggle('open'));
+  list.appendChild(el);
+});
+/* counts with a little tick-up */
+function tick(el, target){
+  let v = 0;
+  const step = () => { if (v < target){ v++; el.textContent = v; setTimeout(step, 60); } };
+  step();
+}
+tick(document.getElementById('nDone'), cDone);
+tick(document.getElementById('nDoing'), cDoing);
+/* filters */
+document.querySelectorAll('.fbtn').forEach((b) => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.fbtn').forEach((x) => x.classList.remove('on'));
+    b.classList.add('on');
+    const f = b.dataset.f;
+    let visible = 0;
+    document.querySelectorAll('.task').forEach((el) => {
+      const show = f === 'all' || el.dataset.s === f;
+      el.style.display = show ? '' : 'none';
+      if (show) visible++;
+    });
+    let e = document.querySelector('.empty');
+    if (!visible && !e){
+      e = document.createElement('div');
+      e.className = 'empty';
+      e.textContent = 'Nothing here yet';
+      list.appendChild(e);
+    } else if (visible && e){ e.remove(); }
+  });
+});
+/* quick links */
+const linksEl = document.getElementById('links');
+LINKS.forEach((l, i) => {
+  const a = document.createElement('a');
+  a.className = 'qlink';
+  a.href = l.u;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.style.animationDelay = ((TASKS.length + i) * 55) + 'ms';
+  a.innerHTML = '<span class="ic">' + l.i + '</span><span class="lt" dir="auto"></span><span class="go">↗</span>';
+  a.querySelector('.lt').textContent = l.t;
+  linksEl.appendChild(a);
+});
+/* date line */
+const now = new Date();
+document.getElementById('date').textContent =
+  DAYS[now.getDay()] + ', ' + MONTHS[now.getMonth()] + ' ' + now.getDate() + ', ' + now.getFullYear();
+/* PWA */
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
