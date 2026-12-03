@@ -5,43 +5,47 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>لوحة مُنجز</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#17151F">
+<meta name="theme-color" content="#0A1524">
 <style>
   :root{
-    --bg:#17151F; --card:#242031; --card2:#1D1A28; --ink:#F2ECDF; --dim:rgba(242,236,223,0.55);
-    --yellow:#FFC93C; --teal:#2EC4B6; --coral:#FF6B5B; --lilac:#B388FF; --grey:#3B364A;
-    --shadow:#0B0A10; --bw:2.5px;
+    --bg:#0A1524; --card:#0F1D33; --card2:#0C1929; --ink:#E8F3F8; --dim:rgba(205,228,240,0.52);
+    --cyan:#4ED7E8; --amber:#F5B841; --green:#4ADE80; --coral:#FF6B5B; --lilac:#B388FF;
+    --yellow:#4ED7E8; --teal:#4ADE80;
+    --grey:#22374F; --line:rgba(110,175,205,0.10); --bw:1.5px;
+    --mono:ui-monospace,"Cascadia Mono","SF Mono",Consolas,monospace;
   }
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html{font-size:clamp(16px,4.6vw,40px)}
   body{
     font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;
-    background:var(--bg); color:var(--ink);
+    background-color:var(--bg); color:var(--ink);
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:2.4rem 2.4rem;
     min-height:100dvh; padding:1.1rem 1rem 3rem;
     max-width:34rem; margin:0 auto;
   }
   /* ---------- header ---------- */
   header{margin:0.6rem 0 1.1rem}
   .eyebrow{
-    display:inline-block;font-size:0.62rem;font-weight:800;
-    background:var(--yellow);color:#17141F;
-    padding:0.28rem 0.6rem;border-radius:0.5rem;margin-bottom:0.55rem;
+    display:block;font-family:var(--mono);font-size:0.6rem;font-weight:700;
+    letter-spacing:0.28em;color:var(--cyan);margin-bottom:0.5rem;
   }
-  h1{font-size:1.75rem;font-weight:900;line-height:1.1}
-  .snap{margin-top:0.4rem;font-size:0.68rem;font-weight:700;color:var(--dim)}
-  .intro{margin-top:0.5rem;font-size:0.74rem;font-weight:600;line-height:1.7;color:var(--dim)}
+  h1{font-size:1.9rem;font-weight:900;line-height:1.1}
+  .snap{margin-top:0.4rem;font-family:var(--mono);font-size:0.6rem;font-weight:600;color:var(--dim)}
+  .intro{margin-top:0.5rem;font-size:0.72rem;font-weight:600;line-height:1.7;color:var(--dim)}
   /* ---------- section titles ---------- */
   .sect{
-    margin:1.4rem 0 0.8rem;font-size:0.72rem;font-weight:800;
-    display:flex;align-items:center;gap:0.6rem;
+    margin:1.5rem 0 0.8rem;font-size:0.8rem;font-weight:900;
+    display:flex;align-items:center;gap:0.55rem;
   }
-  .sect::after{content:"";flex:1;height:2.5px;background:var(--ink);border-radius:2px;opacity:0.9}
-  .sect .no{color:var(--yellow);font-weight:900;font-size:0.68rem}
+  .sect::after{content:"";flex:1;height:1px;background:var(--grey)}
+  .sect .no{font-family:var(--mono);color:var(--cyan);font-weight:700;font-size:0.72rem}
+  .sect .cnt{color:var(--dim);font-weight:600;font-size:0.66rem}
   /* ---------- donuts ---------- */
   .donuts{display:grid;grid-template-columns:1fr 1fr;gap:0.7rem}
   .donut-card{
-    background:var(--card);border:var(--bw) solid var(--ink);border-radius:1rem;
-    box-shadow:0.28rem 0.28rem 0 var(--shadow);padding:0.7rem 0.6rem 0.65rem;
+    background:var(--card);border:var(--bw) solid var(--grey);border-radius:0.9rem;
+    padding:0.7rem 0.6rem 0.65rem;
     text-align:center;animation:pop .45s cubic-bezier(.34,1.56,.64,1) both;
   }
   .donut-card:nth-child(2){animation-delay:.07s}
@@ -52,75 +56,79 @@
   .ring-bg{fill:none;stroke:var(--grey);stroke-width:9}
   .ring{fill:none;stroke-width:9;stroke-linecap:round;
     transition:stroke-dasharray 1.1s cubic-bezier(.22,1,.36,1)}
-  .ring.teal{stroke:var(--teal)} .ring.yellow{stroke:var(--yellow)}
+  .ring.teal{stroke:#2EC4B6} .ring.yellow{stroke:var(--cyan)}
   .ring.coral{stroke:var(--coral)} .ring.lilac{stroke:var(--lilac)}
-  .ring-frame{fill:none;stroke:var(--ink);stroke-width:2.2}
+  .ring-frame{fill:none;stroke:rgba(205,228,240,0.16);stroke-width:1.2}
   .donut-val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
   .donut-val .p{font-size:0.92rem;font-weight:900;line-height:1}
   .donut-val .s{font-size:0.42rem;font-weight:800;color:var(--dim);margin-top:0.12rem}
   .donut-lbl{font-size:0.62rem;font-weight:800;margin-top:0.45rem;line-height:1.4}
-  .donut-sub{font-size:0.52rem;font-weight:700;color:var(--dim);margin-top:0.1rem}
+  .donut-sub{font-family:var(--mono);font-size:0.5rem;font-weight:600;color:var(--dim);margin-top:0.15rem}
   /* ---------- count tiles ---------- */
   .tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.6rem}
   .tile{
-    background:var(--card);border:var(--bw) solid var(--ink);border-radius:1rem;
-    box-shadow:0.24rem 0.24rem 0 var(--shadow);
-    padding:0.7rem 0.4rem 0.6rem;text-align:center;
+    background:var(--card);border:var(--bw) solid var(--grey);border-radius:0.9rem;
+    padding:0.75rem 0.4rem 0.6rem;text-align:center;
     animation:pop .45s cubic-bezier(.34,1.56,.64,1) both;
   }
   .tile:nth-child(2){animation-delay:.07s}
   .tile:nth-child(3){animation-delay:.14s}
-  .tile .n{font-size:1.6rem;font-weight:900;line-height:1;color:var(--yellow)}
-  .tile .l{font-size:0.56rem;font-weight:800;margin-top:0.3rem;color:var(--dim)}
+  .tile .n{font-size:1.7rem;font-weight:900;line-height:1;color:var(--cyan);
+    text-shadow:0 0 14px rgba(78,215,232,0.55)}
+  .tile .l{font-size:0.58rem;font-weight:800;margin-top:0.32rem}
+  .tile .s2{font-family:var(--mono);font-size:0.46rem;font-weight:600;margin-top:0.14rem;color:var(--dim)}
   /* ---------- filter pills ---------- */
   .filters{display:flex;gap:0.45rem;flex-wrap:wrap;margin:0.9rem 0 0.2rem}
   .fbtn{
-    font:inherit;font-size:0.62rem;font-weight:800;
-    background:var(--card);color:var(--ink);
-    border:2px solid var(--ink);border-radius:2rem;
-    padding:0.4rem 0.75rem;cursor:pointer;
-    transition:transform .12s, background .12s, color .12s;
+    font:inherit;font-family:var(--mono);font-size:0.58rem;font-weight:700;
+    background:transparent;color:var(--dim);
+    border:1.5px solid var(--grey);border-radius:2rem;
+    padding:0.38rem 0.75rem;cursor:pointer;
+    transition:transform .12s, background .12s, color .12s, border-color .12s;
   }
   .fbtn:active{transform:scale(0.94)}
-  .fbtn.on{background:var(--yellow);color:#17141F;border-color:var(--yellow)}
+  .fbtn.on{background:rgba(78,215,232,0.12);color:var(--cyan);border-color:var(--cyan)}
   /* ---------- task groups + cards ---------- */
-  .group{margin-top:0.9rem;animation:rise .4s cubic-bezier(.22,1,.36,1) both}
+  .group{margin-top:1rem;animation:rise .4s cubic-bezier(.22,1,.36,1) both}
   .group-h{
-    display:flex;align-items:baseline;gap:0.5rem;margin-bottom:0.55rem;
-    font-size:0.82rem;font-weight:900;
+    display:flex;align-items:center;gap:0.45rem;margin-bottom:0.55rem;
+    font-size:0.74rem;font-weight:800;
   }
-  .group-h .no{color:var(--yellow);font-size:0.7rem;font-weight:900}
-  .group-h .cnt{color:var(--dim);font-size:0.66rem;font-weight:700}
+  .group-h .dot{flex:none;width:0.5rem;height:0.5rem;border-radius:50%}
+  .group-h .dot.wait{background:var(--amber);box-shadow:0 0 8px rgba(245,184,65,0.7)}
+  .group-h .dot.doing{background:var(--cyan);box-shadow:0 0 8px rgba(78,215,232,0.7)}
+  .group-h .dot.done{background:var(--green);box-shadow:0 0 8px rgba(74,222,128,0.7)}
+  .group-h .cnt{font-family:var(--mono);color:var(--dim);font-size:0.62rem;font-weight:600}
   .group .cards{display:flex;flex-direction:column;gap:0.55rem}
   .kcard{
-    background:var(--card2);border:2px solid var(--ink);border-radius:0.8rem;
-    padding:0.55rem 0.65rem;cursor:pointer;
+    background:var(--card2);border:var(--bw) solid var(--grey);border-radius:0.8rem;
+    padding:0.6rem 0.65rem;cursor:pointer;
     animation:rise .35s cubic-bezier(.22,1,.36,1) both;
   }
   .kcard .krow{display:flex;align-items:flex-start;gap:0.5rem}
   .fin{
-    flex:none;width:1.3rem;height:1.3rem;border:2px solid var(--ink);border-radius:50%;
-    background:var(--card);cursor:pointer;display:grid;place-items:center;
-    font-size:0.66rem;font-weight:900;line-height:1;padding:0;margin-top:0.12rem;
-    transition:background .15s, transform .15s;font-family:inherit;color:transparent;
+    flex:none;width:1.25rem;height:1.25rem;border:1.5px solid var(--grey);border-radius:50%;
+    background:transparent;cursor:pointer;display:grid;place-items:center;
+    font-size:0.62rem;font-weight:900;line-height:1;padding:0;margin-top:0.1rem;
+    transition:background .15s, transform .15s, border-color .15s;font-family:inherit;color:transparent;
   }
   .fin:active{transform:scale(0.85)}
-  .kcard.is-done .fin{background:var(--teal);color:#17141F;border-color:var(--teal)}
-  .tno{flex:none;font-size:0.56rem;font-weight:900;color:var(--yellow);margin-top:0.2rem}
+  .kcard.is-done .fin{background:var(--green);color:#0A1524;border-color:var(--green)}
+  .tno{flex:none;font-family:var(--mono);font-size:0.56rem;font-weight:700;color:var(--cyan);margin-top:0.22rem}
   .kcard .txt{flex:1;font-size:0.68rem;font-weight:700;line-height:1.6}
-  .kcard.is-done .txt{color:var(--dim);text-decoration:line-through;text-decoration-thickness:2px}
-  .kcard .meta{display:flex;align-items:center;gap:0.45rem;margin-top:0.4rem}
+  .kcard.is-done .txt{color:var(--dim);text-decoration:line-through;text-decoration-thickness:1.5px}
+  .kcard .meta{display:flex;align-items:center;gap:0.45rem;margin-top:0.42rem}
   .pill{
-    font-size:0.5rem;font-weight:800;border:1.5px solid var(--ink);border-radius:2rem;
-    padding:0.12rem 0.5rem;color:var(--ink);
+    font-size:0.5rem;font-weight:800;border:1.5px solid;border-radius:2rem;
+    padding:0.12rem 0.5rem;background:transparent;
   }
-  .pill.wait{background:var(--coral);color:#17141F;border-color:var(--coral)}
-  .pill.doing{background:var(--yellow);color:#17141F;border-color:var(--yellow)}
-  .pill.done{background:var(--teal);color:#17141F;border-color:var(--teal)}
-  .kcard .dt{font-size:0.54rem;font-weight:700;color:var(--dim);margin-inline-start:auto}
+  .pill.wait{color:var(--amber);border-color:var(--amber)}
+  .pill.doing{color:var(--cyan);border-color:var(--cyan)}
+  .pill.done{color:var(--green);border-color:var(--green)}
+  .kcard .dt{font-family:var(--mono);font-size:0.52rem;font-weight:600;color:var(--dim);margin-inline-start:auto}
   .reply{
-    flex:none;font-size:0.54rem;font-weight:800;text-decoration:none;color:#17141F;
-    background:var(--yellow);border:1.5px solid var(--yellow);border-radius:2rem;
+    flex:none;font-size:0.54rem;font-weight:800;text-decoration:none;color:#06222B;
+    background:var(--cyan);border:1.5px solid var(--cyan);border-radius:2rem;
     padding:0.16rem 0.55rem;transition:transform .12s;
   }
   .reply:active{transform:scale(0.94)}
@@ -129,36 +137,34 @@
     background:var(--card);border:1.5px solid var(--grey);border-radius:0.5rem;
     padding:0.3rem 0.5rem;outline:none;min-width:0;
   }
-  .note:focus{border-color:var(--yellow)}
+  .note:focus{border-color:var(--cyan)}
   .note::placeholder{color:var(--dim)}
   .kcard .more{max-height:0;overflow:hidden;transition:max-height .3s ease,margin .3s ease;margin-top:0}
   .kcard.open .more{max-height:8rem;margin-top:0.45rem}
   .kcard .more .row{
     display:flex;gap:0.45rem;align-items:baseline;font-size:0.56rem;font-weight:600;
-    line-height:1.6;border-top:2px dashed rgba(242,236,223,0.25);padding-top:0.4rem;color:var(--dim);
+    line-height:1.6;border-top:1px dashed var(--grey);padding-top:0.4rem;color:var(--dim);
   }
   .kcard .more .k{flex:none;font-size:0.5rem;font-weight:800;color:var(--dim)}
   .group-empty{font-size:0.6rem;font-weight:700;color:var(--dim);text-align:center;
-    padding:0.7rem;border:2px dashed rgba(242,236,223,0.25);border-radius:0.8rem}
+    padding:0.7rem;border:1.5px dashed var(--grey);border-radius:0.8rem}
   /* ---------- quick links ---------- */
-  #links{display:flex;flex-direction:column;gap:0.7rem}
+  #links{display:flex;flex-direction:column;gap:0.6rem}
   .qlink{
     display:flex;align-items:center;gap:0.7rem;text-decoration:none;color:var(--ink);
-    background:var(--card);border:var(--bw) solid var(--ink);border-radius:1rem;
-    box-shadow:0.28rem 0.28rem 0 var(--shadow);padding:0.65rem 0.8rem;
+    background:var(--card);border:var(--bw) solid var(--grey);border-radius:0.9rem;
+    padding:0.65rem 0.8rem;
     animation:rise .4s cubic-bezier(.22,1,.36,1) both;
-    transition:transform .12s, box-shadow .12s;
+    transition:transform .12s, border-color .12s;
   }
-  .qlink:active{transform:translate(0.12rem,0.12rem);box-shadow:0.08rem 0.08rem 0 var(--shadow)}
+  .qlink:active{transform:scale(0.98);border-color:var(--cyan)}
   .qlink .ic{
     flex:none;width:2.1rem;height:2.1rem;display:grid;place-items:center;
-    font-size:1.05rem;border:2px solid var(--ink);border-radius:0.7rem;background:var(--coral);
+    font-size:1.05rem;border:1.5px solid var(--grey);border-radius:0.65rem;background:var(--card2);
   }
-  .qlink:nth-child(2) .ic{background:var(--yellow)}
-  .qlink:nth-child(3) .ic{background:var(--teal)}
-  .qlink .lt{flex:1;font-size:0.8rem;font-weight:800}
-  .qlink .go{flex:none;font-weight:900;font-size:0.85rem;color:var(--dim)}
-  footer{margin-top:2rem;text-align:center;font-size:0.58rem;font-weight:700;color:var(--dim)}
+  .qlink .lt{flex:1;font-size:0.78rem;font-weight:800}
+  .qlink .go{flex:none;font-family:var(--mono);font-weight:700;font-size:0.8rem;color:var(--cyan)}
+  footer{margin-top:2rem;text-align:center;font-family:var(--mono);font-size:0.54rem;font-weight:600;color:var(--dim)}
   @media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} }
   @keyframes rise{from{opacity:0;transform:translateY(0.8rem)}to{opacity:1;transform:none}}
   @keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
@@ -167,20 +173,20 @@
 <body>
 
 <header>
-  <span class="eyebrow">مُنجز</span>
+  <span class="eyebrow">مُنجز // لوحة التحكم</span>
   <h1>لوحة المهام</h1>
   <div class="snap" id="snap"></div>
   <div class="intro">كل اللي طلبتيه في صفحة واحدة: اللي محتاجك، اللي شغال، واللي خلص.</div>
 </header>
 
-<div class="sect">المصاريف</div>
+<div class="sect"><span class="no">01</span>المصاريف</div>
 <div class="donuts" id="donuts"></div>
 
-<div class="sect">المهام</div>
+<div class="sect"><span class="no">02</span>المهام</div>
 <div class="tiles">
-  <div class="tile"><div class="n" id="tWait">0</div><div class="l">بانتظارك</div></div>
-  <div class="tile"><div class="n" id="tDoing">0</div><div class="l">شغال</div></div>
-  <div class="tile"><div class="n" id="tDone">0</div><div class="l">خلصان</div></div>
+  <div class="tile"><div class="n" id="tWait">0</div><div class="l">بانتظارك</div><div class="s2">محتاجة ردّك</div></div>
+  <div class="tile"><div class="n" id="tDoing">0</div><div class="l">شغال</div><div class="s2">إحنا فيها</div></div>
+  <div class="tile"><div class="n" id="tDone">0</div><div class="l">خلصان</div><div class="s2">من 12 تاسك</div></div>
 </div>
 <div class="filters" id="filters">
   <button class="fbtn on" data-f="all">الكل</button>
@@ -191,7 +197,7 @@
 
 <div id="groups"></div>
 
-<div class="sect">لينكات سريعة</div>
+<div class="sect"><span class="no">03</span>لينكات سريعة</div>
 <div id="links"></div>
 
 <footer>مُنجز · نسخة تجريبية</footer>
@@ -270,7 +276,7 @@ GROUPS.forEach((g) => {
   const sec = document.createElement('div');
   sec.className = 'group';
   sec.dataset.g = g.k;
-  sec.innerHTML = '<div class="group-h"><span class="no">' + g.no + '</span>' + g.name +
+  sec.innerHTML = '<div class="group-h"><span class="dot ' + g.k + '"></span>' + g.name +
     ' <span class="cnt">(0)</span></div><div class="cards"></div>';
   groupsEl.appendChild(sec);
   groupBodies[g.k] = sec.querySelector('.cards');
