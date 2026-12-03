@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Monjez Tasks</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#FAF6EF">
+<meta name="theme-color" content="#17151F">
 <style>
   :root{
-    --paper:#FAF6EF; --ink:#17141F; --card:#FFFFFF;
-    --teal:#2EC4B6; --yellow:#FFC93C; --coral:#FF6B5B; --lilac:#B388FF; --grey:#E8E2D6;
+    --paper:#17151F; --ink:#F2ECDF; --card:#242031; --shadow:#0B0A10;
+    --teal:#2EC4B6; --yellow:#FFC93C; --coral:#FF6B5B; --lilac:#B388FF; --grey:#3B364A;
     --bw:2.5px;
   }
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -43,7 +43,7 @@
   .donuts{display:grid;grid-template-columns:1fr 1fr;gap:0.7rem}
   .donut-card{
     background:var(--card);border:var(--bw) solid var(--ink);border-radius:1rem;
-    box-shadow:0.28rem 0.28rem 0 var(--ink);padding:0.7rem 0.6rem 0.65rem;
+    box-shadow:0.28rem 0.28rem 0 var(--shadow);padding:0.7rem 0.6rem 0.65rem;
     text-align:center;animation:pop .45s cubic-bezier(.34,1.56,.64,1) both;
   }
   .donut-card:nth-child(2){animation-delay:.07s}
@@ -68,10 +68,10 @@
   /* ---------- kanban ---------- */
   .board{display:grid;grid-template-columns:1fr 1fr;gap:0.7rem;align-items:start}
   .col{border:var(--bw) solid var(--ink);border-radius:1rem;overflow:hidden;
-    box-shadow:0.28rem 0.28rem 0 var(--ink);background:var(--card)}
+    box-shadow:0.28rem 0.28rem 0 var(--shadow);background:var(--card)}
   .col-h{
     display:flex;align-items:center;gap:0.4rem;
-    padding:0.5rem 0.6rem;border-bottom:var(--bw) solid var(--ink);
+    padding:0.5rem 0.6rem;border-bottom:var(--bw) solid var(--ink);color:#17141F;
     font-size:0.66rem;font-weight:900;letter-spacing:0.04em;text-transform:uppercase;
   }
   .col.doing .col-h{background:var(--yellow)}
@@ -95,14 +95,14 @@
     transition:background .15s, transform .15s;font-family:inherit;color:transparent;
   }
   .fin:active{transform:scale(0.85)}
-  .col.done .fin{background:var(--teal);color:var(--ink)}
+  .col.done .fin{background:var(--teal);color:#17141F}
   .kcard .txt{flex:1;font-size:0.64rem;font-weight:700;line-height:1.55}
   .col.done .kcard .txt{opacity:0.55;text-decoration:line-through;text-decoration-thickness:2px}
   .kcard .more{max-height:0;overflow:hidden;transition:max-height .3s ease,margin .3s ease;margin-top:0}
   .kcard.open .more{max-height:8rem;margin-top:0.45rem}
   .kcard .more .row{
     display:flex;gap:0.45rem;align-items:baseline;font-size:0.55rem;font-weight:600;
-    line-height:1.6;border-top:2px dashed rgba(23,20,31,0.2);padding-top:0.4rem;
+    line-height:1.6;border-top:2px dashed rgba(242,236,223,0.25);padding-top:0.4rem;
   }
   .kcard .more .k{flex:none;font-size:0.48rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;opacity:0.55}
   .col-empty{font-size:0.55rem;font-weight:700;opacity:0.45;text-align:center;padding:0.7rem 0.3rem}
@@ -111,11 +111,11 @@
   .qlink{
     display:flex;align-items:center;gap:0.7rem;text-decoration:none;color:var(--ink);
     background:var(--card);border:var(--bw) solid var(--ink);border-radius:1rem;
-    box-shadow:0.28rem 0.28rem 0 var(--ink);padding:0.65rem 0.8rem;
+    box-shadow:0.28rem 0.28rem 0 var(--shadow);padding:0.65rem 0.8rem;
     animation:rise .4s cubic-bezier(.22,1,.36,1) both;
     transition:transform .12s, box-shadow .12s;
   }
-  .qlink:active{transform:translate(0.12rem,0.12rem);box-shadow:0.08rem 0.08rem 0 var(--ink)}
+  .qlink:active{transform:translate(0.12rem,0.12rem);box-shadow:0.08rem 0.08rem 0 var(--shadow)}
   .qlink .ic{
     flex:none;width:2.1rem;height:2.1rem;display:grid;place-items:center;
     font-size:1.05rem;border:2px solid var(--ink);border-radius:0.7rem;background:var(--coral);
