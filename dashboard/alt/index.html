@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>لوحة مُنجز</title>
+<title>Monjez Board</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0A1524">
 <style>
@@ -173,42 +173,42 @@
 <body>
 
 <header>
-  <span class="eyebrow">مُنجز // لوحة التحكم</span>
-  <h1>لوحة المهام</h1>
+  <span class="eyebrow">MONJEZ // DASHBOARD</span>
+  <h1>Task Board</h1>
   <div class="snap" id="snap"></div>
-  <div class="intro">كل اللي طلبتيه في صفحة واحدة: اللي محتاجك، اللي شغال، واللي خلص.</div>
+  <div class="intro">Everything you asked for on one page: what needs you, what is running, and what is done.</div>
 </header>
 
-<div class="sect"><span class="no">01</span>المصاريف</div>
+<div class="sect"><span class="no">01</span>Fees</div>
 <div class="donuts" id="donuts"></div>
 
-<div class="sect"><span class="no">02</span>المهام</div>
+<div class="sect"><span class="no">02</span>Tasks</div>
 <div class="tiles">
-  <div class="tile"><div class="n" id="tWait">0</div><div class="l">بانتظارك</div><div class="s2">محتاجة ردّك</div></div>
-  <div class="tile"><div class="n" id="tDoing">0</div><div class="l">شغال</div><div class="s2">إحنا فيها</div></div>
-  <div class="tile"><div class="n" id="tDone">0</div><div class="l">خلصان</div><div class="s2">من 12 تاسك</div></div>
+  <div class="tile"><div class="n" id="tWait">0</div><div class="l">Waiting on you</div><div class="s2">needs your reply</div></div>
+  <div class="tile"><div class="n" id="tDoing">0</div><div class="l">Running now</div><div class="s2">in progress</div></div>
+  <div class="tile"><div class="n" id="tDone">0</div><div class="l">Done</div><div class="s2">of 12 tasks</div></div>
 </div>
 <div class="filters" id="filters">
-  <button class="fbtn on" data-f="all">الكل</button>
-  <button class="fbtn" data-f="wait">محتاجاكي</button>
-  <button class="fbtn" data-f="doing">شغال</button>
-  <button class="fbtn" data-f="done">خلصان</button>
+  <button class="fbtn on" data-f="all">All</button>
+  <button class="fbtn" data-f="wait">Waiting</button>
+  <button class="fbtn" data-f="doing">Running</button>
+  <button class="fbtn" data-f="done">Done</button>
 </div>
 
 <div id="groups"></div>
 
-<div class="sect"><span class="no">03</span>لينكات سريعة</div>
+<div class="sect"><span class="no">03</span>Quick links</div>
 <div id="links"></div>
 
-<footer>مُنجز · نسخة تجريبية</footer>
+<footer>MONJEZ · BETA</footer>
 
 <script>
 /* ================= FEES: لقطة ثابتة، سطر لكل دايرة ================= */
 const FEES = [
-  { lbl: 'تحصيل شهر 11', pct: 66,  val: '66%',  sub: '14,580 من 22,000 ج.م', c: 'teal' },
-  { lbl: 'تحصيل شهر 12', pct: 5,   val: '5%',   sub: '1,040 من 22,100 ج.م',  c: 'coral' },
-  { lbl: 'حضور شهر 11',  pct: 39,  val: '39%',  sub: '133 من 344 حصة',        c: 'yellow' },
-  { lbl: 'سداد كامل 11', pct: 60,  val: '26/43', sub: '4 جزئي · 13 لم يدفع',  c: 'lilac' },
+  { lbl: 'Nov collection', pct: 66,  val: '66%',  sub: '14,580 of 22,000 EGP', c: 'teal' },
+  { lbl: 'Dec collection', pct: 5,   val: '5%',   sub: '1,040 of 22,100 EGP',  c: 'coral' },
+  { lbl: 'Nov attendance',  pct: 39,  val: '39%',  sub: '133 of 344 sessions', c: 'yellow' },
+  { lbl: 'Nov paid in full', pct: 60,  val: '26/43', sub: '4 partial · 13 unpaid', c: 'lilac' },
 ];
 /* ================= TASKS: سطر لكل مهمة =================
    s = 'wait' (بانتظارك) | 'doing' (شغال) | 'done' (خلصان) */
@@ -228,18 +228,18 @@ const TASKS = [
 ];
 /* ================= LINKS: سطر لكل لينك ================= */
 const LINKS = [
-  { t: 'لعبة النقاط', u: 'https://hagarai-s99.github.io/museum-game/points-preview/index.html?v=6', i: '🎯' },
-  { t: 'لعبة المتحف', u: 'https://hagarai-s99.github.io/museum-game/start-preview/', i: '🏛️' },
-  { t: 'لعبة الكيمياء', u: 'https://hagarai-s99.github.io/museum-game/chem-mission/index.html', i: '🧪' },
+  { t: 'Points game', u: 'https://hagarai-s99.github.io/museum-game/points-preview/index.html?v=6', i: '🎯' },
+  { t: 'Museum game', u: 'https://hagarai-s99.github.io/museum-game/start-preview/', i: '🏛️' },
+  { t: 'Chem mission', u: 'https://hagarai-s99.github.io/museum-game/chem-mission/index.html', i: '🧪' },
 ];
 /* ========================================================== */
 const GROUPS = [
-  { k: 'wait',  no: '01', name: 'بانتظارك' },
-  { k: 'doing', no: '02', name: 'شغال' },
-  { k: 'done',  no: '03', name: 'خلصان' },
+  { k: 'wait',  no: '01', name: 'Waiting on you' },
+  { k: 'doing', no: '02', name: 'Running now' },
+  { k: 'done',  no: '03', name: 'Done recently' },
 ];
-const DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const CIRC = 2 * Math.PI * 34;
 
 /* ---- donuts ---- */
@@ -288,11 +288,11 @@ function makeCard(t){
   el.className = 'kcard' + (t.s === 'done' ? ' is-done' : '');
   el.dataset.s = t.s;
   el.innerHTML =
-    '<div class="krow"><button class="fin" aria-label="خلصان">✓</button><span class="tno">' + t.id + '</span><span class="txt" dir="auto"></span></div>' +
+    '<div class="krow"><button class="fin" aria-label="Done">✓</button><span class="tno">' + t.id + '</span><span class="txt" dir="auto"></span></div>' +
     '<div class="meta"><span class="pill ' + t.s + '"></span><span class="dt">' + t.d + '</span>' +
-      '<a class="reply" target="_blank" rel="noopener">💬 رد على منجز</a></div>' +
-    '<div class="more">' + (t.n ? '<div class="row"><span class="k">ملاحظة</span><span dir="auto"></span></div>' : '') +
-      '<div class="row"><span class="k">نوتة</span><input class="note" type="text" placeholder="اكتبي نوتة لنفسك..."></div></div>';
+      '<a class="reply" target="_blank" rel="noopener">💬 Reply to Monjez</a></div>' +
+    '<div class="more">' + (t.n ? '<div class="row"><span class="k">Note</span><span dir="auto"></span></div>' : '') +
+      '<div class="row"><span class="k">Your note</span><input class="note" type="text" placeholder="Write a note to yourself..."></div></div>';
   el.querySelector('.txt').textContent = t.t;
   el.querySelector('.reply').href = t.r;
   el.querySelector('.reply').addEventListener('click', (e) => e.stopPropagation());
@@ -334,14 +334,14 @@ function refresh(){
     if (!c[g.k]){
       const e = document.createElement('div');
       e.className = 'group-empty';
-      e.textContent = 'مفيش حاجة هنا';
+      e.textContent = 'Nothing here';
       groupBodies[g.k].appendChild(e);
     }
   });
   /* pill counts */
   const total = TASKS.length;
-  const map = { all: 'الكل (' + total + ')', wait: 'محتاجاكي (' + c.wait + ')',
-    doing: 'شغال (' + c.doing + ')', done: 'خلصان (' + c.done + ')' };
+  const map = { all: 'All (' + total + ')', wait: 'Waiting (' + c.wait + ')',
+    doing: 'Running (' + c.doing + ')', done: 'Done (' + c.done + ')' };
   document.querySelectorAll('.fbtn').forEach((b) => { b.textContent = map[b.dataset.f]; });
 }
 TASKS.forEach((t) => { if (saved[t.t]) t.s = saved[t.t]; addCard(t); });
@@ -373,10 +373,10 @@ LINKS.forEach((l, i) => {
 
 /* ---- snapshot line ---- */
 const now = new Date();
-let h = now.getHours(); const ampm = h < 12 ? 'ص' : 'م';
+let h = now.getHours(); const ampm = h < 12 ? 'AM' : 'PM';
 h = h % 12 || 12;
-document.getElementById('snap').textContent = 'لقطة: ' + DAYS[now.getDay()] + ' ' +
-  now.getDate() + ' ' + MONTHS[now.getMonth()] + '، ' + h + ':' +
+document.getElementById('snap').textContent = 'Snapshot: ' + DAYS[now.getDay()] + ', ' +
+  MONTHS[now.getMonth()] + ' ' + now.getDate() + ', ' + h + ':' +
   String(now.getMinutes()).padStart(2, '0') + ' ' + ampm;
 
 /* ---- PWA ---- */
