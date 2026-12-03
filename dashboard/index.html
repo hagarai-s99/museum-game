@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0713">
+<title>مهام مُنجز 📋</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --purple:#a855f7; --purple-deep:#7c3aed; --purple-dim:#3b2160;
+  --card:#17121f; --card2:#1d1728; --ink:#f3eefc; --muted:#a99bc4;
+  --green:#4ade80; --orange:#fbbf24;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:'Cairo',Tahoma,sans-serif;color:var(--ink);min-height:100dvh;
+  background:linear-gradient(180deg,#0b0713 0%,#0d0a16 45%,#130b21 100%);
+  overflow-x:hidden;
+}
+/* drifting purple orbs (GPU-cheap motion) */
+.orb{position:fixed;border-radius:50%;filter:blur(70px);pointer-events:none;z-index:0;will-change:transform}
+.orb.a{width:340px;height:340px;background:rgba(124,58,237,.32);top:-90px;inset-inline-start:-80px;animation:drift1 14s ease-in-out infinite alternate}
+.orb.b{width:280px;height:280px;background:rgba(168,85,247,.20);top:38%;inset-inline-end:-100px;animation:drift2 18s ease-in-out infinite alternate}
+.orb.c{width:220px;height:220px;background:rgba(88,28,135,.30);bottom:-70px;inset-inline-start:22%;animation:drift1 22s ease-in-out infinite alternate-reverse}
+@keyframes drift1{from{transform:translate(0,0) scale(1)}to{transform:translate(50px,36px) scale(1.12)}}
+@keyframes drift2{from{transform:translate(0,0) scale(1.08)}to{transform:translate(-44px,52px) scale(.94)}}
+.wrap{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:0 14px 46px}
+/* app bar */
+.bar{
+  position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;
+  margin:0 -14px;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;
+  background:rgba(11,7,19,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(124,58,237,.25);
+}
+.bar .logo{
+  width:38px;height:38px;border-radius:12px;flex:none;display:grid;place-items:center;font-size:19px;
+  background:linear-gradient(135deg,var(--purple-deep),var(--purple));
+  box-shadow:0 4px 14px rgba(124,58,237,.5);
+}
+.bar .t1{font-weight:900;font-size:18px;line-height:1.2}
+.bar .t2{font-size:11.5px;color:var(--muted)}
+.live{width:8px;height:8px;border-radius:50%;background:#4ade80;margin-inline-start:auto;animation:pulse 1.6s ease-in-out infinite}
+/* hero */
+.hero{padding:20px 4px 4px}
+.hero h1{
+  font-size:27px;font-weight:900;line-height:1.35;
+  background:linear-gradient(120deg,#fff 30%,#d8b4fe 70%,var(--purple));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero p{color:var(--muted);font-size:13.5px;margin-top:3px}
+/* stats */
+.stats{display:flex;gap:10px;margin:16px 0 14px}
+.stat{
+  flex:1;background:linear-gradient(180deg,var(--card2),var(--card));
+  border:1px solid var(--purple-dim);border-radius:18px;padding:12px 8px;text-align:center;
+  box-shadow:0 6px 20px rgba(0,0,0,.35);
+}
+.stat .n{font-size:26px;font-weight:900;line-height:1.1}
+.stat .l{font-size:12px;color:var(--muted)}
+.stat.done .n{color:var(--green)} .stat.doing .n{color:var(--orange)} .stat.all .n{color:#d8b4fe}
+/* filters */
+.filters{display:flex;gap:8px;margin-bottom:16px}
+.chip{
+  border:1px solid var(--purple-dim);background:var(--card);color:var(--muted);
+  font-family:inherit;font-size:13px;font-weight:700;border-radius:999px;padding:7px 16px;cursor:pointer;
+  transition:all .22s ease;
+}
+.chip.on{
+  background:linear-gradient(135deg,var(--purple-deep),var(--purple));color:#fff;border-color:transparent;
+  box-shadow:0 4px 16px rgba(124,58,237,.45);transform:translateY(-1px);
+}
+.chip:active{transform:scale(.94)}
+/* task cards */
+#list{display:flex;flex-direction:column;gap:10px}
+.task{
+  background:linear-gradient(180deg,var(--card2),var(--card));
+  border:1px solid #2a2040;border-radius:18px;padding:13px 14px;cursor:pointer;
+  box-shadow:0 4px 18px rgba(0,0,0,.30);
+  opacity:0;transform:translateY(16px);animation:in .45s cubic-bezier(.2,.7,.3,1) forwards;
+  transition:transform .18s ease,border-color .25s ease;
+}
+@keyframes in{to{opacity:1;transform:none}}
+.task:active{transform:scale(.982)}
+.task.open{border-color:var(--purple-deep)}
+.row{display:flex;gap:12px;align-items:flex-start}
+.body{flex:1;min-width:0}
+.date{font-size:12px;color:var(--muted);margin-bottom:2px}
+.title{font-size:16px;font-weight:700;line-height:1.6}
+.pill{
+  flex:none;display:inline-flex;align-items:center;gap:6px;
+  font-size:12px;font-weight:900;border-radius:999px;padding:5px 11px;margin-top:2px;
+}
+.pill.done{background:rgba(74,222,128,.13);color:var(--green);border:1px solid rgba(74,222,128,.4)}
+.pill.doing{background:rgba(251,191,36,.12);color:var(--orange);border:1px solid rgba(251,191,36,.5)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.doing .dot{animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.65)}}
+.chev{flex:none;color:var(--muted);font-size:13px;margin-top:7px;transition:transform .28s ease}
+.task.open .chev{transform:rotate(180deg);color:var(--purple)}
+.det{
+  overflow:hidden;max-height:0;opacity:0;transition:max-height .32s ease,opacity .28s ease,margin .28s ease;
+  font-size:13.5px;color:var(--muted);line-height:1.8;
+}
+.task.open .det{max-height:130px;opacity:1;margin-top:9px}
+.det .line{display:flex;gap:8px;align-items:center}
+.det .k{color:#d8b4fe;font-weight:700;flex:none}
+.hide{display:none}
+footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .task{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
+<div class="bar">
+  <div class="logo">📋</div>
+  <div><div class="t1">مُنجز</div><div class="t2">لوحة المهام</div></div>
+  <div class="live"></div>
+</div>
+<div class="wrap">
+  <div class="hero">
+    <h1>مهام مُنجز</h1>
+    <p>كل طلب وحالته، أول بأول ✨</p>
+  </div>
+  <div class="stats">
+    <div class="stat all"><div class="n" id="cAll">0</div><div class="l">كل المهام</div></div>
+    <div class="stat done"><div class="n" id="cDone">0</div><div class="l">تم ✅</div></div>
+    <div class="stat doing"><div class="n" id="cDoing">0</div><div class="l">قيد التنفيذ ⏳</div></div>
+  </div>
+  <div class="filters">
+    <button class="chip on" data-f="all">الكل</button>
+    <button class="chip" data-f="doing">قيد التنفيذ</button>
+    <button class="chip" data-f="done">تم</button>
+  </div>
+  <div id="list"></div>
+  <div id="empty" class="hide" style="text-align:center;color:var(--muted);padding:34px 10px;font-size:15px;line-height:2">مفيش مهام هنا دلوقتي 🎉</div>
+  <footer>مُنجز 🤖 بيحدّث القايمة دي أول بأول</footer>
+</div>
+<script>
+/* ================= المهام: سطر لكل مهمة =================
+   d = التاريخ (yyyy-mm-dd) | t = المهمة | s = done أو doing | n = ملاحظة (اختياري) */
+const TASKS = [
+  { d: '2026-12-03', t: 'شيت شهر 12 بقى ملف لوحده + اللينك اتبعت', s: 'done' },
+  { d: '2026-12-03', t: 'تسجيل حضور النهارده (مالك حصة 2، محمد سادسة حصة 1)', s: 'done' },
+  { d: '2026-12-03', t: 'تعديل مستحق محمد سادسة لـ400 (4 حصص في الشهر)', s: 'done' },
+  { d: '2026-12-03', t: 'تسجيل دفع محمد سادسة 400 لشهر 11', s: 'done' },
+  { d: '2026-12-03', t: 'غياب فرح: حصة 1 و8 في نوفمبر + حصة 1 في ديسمبر', s: 'done' },
+  { d: '2026-12-03', t: 'تسجيل إيصال 1,040 (عبد الرحمن 640 + عمر 400) لشهر 12', s: 'done', n: 'متبقي 0' },
+  { d: '2026-12-03', t: 'زيد وركان 6 حصص في نوفمبر', s: 'done' },
+  { d: '2026-12-03', t: 'لعبة النقاط: 12 كارت كحد أدنى + زرار ابدأ جنب إنهاء المسابقة', s: 'done' },
+  { d: '2026-12-03', t: 'قائمة المتأخرين في شهر 11', s: 'done' },
+  { d: '2026-12-03', t: 'داشبورد مُنجز بالأكواد (الصفحة دي)', s: 'done' },
+];
+/* ====================================================== */
+const AR = { done: 'تم', doing: 'قيد التنفيذ' };
+const DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const list = document.getElementById('list');
+let cDone = 0, cDoing = 0;
+TASKS.slice().reverse().forEach((t, i) => {
+  if (t.s === 'done') cDone++; else cDoing++;
+  const el = document.createElement('div');
+  el.className = 'task'; el.dataset.s = t.s;
+  el.style.animationDelay = (i * 55) + 'ms';
+  const day = DAYS[new Date(t.d + 'T12:00:00').getDay()];
+  el.innerHTML =
+    '<div class="row">' +
+      '<span class="pill ' + t.s + '"><span class="dot"></span>' + AR[t.s] + '</span>' +
+      '<div class="body"><div class="date">' + t.d + '</div><div class="title"></div></div>' +
+      '<span class="chev">▼</span>' +
+    '</div>' +
+    '<div class="det">' +
+      '<div class="line"><span class="k">اليوم:</span> ' + day + '</div>' +
+      '<div class="line"><span class="k">الحالة:</span> ' + AR[t.s] + '</div>' +
+      (t.n ? '<div class="line"><span class="k">ملاحظة:</span> ' + t.n + '</div>' : '') +
+    '</div>';
+  el.querySelector('.title').textContent = t.t;
+  el.addEventListener('click', () => el.classList.toggle('open'));
+  list.appendChild(el);
+});
+/* count-up stats */
+function countUp(id, val) {
+  const el = document.getElementById(id); const t0 = performance.now();
+  (function f(t) {
+    const k = Math.min(1, (t - t0) / 700);
+    el.textContent = Math.round(val * (1 - Math.pow(1 - k, 3)));
+    if (k < 1) requestAnimationFrame(f);
+  })(t0);
+}
+countUp('cAll', TASKS.length); countUp('cDone', cDone); countUp('cDoing', cDoing);
+/* filters */
+document.querySelectorAll('.chip').forEach(ch => ch.addEventListener('click', () => {
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+  ch.classList.add('on');
+  const f = ch.dataset.f;
+  let vis = 0;
+  document.querySelectorAll('.task').forEach(t => {
+    const show = !(f !== 'all' && t.dataset.s !== f);
+    t.classList.toggle('hide', !show);
+    if (show) vis++;
+  });
+  document.getElementById('empty').classList.toggle('hide', vis > 0);
+}));
+/* PWA */
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
