@@ -56,6 +56,9 @@ main{max-width:1200px;width:100%;margin:0 auto;padding:1rem;flex:1;display:flex;
 .cb.gold{background:linear-gradient(to right,#facc15,#f97316)}
 .cb.pink{background:linear-gradient(to right,#a855f7,#ec4899)}
 .endrow{display:flex;flex-wrap:nowrap;gap:.5rem;align-items:center;justify-content:center}
+#resetPlayBtn{display:none}
+body.playmode #resetPlayBtn{display:inline-flex}
+#resetPlayBtn.armed{background:#dc2626!important;box-shadow:0 0 0 3px rgba(220,38,38,.35)}
 .startglow{display:none;background:linear-gradient(to right,#22c55e,#06b6d4);position:relative;animation:startPulse 1.3s ease-in-out infinite}
 .startglow.on{display:inline-flex}
 @keyframes startPulse{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.75),0 0 8px 2px rgba(34,197,94,.55);transform:scale(1)}50%{box-shadow:0 0 0 7px rgba(34,197,94,0),0 0 20px 6px rgba(6,182,212,.75);transform:scale(1.06)}}
@@ -359,7 +362,8 @@ main{padding:.5rem 1rem}
       <div class="seg" id="groupMode" style="align-self:center"><button id="gmInd" onclick="setGroupMode(false)" data-i18n="modeInd">👤 أفراد</button><button id="gmTeam" onclick="setGroupMode(true)" data-i18n="modeTeam">👥 فرق</button></div>
       <button class="cb ghost2" id="undoBtn" onclick="undo()" disabled><span data-ic="undo"></span> <span data-i18n="undoBtn">تراجع</span></button>
       <div class="endrow"><button class="cb startglow" id="startPickBtn" onclick="pickRandomStudent()">🎡 <span data-i18n="wheelOfFortune">اختيار عشوائي</span></button>
-      <button class="cb gold" onclick="endCompetition()">🏆 <span data-i18n="endCompetition">إنهاء المسابقة</span></button></div>
+      <button class="cb gold" onclick="endCompetition()">🏆 <span data-i18n="endCompetition">إنهاء المسابقة</span></button>
+      <button class="cb ghost" id="resetPlayBtn" onclick="resetScoresTap()">↩️ <span data-i18n="resetAll">تصفير</span></button></div>
       <button class="cb ghost" id="resetBtn" onclick="resetAllPoints()"><span data-ic="undo"></span> <span data-i18n="resetAll">تصفير</span></button>
     </div>
   </div>
@@ -696,7 +700,7 @@ const i18n = {
   rank1:"الأول", rank2:"الثاني", rank3:"الثالث",
   alertTitle:"تنبيه", errorTitle:"خطأ", nameExists:"الاسم موجود مسبقاً!", enterName:"أدخل اسم الطالب.",
   deleteTitle:"حذف", deleteMsg:"هل تريد حذف", cancelBtn:"إلغاء", confirmBtn:"تأكيد", okBtn:"حسناً",
-  resetTitle:"تصفير", resetMsg:"هل تريد تصفير نقاط الجميع؟",
+  resetTitle:"تصفير", resetMsg:"هل تريد تصفير نقاط الجميع؟", resetSure:"متأكدة؟",
   lvl1:"محاول بطل", lvl2:"نجم الحصة", lvl3:"مبدع الفصل", lvl4:"عبقري الحصة", lvl5:"قائد الأبطال", lvl6:"أسطورة الفصل",
   pInteraction:"تفاعل", pAnswer:"إجابة", pQuestion:"سؤال", pPenalty:"تنبيه",
   toastExamOn:"وضع الحل: الأزرار مخفية، عجلة الحظ متاحة.", toastExamOff:"تمت العودة إلى وضع الشرح.",
@@ -741,7 +745,7 @@ const i18n = {
   rank1:"1st", rank2:"2nd", rank3:"3rd",
   alertTitle:"Alert", errorTitle:"Error", nameExists:"Name already exists!", enterName:"Enter student name.",
   deleteTitle:"Delete", deleteMsg:"Delete", cancelBtn:"Cancel", confirmBtn:"Confirm", okBtn:"OK",
-  resetTitle:"Reset All", resetMsg:"Reset everyone's points?",
+  resetTitle:"Reset All", resetMsg:"Reset everyone's points?", resetSure:"Sure?",
   lvl1:"Hero Try", lvl2:"Class Star", lvl3:"Creator", lvl4:"Genius", lvl5:"Leader", lvl6:"Legend",
   pInteraction:"Interact", pAnswer:"Answer", pQuestion:"Question", pPenalty:"Penalty",
   toastExamOn:"Exam Mode: Buttons hidden, Spin Wheel available.", toastExamOff:"Returned to standard mode.",
@@ -970,6 +974,29 @@ function addPoints(id, pts, sound, btn){
 function resetAllPoints(){
   if (!students.length) return;
   showModal(t('resetTitle'), t('resetMsg'), 'warning', ()=>{ pushUndo(); closeSession(); students.forEach(s=>{ s.points=0; s.out=false; }); save(); renderStudents(); showUndoToast('↩️ '+t('resetTitle')); });
+}
+
+/* تصفير سريع في وضع الحصة: ضغطة تجهّز وضغطة تؤكد */
+let resetArmed = false, resetArmT = null;
+function disarmReset(){
+  resetArmed = false; clearTimeout(resetArmT);
+  const b = document.getElementById('resetPlayBtn');
+  if (b){ b.classList.remove('armed'); b.innerHTML = '↩️ <span data-i18n="resetAll">' + t('resetAll') + '</span>'; }
+}
+function resetScoresTap(){
+  if (!students.length) return;
+  const b = document.getElementById('resetPlayBtn');
+  if (!resetArmed){
+    resetArmed = true;
+    if (b){ b.classList.add('armed'); b.innerHTML = '⚠️ <span>' + t('resetSure') + '</span>'; }
+    clearTimeout(resetArmT);
+    resetArmT = setTimeout(disarmReset, 2600);
+    return;
+  }
+  disarmReset();
+  pushUndo(); closeSession();
+  students.forEach(s=>{ s.points=0; s.out=false; });
+  save(); renderStudents(); showUndoToast('↩️ '+t('resetTitle'));
 }
 
 /* وضع الحل */
