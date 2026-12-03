@@ -106,6 +106,7 @@
   }
   .fin:active{transform:scale(0.85)}
   .kcard.is-done .fin{background:var(--teal);color:#17141F;border-color:var(--teal)}
+  .tno{flex:none;font-size:0.56rem;font-weight:900;color:var(--yellow);margin-top:0.2rem}
   .kcard .txt{flex:1;font-size:0.68rem;font-weight:700;line-height:1.6}
   .kcard.is-done .txt{color:var(--dim);text-decoration:line-through;text-decoration-thickness:2px}
   .kcard .meta{display:flex;align-items:center;gap:0.45rem;margin-top:0.4rem}
@@ -117,6 +118,19 @@
   .pill.doing{background:var(--yellow);color:#17141F;border-color:var(--yellow)}
   .pill.done{background:var(--teal);color:#17141F;border-color:var(--teal)}
   .kcard .dt{font-size:0.54rem;font-weight:700;color:var(--dim);margin-inline-start:auto}
+  .reply{
+    flex:none;font-size:0.54rem;font-weight:800;text-decoration:none;color:#17141F;
+    background:var(--yellow);border:1.5px solid var(--yellow);border-radius:2rem;
+    padding:0.16rem 0.55rem;transition:transform .12s;
+  }
+  .reply:active{transform:scale(0.94)}
+  .note{
+    flex:1;font:inherit;font-size:0.58rem;font-weight:600;color:var(--ink);
+    background:var(--card);border:1.5px solid var(--grey);border-radius:0.5rem;
+    padding:0.3rem 0.5rem;outline:none;min-width:0;
+  }
+  .note:focus{border-color:var(--yellow)}
+  .note::placeholder{color:var(--dim)}
   .kcard .more{max-height:0;overflow:hidden;transition:max-height .3s ease,margin .3s ease;margin-top:0}
   .kcard.open .more{max-height:8rem;margin-top:0.45rem}
   .kcard .more .row{
@@ -193,18 +207,18 @@ const FEES = [
 /* ================= TASKS: سطر لكل مهمة =================
    s = 'wait' (بانتظارك) | 'doing' (شغال) | 'done' (خلصان) */
 const TASKS = [
-  { d: '2026-11-29', t: 'التقديم في رواق الأزهر (التسجيل يقفل حوالي 8 ديسمبر)', s: 'wait' },
-  { d: '2026-12-01', t: 'سيناريو لعبة شابتر 10: لغز القناع المسروق', s: 'wait' },
-  { d: '2026-12-01', t: 'تكملة تسجيل Muse AI من موبايلك', s: 'wait' },
-  { d: '2026-12-03', t: 'قفل مشاركة شيت شهر 12 على إيميلات محددة؟', s: 'wait' },
-  { d: '2026-11-25', t: 'إرسال إيميل طلب إيقاف معالجة الصور لأوبو العالمية', s: 'wait' },
-  { d: '2026-12-03', t: 'تصميم داشبورد مُنجز الجديدة (الصفحة دي)', s: 'doing' },
-  { d: '2026-12-02', t: 'إطلاق براند اسك ساينس: ريل لعبة المتحف + البوست', s: 'doing' },
-  { d: '2026-12-02', t: 'لعبة المتحف الكاملة + نسخة الموبايل الخفيفة', s: 'done' },
-  { d: '2026-12-03', t: 'أبطال الحصة: زرار تصفير النقاط (?v=6)', s: 'done' },
-  { d: '2026-12-03', t: 'تسجيل حضور النهارده (رابعة A + خامسة A حصة 7)', s: 'done' },
-  { d: '2026-11-26', t: 'حجز كشف شبكية لماما (أ.د. خالد مراد)', s: 'done' },
-  { d: '2026-11-24', t: 'مشكلة سماعة المكالمات الهمسية', s: 'done' },
+  { id: '01', d: '2026-11-29', t: 'التقديم في رواق الأزهر (التسجيل يقفل حوالي 8 ديسمبر)', s: 'wait' , r: 'https://wa.me/16508702892?text=%D8%AA%D8%A7%D8%B3%D9%83+01+-+%D8%A7%D9%84%D8%AA%D9%82%D8%AF%D9%8A%D9%85+%D9%81%D9%8A+%D8%B1%D9%88%D8%A7%D9%82+%D8%A7%D9%84%D8%A3%D8%B2%D9%87%D8%B1%3A+' },
+  { id: '02', d: '2026-12-01', t: 'سيناريو لعبة شابتر 10: لغز القناع المسروق', s: 'wait' , r: 'https://wa.me/16508702892?text=%D8%AA%D8%A7%D8%B3%D9%83+02+-+%D8%B3%D9%8A%D9%86%D8%A7%D8%B1%D9%8A%D9%88+%D9%84%D8%B9%D8%A8%D8%A9+%D8%B4%D8%A7%D8%A8%D8%AA%D8%B1+10%3A+%D9%84%D8%BA%D8%B2+%D8%A7%D9%84%D9%82%D9%86%D8%A7%D8%B9+%D8%A7%D9%84%D9%85%D8%B3%D8%B1%D9%88%D9%82%3A+' },
+  { id: '03', d: '2026-12-01', t: 'تكملة تسجيل Muse AI من موبايلك', s: 'wait' , r: 'https://wa.me/16508702892?text=%D8%AA%D8%A7%D8%B3%D9%83+03+-+%D8%AA%D9%83%D9%85%D9%84%D8%A9+%D8%AA%D8%B3%D8%AC%D9%8A%D9%84+Muse+AI%3A+' },
+  { id: '04', d: '2026-12-03', t: 'قفل مشاركة شيت شهر 12 على إيميلات محددة؟', s: 'wait' , r: 'https://wa.me/16508702892?text=%D8%AA%D8%A7%D8%B3%D9%83+04+-+%D9%82%D9%81%D9%84+%D9%85%D8%B4%D8%A7%D8%B1%D9%83%D8%A9+%D8%B4%D9%8A%D8%AA+%D8%B4%D9%87%D8%B1+12%3A+' },
+  { id: '05', d: '2026-11-25', t: 'إرسال إيميل طلب إيقاف معالجة الصور لأوبو العالمية', s: 'wait' , r: 'https://wa.me/16508702892?text=%D8%AA%D8%A7%D8%B3%D9%83+05+-+%D8%A5%D9%8A%D9%85%D9%8A%D9%84+%D8%A3%D9%88%D8%A8%D9%88+%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%85%D9%8A%D8%A9%3A+' },
+  { id: '06', d: '2026-12-03', t: 'تصميم داشبورد مُنجز الجديدة (الصفحة دي)', s: 'doing' , r: 'https://wa.me/16508702892?text=%D8%AA%D8%A7%D8%B3%D9%83+06+-+%D8%AA%D8%B5%D9%85%D9%8A%D9%85+%D8%AF%D8%A7%D8%B4%D8%A8%D9%88%D8%B1%D8%AF+%D9%85%D9%8F%D9%86%D8%AC%D8%B2%3A+' },
+  { id: '07', d: '2026-12-02', t: 'إطلاق براند اسك ساينس: ريل لعبة المتحف + البوست', s: 'doing' , r: 'https://wa.me/16508702892?text=%D8%AA%D8%A7%D8%B3%D9%83+07+-+%D8%A5%D8%B7%D9%84%D8%A7%D9%82+%D8%A8%D8%B1%D8%A7%D9%86%D8%AF+%D8%A7%D8%B3%D9%83+%D8%B3%D8%A7%D9%8A%D9%86%D8%B3%3A+' },
+  { id: '08', d: '2026-12-02', t: 'لعبة المتحف الكاملة + نسخة الموبايل الخفيفة', s: 'done' , r: 'https://wa.me/16508702892?text=%D8%AA%D8%A7%D8%B3%D9%83+08+-+%D9%84%D8%B9%D8%A8%D8%A9+%D8%A7%D9%84%D9%85%D8%AA%D8%AD%D9%81%3A+' },
+  { id: '09', d: '2026-12-03', t: 'أبطال الحصة: زرار تصفير النقاط (?v=6)', s: 'done' , r: 'https://wa.me/16508702892?text=%D8%AA%D8%A7%D8%B3%D9%83+09+-+%D8%A3%D8%A8%D8%B7%D8%A7%D9%84+%D8%A7%D9%84%D8%AD%D8%B5%D8%A9+-+%D8%AA%D8%B5%D9%81%D9%8A%D8%B1+%D8%A7%D9%84%D9%86%D9%82%D8%A7%D8%B7%3A+' },
+  { id: '10', d: '2026-12-03', t: 'تسجيل حضور النهارده (رابعة A + خامسة A حصة 7)', s: 'done' , r: 'https://wa.me/16508702892?text=%D8%AA%D8%A7%D8%B3%D9%83+10+-+%D8%AA%D8%B3%D8%AC%D9%8A%D9%84+%D8%AD%D8%B6%D9%88%D8%B1+%D8%A7%D9%84%D9%86%D9%87%D8%A7%D8%B1%D8%AF%D9%87%3A+' },
+  { id: '11', d: '2026-11-26', t: 'حجز كشف شبكية لماما (أ.د. خالد مراد)', s: 'done' , r: 'https://wa.me/16508702892?text=%D8%AA%D8%A7%D8%B3%D9%83+11+-+%D8%AD%D8%AC%D8%B2+%D9%83%D8%B4%D9%81+%D8%A7%D9%84%D8%B4%D8%A8%D9%83%D9%8A%D8%A9+%D9%84%D9%85%D8%A7%D9%85%D8%A7%3A+' },
+  { id: '12', d: '2026-11-24', t: 'مشكلة سماعة المكالمات الهمسية', s: 'done' , r: 'https://wa.me/16508702892?text=%D8%AA%D8%A7%D8%B3%D9%83+12+-+%D9%85%D8%B4%D9%83%D9%84%D8%A9+%D8%A7%D9%84%D8%B3%D9%85%D8%A7%D8%B9%D8%A9%3A+' },
 ];
 /* ================= LINKS: سطر لكل لينك ================= */
 const LINKS = [
@@ -247,6 +261,7 @@ FEES.forEach((f) => {
 
 /* ---- tasks ---- */
 const saved = (() => { try { return JSON.parse(localStorage.getItem('monjez-alt-status') || '{}'); } catch(e){ return {}; } })();
+const notes = (() => { try { return JSON.parse(localStorage.getItem('monjez-alt-notes') || '{}'); } catch(e){ return {}; } })();
 const groupsEl = document.getElementById('groups');
 const groupBodies = {};
 const groupCounts = {};
@@ -267,11 +282,22 @@ function makeCard(t){
   el.className = 'kcard' + (t.s === 'done' ? ' is-done' : '');
   el.dataset.s = t.s;
   el.innerHTML =
-    '<div class="krow"><button class="fin" aria-label="خلصان">✓</button><span class="txt" dir="auto"></span></div>' +
-    '<div class="meta"><span class="pill ' + t.s + '"></span><span class="dt">' + t.d + '</span></div>' +
-    '<div class="more">' + (t.n ? '<div class="row"><span class="k">ملاحظة</span><span dir="auto"></span></div>' : '') + '</div>';
+    '<div class="krow"><button class="fin" aria-label="خلصان">✓</button><span class="tno">' + t.id + '</span><span class="txt" dir="auto"></span></div>' +
+    '<div class="meta"><span class="pill ' + t.s + '"></span><span class="dt">' + t.d + '</span>' +
+      '<a class="reply" target="_blank" rel="noopener">💬 رد على منجز</a></div>' +
+    '<div class="more">' + (t.n ? '<div class="row"><span class="k">ملاحظة</span><span dir="auto"></span></div>' : '') +
+      '<div class="row"><span class="k">نوتة</span><input class="note" type="text" placeholder="اكتبي نوتة لنفسك..."></div></div>';
   el.querySelector('.txt').textContent = t.t;
+  el.querySelector('.reply').href = t.r;
+  el.querySelector('.reply').addEventListener('click', (e) => e.stopPropagation());
   if (t.n) el.querySelector('.more [dir=auto]').textContent = t.n;
+  const noteEl = el.querySelector('.note');
+  noteEl.value = notes[t.t] || '';
+  noteEl.addEventListener('click', (e) => e.stopPropagation());
+  noteEl.addEventListener('input', () => {
+    notes[t.t] = noteEl.value;
+    try { localStorage.setItem('monjez-alt-notes', JSON.stringify(notes)); } catch(e3){}
+  });
   el.querySelector('.fin').addEventListener('click', (e) => {
     e.stopPropagation();
     t.s = t.s === 'done' ? (t.back || 'wait') : 'done';
@@ -288,7 +314,7 @@ function makeCard(t){
 function addCard(t, animate){
   const el = makeCard(t);
   if (!animate) el.style.animationDelay = '0ms';
-  groupBodies[t.s].prepend(el);
+  groupBodies[t.s].appendChild(el);
 }
 function refresh(){
   const c = { wait: 0, doing: 0, done: 0 };
