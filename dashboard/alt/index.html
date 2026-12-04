@@ -16,7 +16,7 @@
     --grad:linear-gradient(100deg,#D8A3C0 0%,#C99BFF 48%,#6FB7FF 100%);
   }
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html{font-size:clamp(16px,5.4vw,40px)}
+  html{font-size:clamp(16px,5.4vw,40px);-webkit-text-size-adjust:100%;text-size-adjust:100%}
   body{
     font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;
     background-color:var(--bg); color:var(--ink);
@@ -458,17 +458,17 @@ const FEES = [
   },
   "sub": {
    "en": "32 of 43 students paid",
-   "ar": "32 من 43 طالب دفعوا"
+   "ar": "32 من 43 طالبًا دفعوا"
   },
   "big": {
    "en": "32 of 43 paid in full",
-   "ar": "32 من 43 دفعوا كامل"
+   "ar": "32 من 43 دفعوا كامل المبلغ"
   },
   "rows": [
    [
     {
      "en": "Paid in full",
-     "ar": "دفعوا كامل"
+     "ar": "دفعوا كامل المبلغ"
     },
     32,
     "s",
@@ -477,7 +477,7 @@ const FEES = [
    [
     {
      "en": "Partial payment",
-     "ar": "دفعوا جزء"
+     "ar": "دفعوا جزءًا"
     },
     2,
     "s",
@@ -486,7 +486,7 @@ const FEES = [
    [
     {
      "en": "Not paid yet",
-     "ar": "لسه مدفعوش"
+     "ar": "لم يدفعوا بعد"
     },
     9,
     "s",
@@ -514,17 +514,17 @@ const FEES = [
   },
   "sub": {
    "en": "5 of 43 students paid",
-   "ar": "5 من 43 طالب دفعوا"
+   "ar": "5 من 43 طالبًا دفعوا"
   },
   "big": {
    "en": "5 of 43 paid so far",
-   "ar": "5 من 43 دفعوا لحد دلوقتي"
+   "ar": "5 من 43 دفعوا حتى الآن"
   },
   "rows": [
    [
     {
      "en": "Paid so far",
-     "ar": "دفعوا لحد دلوقتي"
+     "ar": "دفعوا حتى الآن"
     },
     5,
     "s",
@@ -533,7 +533,7 @@ const FEES = [
    [
     {
      "en": "Not paid yet",
-     "ar": "لسه مدفعوش"
+     "ar": "لم يدفعوا بعد"
     },
     38,
     "s",
@@ -565,13 +565,13 @@ const FEES = [
   },
   "big": {
    "en": "231 sessions held",
-   "ar": "231 حصة اتعملت"
+   "ar": "231 حصة عُقدت"
   },
   "rows": [
    [
     {
      "en": "Sessions attended (all groups)",
-     "ar": "الحصص اللي اتحضرت (كل المجموعات)"
+     "ar": "الحصص التي عُقدت (كل المجموعات)"
     },
     231,
     "",
@@ -600,27 +600,27 @@ const FEES = [
  {
   "key": "datt",
   "pct": 6,
-  "val": "19",
+  "val": "20",
   "c": "teal",
   "lbl": {
    "en": "Dec attendance",
    "ar": "حضور ديسمبر"
   },
   "sub": {
-   "en": "19 sessions so far",
-   "ar": "19 حصة لحد دلوقتي"
+   "en": "20 sessions so far",
+   "ar": "20 حصة حتى الآن"
   },
   "big": {
-   "en": "19 sessions attended so far",
-   "ar": "19 حصة اتحضرت لحد دلوقتي"
+   "en": "20 sessions attended so far",
+   "ar": "20 حصة عُقدت حتى الآن"
   },
   "rows": [
    [
     {
      "en": "Sessions attended so far (all groups)",
-     "ar": "الحصص اللي اتحضرت لحد دلوقتي (كل المجموعات)"
+     "ar": "الحصص التي عُقدت حتى الآن (كل المجموعات)"
     },
-    19,
+    20,
     "",
     "good"
    ],
@@ -639,65 +639,65 @@ const FEES = [
 /* ================= TASKS: one line per task =================
    s = 'wait' (Waiting on you) | 'doing' (Running now) | 'done' (Done recently) */
 const TASKS = [
-  { id: '01', d: '2026-11-29', t: 'التقديم في رواق الأزهر (التسجيل يقفل حوالي 8 ديسمبر)', s: 'wait', imp: 5,
-    n: 'الطلب جهزناه سوا. محتاجين نتأكد إنه اتبعت قبل ما التسجيل يقفل يوم 8 ديسمبر.',
+  { id: '01', d: '2026-11-29', t: 'التقديم في رواق الأزهر (التسجيل يُغلق نحو 8 ديسمبر)', s: 'wait', imp: 5,
+    n: 'أعددنا الطلب معًا. يجب التأكد من إرساله قبل إغلاق التسجيل يوم 8 ديسمبر.',
     r: 'https://wa.me/16508702892?text=%D8%AA%D8%A7%D8%B3%D9%83+01+-+%D8%A7%D9%84%D8%AA%D9%82%D8%AF%D9%8A%D9%85+%D9%81%D9%8A+%D8%B1%D9%88%D8%A7%D9%82+%D8%A7%D9%84%D8%A3%D8%B2%D9%87%D8%B1%3A+' },
   { id: '02', d: '2026-12-01', t: 'سيناريو لعبة شابتر 10: لغز القناع المسروق', s: 'wait', imp: 3,
-    n: 'مستنيين منك كلمة "ابدئي" على السيناريو النهائي عشان نكمل الرسم والبناء.',
+    n: 'بانتظار كلمة "ابدئي" منك على السيناريو النهائي لنكمل الرسم والبناء.',
     r: 'https://wa.me/16508702892?text=%D8%AA%D8%A7%D8%B3%D9%83+02+-+%D8%B3%D9%8A%D9%86%D8%A7%D8%B1%D9%8A%D9%88+%D9%84%D8%B9%D8%A8%D8%A9+%D8%B4%D8%A7%D8%A8%D8%AA%D8%B1+10%3A+%D9%84%D8%BA%D8%B2+%D8%A7%D9%84%D9%82%D9%86%D8%A7%D8%B9+%D8%A7%D9%84%D9%85%D8%B3%D8%B1%D9%88%D9%82%3A+' },
-  { id: '03', d: '2026-12-01', t: 'تكملة تسجيل Muse AI من موبايلك', s: 'wait', imp: 2,
-    n: 'التسجيل واقف عند خطوة لازم تتعمل من موبايلك إنتي. دقيقتين وتخلص.',
+  { id: '03', d: '2026-12-01', t: 'استكمال تسجيل Muse AI من هاتفك', s: 'wait', imp: 2,
+    n: 'التسجيل متوقف عند خطوة يجب إتمامها من هاتفك أنتِ. دقيقتان وتنتهي.',
     r: 'https://wa.me/16508702892?text=%D8%AA%D8%A7%D8%B3%D9%83+03+-+%D8%AA%D9%83%D9%85%D9%84%D8%A9+%D8%AA%D8%B3%D8%AC%D9%8A%D9%84+Muse+AI%3A+' },
-  { id: '04', d: '2026-12-03', t: 'قفل مشاركة شيت شهر 12 على إيميلات محددة؟', s: 'wait', imp: 5,
-    n: 'الشيت حاليًا مفتوح لأي حد معاه اللينك. لو عايزاه يتقفل على إيميلات بعينها قولي لي.',
+  { id: '04', d: '2026-12-03', t: 'قصر مشاركة جدول شهر 12 على عناوين محددة؟', s: 'wait', imp: 5,
+    n: 'الجدول مفتوح حاليًا لكل من يملك الرابط. إن أردتِ قصره على عناوين بعينها فأخبريني.',
     r: 'https://wa.me/16508702892?text=%D8%AA%D8%A7%D8%B3%D9%83+04+-+%D9%82%D9%81%D9%84+%D9%85%D8%B4%D8%A7%D8%B1%D9%83%D8%A9+%D8%B4%D9%8A%D8%AA+%D8%B4%D9%87%D8%B1+12%3A+' },
-  { id: '05', d: '2026-11-25', t: 'إرسال إيميل طلب إيقاف معالجة الصور لأوبو العالمية', s: 'wait', imp: 2,
-    n: 'إيميل لأوبو العالمية بخصوص معالجة الصور. مستني موافقتك عشان يتبعت.',
+  { id: '05', d: '2026-11-25', t: 'إرسال رسالة طلب إيقاف معالجة الصور إلى أوبو العالمية', s: 'wait', imp: 2,
+    n: 'رسالة إلى أوبو العالمية بخصوص معالجة الصور. بانتظار موافقتك لإرسالها.',
     r: 'https://wa.me/16508702892?text=%D8%AA%D8%A7%D8%B3%D9%83+05+-+%D8%A5%D9%8A%D9%85%D9%8A%D9%84+%D8%A3%D9%88%D8%A8%D9%88+%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%85%D9%8A%D8%A9%3A+' },
-  { id: '06', d: '2026-12-03', t: 'تصميم داشبورد مُنجز الجديدة (الصفحة دي)', s: 'doing', imp: 3,
-    n: 'الصفحة اللي قدامك دي. بنعدّل فيها لحد ما تبقى على ذوقك بالظبط.',
+  { id: '06', d: '2026-12-03', t: 'تصميم لوحة مُنجز الجديدة (هذه الصفحة)', s: 'doing', imp: 3,
+    n: 'الصفحة التي أمامك. نعدّلها حتى تصبح على ذوقك تمامًا.',
     r: 'https://wa.me/16508702892?text=%D8%AA%D8%A7%D8%B3%D9%83+06+-+%D8%AA%D8%B5%D9%85%D9%8A%D9%85+%D8%AF%D8%A7%D8%B4%D8%A8%D9%88%D8%B1%D8%AF+%D9%85%D9%8F%D9%86%D8%AC%D8%B2%3A+' },
   { id: '07', d: '2026-12-02', t: 'إطلاق براند اسك ساينس: ريل لعبة المتحف + البوست', s: 'doing', imp: 4,
-    n: 'ريل لعبة المتحف وبوست الإطلاق لبراند اسك ساينس. شغالين عليهم.',
+    n: 'ريل لعبة المتحف ومنشور الإطلاق لعلامة اسك ساينس. نعمل عليهما.',
     r: 'https://wa.me/16508702892?text=%D8%AA%D8%A7%D8%B3%D9%83+07+-+%D8%A5%D8%B7%D9%84%D8%A7%D9%82+%D8%A8%D8%B1%D8%A7%D9%86%D8%AF+%D8%A7%D8%B3%D9%83+%D8%B3%D8%A7%D9%8A%D9%86%D8%B3%3A+' },
   { id: '08', d: '2026-12-02', t: 'لعبة المتحف الكاملة + نسخة الموبايل الخفيفة', s: 'done', imp: 1,
-    n: 'اللعبة الكاملة والنسخة الخفيفة للموبايل الاتنين لايف ومتجربين.',
+    n: 'اللعبة الكاملة والنسخة الخفيفة للهاتف كلتاهما تعملان وقد جُرّبتا.',
     r: 'https://wa.me/16508702892?text=%D8%AA%D8%A7%D8%B3%D9%83+08+-+%D9%84%D8%B9%D8%A8%D8%A9+%D8%A7%D9%84%D9%85%D8%AA%D8%AD%D9%81%3A+' },
-  { id: '09', d: '2026-12-03', t: 'أبطال الحصة: زرار تصفير النقاط (?v=6)', s: 'done', imp: 1,
-    n: 'زرار التصفير اشتغل لايف: ضغطة تسلّح، وضغطتين يصفّر النقاط والأسماء تفضل.',
+  { id: '09', d: '2026-12-03', t: 'أبطال الحصة: زر تصفير النقاط (?v=6)', s: 'done', imp: 1,
+    n: 'زر التصفير يعمل مباشرة: ضغطة واحدة للتسليح، وضغطتان لتصفير النقاط مع بقاء الأسماء.',
     r: 'https://wa.me/16508702892?text=%D8%AA%D8%A7%D8%B3%D9%83+09+-+%D8%A3%D8%A8%D8%B7%D8%A7%D9%84+%D8%A7%D9%84%D8%AD%D8%B5%D8%A9+-+%D8%AA%D8%B5%D9%81%D9%8A%D8%B1+%D8%A7%D9%84%D9%86%D9%82%D8%A7%D8%B7%3A+' },
-  { id: '10', d: '2026-12-03', t: 'تسجيل حضور النهارده (رابعة A + خامسة A حصة 7)', s: 'done', imp: 1,
-    n: 'اتسجل حضور رابعة A وخامسة A (حصة 7) في الشيت.',
+  { id: '10', d: '2026-12-03', t: 'تسجيل حضور اليوم (رابعة A + خامسة A الحصة 7)', s: 'done', imp: 1,
+    n: 'سُجّل حضور رابعة A وخامسة A (الحصة 7) في الجدول.',
     r: 'https://wa.me/16508702892?text=%D8%AA%D8%A7%D8%B3%D9%83+10+-+%D8%AA%D8%B3%D8%AC%D9%8A%D9%84+%D8%AD%D8%B6%D9%88%D8%B1+%D8%A7%D9%84%D9%86%D9%87%D8%A7%D8%B1%D8%AF%D9%87%3A+' },
   { id: '11', d: '2026-11-26', t: 'حجز كشف شبكية لماما (أ.د. خالد مراد)', s: 'done', imp: 1,
-    n: 'اتحجز الكشف عند أ.د. خالد مراد.',
+    n: 'حُجز الكشف عند أ.د. خالد مراد.',
     r: 'https://wa.me/16508702892?text=%D8%AA%D8%A7%D8%B3%D9%83+11+-+%D8%AD%D8%AC%D8%B2+%D9%83%D8%B4%D9%81+%D8%A7%D9%84%D8%B4%D8%A8%D9%83%D9%8A%D8%A9+%D9%84%D9%85%D8%A7%D9%85%D8%A7%3A+' },
   { id: '12', d: '2026-11-24', t: 'مشكلة سماعة المكالمات الهمسية', s: 'done', imp: 1,
-    n: 'مشكلة السماعة اتحلت.',
+    n: 'حُلّت مشكلة السماعة.',
     r: 'https://wa.me/16508702892?text=%D8%AA%D8%A7%D8%B3%D9%83+12+-+%D9%85%D8%B4%D9%83%D9%84%D8%A9+%D8%A7%D9%84%D8%B3%D9%85%D8%A7%D8%B9%D8%A9%3A+' },
   { id: '13', d: '2026-12-04', t: 'متابعة دفعات شهر 12', s: 'doing', imp: 4,
-    n: 'شهر 12 لسه في أوله: 5 طلبة دفعوا و38 لسه. بنمشي وراهم أول بأول.',
+    n: 'شهر 12 ما زال في بدايته: 5 طلبة دفعوا و38 لم يدفعوا بعد. نتابعهم أولًا بأول.',
     r: 'https://wa.me/16508702892?text=%D8%AA%D8%A7%D8%B3%D9%83%2013%20-%20%D9%85%D8%AA%D8%A7%D8%A8%D8%B9%D8%A9%20%D8%AF%D9%81%D8%B9%D8%A7%D8%AA%20%D8%B4%D9%87%D8%B1%2012%3A%20' },
   { id: '14', d: '2026-12-04', t: 'متابعة المتبقي من شهر 11', s: 'doing', imp: 4,
-    n: '9 طلبة لسه مدفعوش و2 دفعوا جزء. المتبقي عليهم لسه.',
+    n: '9 طلبة لم يدفعوا بعد و2 دفعوا جزءًا. المتبقي عليهم ما زال قائمًا.',
     r: 'https://wa.me/16508702892?text=%D8%AA%D8%A7%D8%B3%D9%83%2014%20-%20%D9%85%D8%AA%D8%A7%D8%A8%D8%B9%D8%A9%20%D8%A7%D9%84%D9%85%D8%AA%D8%A8%D9%82%D9%8A%20%D9%85%D9%86%20%D8%B4%D9%87%D8%B1%2011%3A%20' },
   { id: '15', d: '2026-12-04', t: 'رد سؤال ولي أمر طالب عن مواعيد الحصص/الشهرين المدفوعين', s: 'wait', imp: 5,
-    n: 'مستنيين منك مواعيد الطالب الصح وعدد الحصص عشان نرد على ولي الأمر.',
+    n: 'بانتظار مواعيد الطالب الصحيحة وعدد الحصص منك للرد على ولي الأمر.',
     r: 'https://wa.me/16508702892?text=%D8%AA%D8%A7%D8%B3%D9%83%2015%20-%20%D8%B1%D8%AF%20%D8%B3%D8%A4%D8%A7%D9%84%20%D9%88%D9%84%D9%8A%20%D8%A3%D9%85%D8%B1%20%D8%B7%D8%A7%D9%84%D8%A8%3A%20' },
   { id: '16', d: '2026-12-04', t: 'نتيجة كشف شبكية ماما والخطوة التالية', s: 'wait', imp: 5,
-    n: 'الكشف اتحجز عند أ.د. خالد مراد. محتاجين نعرف النتيجة وهل محتاجة متابعة أو صور للأشعة.',
+    n: 'حُجز الكشف عند أ.د. خالد مراد. نحتاج إلى معرفة النتيجة وما إذا كانت تحتاج متابعة أو صورًا للأشعة.',
     r: 'https://wa.me/16508702892?text=%D8%AA%D8%A7%D8%B3%D9%83%2016%20-%20%D9%86%D8%AA%D9%8A%D8%AC%D8%A9%20%D9%83%D8%B4%D9%81%20%D9%85%D8%A7%D9%85%D8%A7%3A%20' },
   { id: '17', d: '2026-12-04', t: 'أبطال الحصة: اللمسات الأخيرة', s: 'doing', imp: 3,
-    n: 'سطر "راوند 1" للمدرس لوحده، ترتيب الشريط العلوي على اللابتوب، واستيراد جوجل شيت حقيقي.',
+    n: 'سطر "راوند 1" للمدرس وحده، وترتيب الشريط العلوي على الحاسوب المحمول، واستيراد جدول Google حقيقي.',
     r: 'https://wa.me/16508702892?text=%D8%AA%D8%A7%D8%B3%D9%83%2017%20-%20%D8%A3%D8%A8%D8%B7%D8%A7%D9%84%20%D8%A7%D9%84%D8%AD%D8%B5%D8%A9%20%D8%A7%D9%84%D9%84%D9%85%D8%B3%D8%A7%D8%AA%20%D8%A7%D9%84%D8%A3%D8%AE%D9%8A%D8%B1%D8%A9%3A%20' },
 ];
-const I18N = {"ar": {"eyebrow": "مُنجز // الداشبورد", "h1": "لوحة المهام", "intro": "كل اللي طلبتيه في صفحة واحدة: اللي محتاج ردك، واللي شغالين عليه، واللي خلص.", "hint": "دوسي على أي حاجة — كله بيفتح 🦋", "s_tasks": "المهام", "s_fees": "الرسوم", "s_links": "روابط سريعة", "s_personal": "خاص", "ord": "مترتبة بالأهمية — الأهم فوق. اسحبي ⣿ عشان تحركي أي مهمة.", "pord": "خاص بيكي انتي بس — بيتحفط على تليفونك، مش على النت", "g_wait": "مستنيينك", "g_doing": "شغّالين عليها", "g_done": "خلصت مؤخرًا", "t_wait": "محتاجة ردك", "t_doing": "شغالة دلوقتي", "t_done_l": "خلصت", "tasks_of": "من {n} مهمة", "f_all": "الكل", "f_wait": "مستنية", "f_doing": "شغالة", "f_done": "خلصت", "tab_tasks": "المهام", "tab_fees": "الرسوم", "tab_links": "الروابط", "tab_personal": "خاص", "p_tasks": "مهام", "p_exp": "مصاريف", "p_hab": "عادات", "p_task_ph": "اكتبي مهمة...", "p_amt_ph": "المبلغ", "p_lbl_ph": "على ايه؟", "p_hab_ph": "عادة جديدة...", "p_add": "إضافة", "p_task_empty": "لسه مفيش مهام — اكتبي أول واحدة فوق.", "p_exp_empty": "سجّلي أول مصروف: المبلغ، على ايه، والتاريخ.", "p_hab_empty": "ضيفي عادة، وبعدين دوسي على اليوم كل مرة تعمليها.", "p_total": "إجمالي", "p_expense": "مصروف", "p_streak": "سلسلة {n} يوم", "tap": "دوسي للتفاصيل", "students": "طالب", "close": "إغلاق", "done_aria": "تم", "move": "اسحبي للتحريك", "reply": "💬 ردّي على مُنجز", "details": "التفاصيل", "your_note": "ملاحظتك", "note_ph": "اكتبي ملاحظة لنفسك...", "l0": "لعبة النقاط", "l1": "لعبة المتحف", "l2": "مهمة الكيمياء", "snap": "آخر تحديث", "lang_btn": "English", "small": "مُنجز · اتعمل بإيد بحب 🦋 لهاجر · آخر تحديث {stamp} · الأرقام صورة ثابتة، بتتحدّث لما تطلبي · حالة المهام والملاحظات محفوظة على الجهاز ده بس · v10"}, "en": {"eyebrow": "MONJEZ // DASHBOARD", "h1": "Task Board", "intro": "Everything you asked for on one page: what needs you, what is running, and what is done.", "hint": "tap things — everything here opens 🦋", "s_tasks": "Tasks", "s_fees": "Fees", "s_links": "Quick links", "s_personal": "Personal", "ord": "ordered by importance — the top one matters most. drag ⣿ to move anything.", "pord": "Just for you — saved on your phone, not online", "g_wait": "Waiting on you", "g_doing": "Running now", "g_done": "Done recently", "t_wait": "needs your reply", "t_doing": "in progress", "t_done_l": "Done", "tasks_of": "of {n} tasks", "f_all": "All", "f_wait": "Waiting", "f_doing": "Running", "f_done": "Done", "tab_tasks": "TASKS", "tab_fees": "FEES", "tab_links": "LINKS", "tab_personal": "PERSONAL", "p_tasks": "Tasks", "p_exp": "Expenses", "p_hab": "Habits", "p_task_ph": "Write a task...", "p_amt_ph": "Amount", "p_lbl_ph": "What for?", "p_hab_ph": "New habit...", "p_add": "Add", "p_task_empty": "No tasks yet — write your first one above.", "p_exp_empty": "Log your first expense: amount, what for, and date.", "p_hab_empty": "Add a habit, then tap each day you do it.", "p_total": "Total", "p_expense": "Expense", "p_streak": "{n}-day streak", "tap": "tap for breakdown", "students": "students", "close": "Close", "done_aria": "Done", "move": "Drag to move", "reply": "💬 Reply to Monjez", "details": "Details", "your_note": "Your note", "note_ph": "Write a note to yourself...", "l0": "Points game", "l1": "Museum game", "l2": "Chem mission", "snap": "Snapshot", "lang_btn": "العربية", "small": "monjez · handmade with 🦋 for hagar · snapshot {stamp} · numbers are a still photo, they refresh when you ask · task statuses & notes live only on this device · v10"}};
+const I18N = {"ar": {"eyebrow": "مُنجز // الداشبورد", "h1": "لوحة المهام", "intro": "كل ما طلبتِه في صفحة واحدة: ما يحتاج إلى ردّك، وما نعمل عليه، وما اكتمل.", "hint": "اضغطي على أي عنصر — كل شيء يُفتح 🦋", "s_tasks": "المهام", "s_fees": "الرسوم", "s_links": "روابط سريعة", "s_personal": "خاص", "ord": "مرتبة بالأهمية — الأهم في الأعلى. اسحبي ⣿ لتحريك أي مهمة.", "pord": "خاص بكِ وحدك — يُحفظ على هاتفك، لا على الإنترنت", "g_wait": "بانتظارك", "g_doing": "قيد التنفيذ", "g_done": "اكتملت مؤخرًا", "t_wait": "تحتاج إلى ردّك", "t_doing": "جارية الآن", "t_done_l": "اكتملت", "tasks_of": "من {n} مهمة", "f_all": "الكل", "f_wait": "منتظرة", "f_doing": "جارية", "f_done": "مكتملة", "tab_tasks": "المهام", "tab_fees": "الرسوم", "tab_links": "الروابط", "tab_personal": "خاص", "p_tasks": "مهام", "p_exp": "نفقات", "p_hab": "عادات", "p_task_ph": "اكتبي مهمة...", "p_amt_ph": "المبلغ", "p_lbl_ph": "على ماذا؟", "p_hab_ph": "عادة جديدة...", "p_add": "إضافة", "p_task_empty": "لا توجد مهام بعد — اكتبي أول مهمة في الأعلى.", "p_exp_empty": "سجّلي أول نفقة: المبلغ، والبند، والتاريخ.", "p_hab_empty": "أضيفي عادة، ثم اضغطي على اليوم في كل مرة تؤدينها.", "p_total": "الإجمالي", "p_expense": "نفقة", "p_streak": "سلسلة {n} أيام", "tap": "اضغطي للتفاصيل", "students": "طالب", "close": "إغلاق", "done_aria": "تم", "move": "اسحبي للتحريك", "reply": "💬 الرد على مُنجز", "details": "التفاصيل", "your_note": "ملاحظتك", "note_ph": "اكتبي ملاحظة لنفسك...", "l0": "لعبة النقاط", "l1": "لعبة المتحف", "l2": "مهمة الكيمياء", "snap": "آخر تحديث", "lang_btn": "English", "small": "مُنجز · صُنع بحب 🦋 لهاجر · آخر تحديث {stamp} · الأرقام لقطة ثابتة تُحدَّث عند طلبك · حالة المهام والملاحظات محفوظة على هذا الجهاز فقط · v10"}, "en": {"eyebrow": "MONJEZ // DASHBOARD", "h1": "Task Board", "intro": "Everything you asked for on one page: what needs you, what is running, and what is done.", "hint": "tap things — everything here opens 🦋", "s_tasks": "Tasks", "s_fees": "Fees", "s_links": "Quick links", "s_personal": "Personal", "ord": "ordered by importance — the top one matters most. drag ⣿ to move anything.", "pord": "Just for you — saved on your phone, not online", "g_wait": "Waiting on you", "g_doing": "Running now", "g_done": "Done recently", "t_wait": "needs your reply", "t_doing": "in progress", "t_done_l": "Done", "tasks_of": "of {n} tasks", "f_all": "All", "f_wait": "Waiting", "f_doing": "Running", "f_done": "Done", "tab_tasks": "TASKS", "tab_fees": "FEES", "tab_links": "LINKS", "tab_personal": "PERSONAL", "p_tasks": "Tasks", "p_exp": "Expenses", "p_hab": "Habits", "p_task_ph": "Write a task...", "p_amt_ph": "Amount", "p_lbl_ph": "What for?", "p_hab_ph": "New habit...", "p_add": "Add", "p_task_empty": "No tasks yet — write your first one above.", "p_exp_empty": "Log your first expense: amount, what for, and date.", "p_hab_empty": "Add a habit, then tap each day you do it.", "p_total": "Total", "p_expense": "Expense", "p_streak": "{n}-day streak", "tap": "tap for breakdown", "students": "students", "close": "Close", "done_aria": "Done", "move": "Drag to move", "reply": "💬 Reply to Monjez", "details": "Details", "your_note": "Your note", "note_ph": "Write a note to yourself...", "l0": "Points game", "l1": "Museum game", "l2": "Chem mission", "snap": "Snapshot", "lang_btn": "العربية", "small": "monjez · handmade with 🦋 for hagar · snapshot {stamp} · numbers are a still photo, they refresh when you ask · task statuses & notes live only on this device · v10"}};
 const TEN = {"01": {"t": "Apply to Rewaq Al-Azhar (registration closes around Dec 8)", "n": "The application is ready from our session. We need to confirm it was sent before registration closes on Dec 8."}, "02": {"t": "Chapter 10 game script: The Stolen Mask puzzle", "n": "Waiting for your \"start\" on the final script so we can continue the art and build."}, "03": {"t": "Finish the Muse AI sign-up from your phone", "n": "Sign-up is stuck at a step only you can do from your phone. Two minutes and it's done."}, "04": {"t": "Restrict the December sheet sharing to specific emails?", "n": "The sheet is currently open to anyone with the link. If you want it locked to specific emails, tell me."}, "05": {"t": "Send the email asking OPPO Global to stop processing the photos", "n": "An email to OPPO Global about photo processing. Waiting for your approval before it goes out."}, "06": {"t": "Design the new Monjez dashboard (this page)", "n": "This page you're looking at. We keep tweaking it until it's exactly your taste."}, "07": {"t": "Ask Science brand launch: museum game reel + post", "n": "The museum game reel and the launch post for the Ask Science brand. We're working on them."}, "08": {"t": "Full museum game + light mobile version", "n": "Both the full game and the light mobile version are live and tested."}, "09": {"t": "Class Heroes: points reset button (?v=6)", "n": "The reset button works live: one press arms it, two presses reset the points and the names stay."}, "10": {"t": "Log today's attendance (4th grade A + 5th grade A, period 7)", "n": "Attendance for 4th grade A and 5th grade A (period 7) was logged in the sheet."}, "11": {"t": "Book mom's retina exam (Prof. Dr. Khaled Mourad)", "n": "The exam is booked with Prof. Dr. Khaled Mourad."}, "12": {"t": "Whisper-call headset problem", "n": "The headset problem is fixed."}, "13": {"t": "Follow up on December payments", "n": "December has just started: 5 students paid and 38 haven't yet. We're following up one by one."}, "14": {"t": "Follow up on what's left from November", "n": "9 students haven't paid and 2 paid part. The balance is still open."}, "15": {"t": "Reply to a parent's question about class times and the two paid months", "n": "Waiting for the student's correct schedule and number of sessions so we can reply to the parent."}, "16": {"t": "Mom's retina exam result and next step", "n": "The exam is booked with Prof. Dr. Khaled Mourad. We need the result and whether she needs a follow-up or scan images."}, "17": {"t": "Class Heroes: final touches", "n": "A \"Round 1\" line for the teacher alone, the top bar order on laptop, and a real Google Sheet import."}};
 const AR_DAYS_FULL = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const AR_MONTHS_FULL = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const EN_DAYS_SHORT = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const AR_DAYS_SHORT = ['أحد','اثن','ثلا','أرب','خمي','جمع','سبت'];
-Object.assign(I18N.ar, {"p_bills": "الفواتير", "p_bill_ph": "اسم الفاتورة...", "p_bill_empty": "مفيش فواتير لسه — ضيفي أول فاتورة: الاسم، المبلغ، وميعاد الاستحقاق.", "p_net": "المحصّل ناقص المصاريف", "p_collected": "المحصّل", "p_spent": "المصاريف", "p_left": "المتبقي", "p_due": "الاستحقاق"});
+Object.assign(I18N.ar, {"p_bills": "الفواتير", "p_bill_ph": "اسم الفاتورة...", "p_bill_empty": "لا توجد فواتير بعد — أضيفي أول فاتورة: الاسم، والمبلغ، وتاريخ الاستحقاق.", "p_net": "المحصَّل مطروحًا منه النفقات", "p_collected": "المحصّل", "p_spent": "النفقات", "p_left": "المتبقي", "p_due": "الاستحقاق"});
 Object.assign(I18N.en, {"p_bills": "Bills", "p_bill_ph": "Bill name...", "p_bill_empty": "No bills yet — add your first: name, amount and due date.", "p_net": "Collected minus expenses", "p_collected": "Collected", "p_spent": "Expenses", "p_left": "Left", "p_due": "Due"});
 let LANG = 'ar';
 try { const sl = localStorage.getItem('monjez-alt-lang'); if (sl === 'en' || sl === 'ar') LANG = sl; } catch(eL){}
