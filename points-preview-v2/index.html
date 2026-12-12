@@ -180,7 +180,7 @@ body.playmode #resetPlayBtn{display:inline-flex}
 .qt.warn .qt-bar i::before{box-shadow:0 0 12px 4px #ef4444,0 0 4px 1px #fff}
 .qt.over .qt-bar i{background-color:#dc2626;box-shadow:0 0 14px 3px rgba(220,38,38,.7);animation:none;filter:none}
 .qt.over .qt-bar{background:linear-gradient(180deg,#fee2e2,#fef2f2);box-shadow:inset 0 1px 3px rgba(220,38,38,.22),0 0 14px 1px rgba(220,38,38,.4)}
-.qt-add5{background:#fff;border:2px solid var(--qtc-soft);color:var(--qtc-ink);border-radius:999px;padding:.45rem .85rem;font-weight:900;font-size:.85rem;line-height:1;min-height:2.3rem;white-space:nowrap;transition:background .15s,transform .1s}
+.qt-add5{direction:ltr;background:#fff;border:2px solid var(--qtc-soft);color:var(--qtc-ink);border-radius:999px;padding:.45rem .85rem;font-weight:900;font-size:.85rem;line-height:1;min-height:2.3rem;white-space:nowrap;transition:background .15s,transform .1s}
 .qt-add5:active{background:var(--qtc-soft);transform:scale(.96)}
 .qt.over .qt-add5{border-color:#fca5a5;color:#b91c1c}
 .qt-mute{display:inline-grid;place-items:center;width:2.3rem;height:2.3rem;border-radius:50%;background:#fff;border:2px solid var(--qtc-soft);color:var(--qtc-ink);transition:background .15s,border-color .15s,transform .1s,color .15s}
@@ -614,7 +614,7 @@ main{padding:.5rem 1rem}
     <div id="qTimer" class="qt hidden">
       <div class="qt-row">
         <div class="qt-pill"><span class="qt-ic" data-ic="clock"></span><b id="qtNum">30</b><small id="qtUnit" data-i18n="qUnit">ث</small><b id="qtOverTxt" class="hidden" data-i18n="qOver">انتهى الوقت</b></div>
-        <button type="button" class="qt-add5" id="qtAdd5" onclick="addQTime(5)" data-i18n="qAdd5">+5 ثواني</button>
+        <button type="button" class="qt-add5" id="qtAdd5" onclick="addQTime(5)" data-i18n="qAdd5" dir="ltr">+5</button>
         <button type="button" class="qt-mute" id="qtMuteBtn" onclick="toggleQtMute()" aria-label="كتم صوت التنبيه"><span id="qtMuteIc" data-ic="vol"></span></button>
       </div>
       <div class="qt-bar"><i id="qtBar" style="width:100%"></i></div>
@@ -819,7 +819,7 @@ const i18n = {
   noStudents:"لا يوجد طلاب", addStudentsPrompt:"أضف أسماء الطلاب للبدء!", placeholder:"أدخل اسم الطالب...",
   heroRole:"دور البطل:", isCorrect:"هل كانت الإجابة صحيحة؟", correctAnswerBtn:"إجابة صحيحة (+2)", wrongAnswerBtn:"إجابة خاطئة",
   qUnit:"ث", qOver:"انتهى الوقت", teamTurn:"دور الفريق:", whoAnswered:"من أجاب؟ اضغطي على اسمه",
-  qLenLabel:"وقت السؤال", qAdd5:"+5 ثواني", qLenNext:"الوقت الجديد هيتطبق من السؤال الجاي",
+  qLenLabel:"وقت السؤال", qAdd5:"+5", qLenNext:"الوقت الجديد هيتطبق من السؤال الجاي",
   qtSirenOn:"صوت التنبيه شغال (اضغطي للكتم)", qtSirenOff:"صوت التنبيه مقفول (اضغطي للتشغيل)",
   podiumTitle:"🏆 أبطال الحصة 🏆", podiumSub:"تهانينا للفرسان الفائزين!", watermarkTitle:"نجوم التميز",
   captureBtn:"تجهيز كصورة 📸", backBtn:"العودة للتطبيق", exitSnapBtn:"إنهاء وضع التصوير",
@@ -867,7 +867,7 @@ const i18n = {
   noStudents:"No Students", addStudentsPrompt:"Add student names to begin!", placeholder:"Enter student name...",
   heroRole:"Hero's Turn:", isCorrect:"Was the answer correct?", correctAnswerBtn:"Correct Answer (+2)", wrongAnswerBtn:"Wrong Answer",
   qUnit:"s", qOver:"Time is up", teamTurn:"Team turn:", whoAnswered:"Who answered? Tap the name",
-  qLenLabel:"Question time", qAdd5:"+5 sec", qLenNext:"New time applies from the next question",
+  qLenLabel:"Question time", qAdd5:"+5", qLenNext:"New time applies from the next question",
   qtSirenOn:"Alert sound on (tap to mute)", qtSirenOff:"Alert sound off (tap to unmute)",
   podiumTitle:"🏆 Class Heroes 🏆", podiumSub:"Congratulations to the winners!", watermarkTitle:"Stars of Excellence",
   captureBtn:"Prepare Snap 📸", backBtn:"Back to App", exitSnapBtn:"Exit Camera",
