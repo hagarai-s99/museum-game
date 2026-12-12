@@ -161,18 +161,15 @@ body.playmode #resetPlayBtn{display:inline-flex}
 /* مؤقت السؤال (فردي وفرق) */
 .qt{--qtc:#dc2626;--qtc-soft:#fee2e2;--qtc-glow:rgba(220,38,38,.55);--qtc-ink:#7f1d1d;display:flex;flex-direction:column;gap:.55rem;margin:.1rem 0 .9rem}
 .qt-row{display:flex;align-items:center;justify-content:center;gap:.5rem;flex-wrap:wrap}
-.qt-pill{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.35rem;background:linear-gradient(180deg,#ef4444 0%,#dc2626 58%,#b91c1c 100%);border:2px solid #b91c1c;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3);border-radius:999px;padding:.32rem 1rem;font-weight:900;font-size:1.7rem;line-height:1.1;min-width:6.6rem;letter-spacing:.02em;box-shadow:0 0 0 2px rgba(255,255,255,.8),0 0 8px 0 var(--qtc-glow),0 5px 14px -7px var(--qtc-glow);animation:qtLed 2.6s ease-in-out infinite;transition:background .25s,border-color .25s,color .25s}
+.qt-pill{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.35rem;background:linear-gradient(180deg,#ef4444 0%,#dc2626 58%,#b91c1c 100%);border:2px solid #b91c1c;color:#fff;border-radius:999px;padding:.32rem 1rem;font-weight:900;font-size:1.7rem;line-height:1.1;min-width:6.6rem;letter-spacing:.02em;box-shadow:0 0 0 2px rgba(255,255,255,.85);transition:background .25s,border-color .25s,color .25s}
 .qt-pill .qt-ic{font-size:1rem;opacity:.85}
 .qt-pill small{font-size:.85rem;font-weight:800;opacity:.95}
-@keyframes qtLed{
-  0%,100%{box-shadow:0 0 0 2px rgba(255,255,255,.75),0 0 7px 0 var(--qtc-glow),0 5px 12px -7px var(--qtc-glow)}
-  50%{box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 20px 4px var(--qtc-glow),0 5px 18px -5px var(--qtc-glow)}
-}
+/* الهالة اتشالت من العداد: الشريط بس هو اللي بينوّر */
 .qt.warn{--qtc-glow:rgba(220,38,38,.82)}
-.qt.warn .qt-pill{animation-duration:.62s;background:linear-gradient(180deg,#dc2626 0%,#b91c1c 60%,#991b1b 100%);border-color:#991b1b}
+.qt.warn .qt-pill{background:linear-gradient(180deg,#dc2626 0%,#b91c1c 60%,#991b1b 100%);border-color:#991b1b}
 .qt.beat .qt-pill{animation:qtBeat .38s ease-out}
 @keyframes qtBeat{0%{transform:scale(1)}38%{transform:scale(1.07)}100%{transform:scale(1)}}
-.qt.over .qt-pill{background:linear-gradient(180deg,#991b1b 0%,#7f1d1d 100%);border-color:#7f1d1d;color:#fff;font-size:1rem;padding:.55rem 1rem;animation:none;box-shadow:0 0 0 2px rgba(255,255,255,.75),0 0 16px 2px rgba(153,27,27,.55)}
+.qt.over .qt-pill{background:linear-gradient(180deg,#991b1b 0%,#7f1d1d 100%);border-color:#7f1d1d;color:#fff;font-size:1rem;padding:.55rem 1rem;animation:none;box-shadow:0 0 0 2px rgba(255,255,255,.8)}
 .qt-bar{position:relative;height:11px;border-radius:999px;background:linear-gradient(180deg,#f1f2f6,#fdf2f2);box-shadow:inset 0 1px 3px rgba(17,24,39,.2),0 0 0 1px rgba(255,255,255,.7),0 0 12px -1px var(--qtc-glow);margin:.15rem .2rem 0;transition:background .3s,box-shadow .3s}
 .qt-bar i{position:relative;display:block;height:100%;border-radius:999px;overflow:hidden;background-color:var(--qtc);background-image:linear-gradient(180deg,rgba(255,255,255,.30) 0%,rgba(255,255,255,.05) 42%,rgba(0,0,0,.10) 100%);box-shadow:0 0 10px 1px var(--qtc-glow),0 0 24px 5px var(--qtc-glow),inset 0 1px 0 rgba(255,255,255,.55);transition:width .22s linear,background-color .35s,box-shadow .35s}
 .qt-bar i::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.55) 45%,transparent 90%);opacity:.35;animation:qtSheen 1.9s linear infinite}
@@ -977,6 +974,24 @@ function playSound(type){
     }
   } catch(e){}
 }
+/* صوت الإجابة الخاطئة: نغمتين هابطتين بلطف (أوه-أوه) بدل النغمة الجافة القديمة */
+function playOops(){
+  if (!soundOn || qtMute || !getCtx()) return;
+  try{
+    const c = getCtx(), t0 = c.currentTime + 0.01;
+    [[523.25,0,0.16],[392.00,0.15,0.34]].forEach(function(n){
+      const o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter();
+      lp.type = 'lowpass'; lp.frequency.value = 2200; lp.Q.value = 0.0001;
+      o.type = 'triangle'; o.frequency.setValueAtTime(n[0], t0+n[1]);
+      g.gain.setValueAtTime(0.0001, t0+n[1]);
+      g.gain.linearRampToValueAtTime(0.10, t0+n[1]+0.03);
+      g.gain.setValueAtTime(0.10, t0+n[1]+n[2]*0.6);
+      g.gain.linearRampToValueAtTime(0.0001, t0+n[1]+n[2]);
+      o.connect(g); g.connect(lp); lp.connect(outNode(c));
+      o.start(t0+n[1]); o.stop(t0+n[1]+n[2]+0.05);
+    });
+  }catch(e){}
+}
 function updateSoundBtn(){ document.getElementById('soundBtn').innerHTML = ic(soundOn?'vol':'mute'); }
 function toggleSound(){ soundOn = !soundOn; updateSoundBtn(); save(); if (soundOn) { initAudio(); playSound('add'); } }
 
@@ -1586,50 +1601,48 @@ function qtBeat(sec){
   }
   qtTickSound(sec);
 }
-/* ============ سرينة نظيفة في آخر ٥ ثواني (WebAudio، من غير أي ملفات) ============ */
+/* ============ سرينة إسعاف حقيقية (wee-woo) في آخر ٥ ثواني (WebAudio، من غير أي ملفات) ============ */
+const QT_SIR_LO = 700, QT_SIR_HI = 985;   /* النغمتين اللي السرينة بتلف بينهم */
+function qtSirenVoice(){
+  const c = getCtx(); if (!c) return null;
+  const o = c.createOscillator(), o2 = c.createOscillator();
+  const g = c.createGain(), g2 = c.createGain(), lp = c.createBiquadFilter();
+  lp.type = 'lowpass'; lp.frequency.value = 3800; lp.Q.value = 0.0001;   /* قطع نظيف، من غير رنين أو بيز */
+  o.type = 'sine'; o2.type = 'triangle';
+  g2.gain.value = 0.22;                     /* جسم خفيف فوق النغمة، بيديها طابع سرينة مش صفارة */
+  o.connect(g); o2.connect(g2); g2.connect(g); g.connect(lp); lp.connect(outNode(c));
+  return {c:c, o:o, o2:o2, g:g};
+}
+function qtAmbulance(t0, cycles, step, peak){
+  const v = qtSirenVoice(); if (!v) return;
+  const total = cycles * step * 2;
+  v.o.frequency.setValueAtTime(QT_SIR_LO, t0);
+  v.o2.frequency.setValueAtTime(QT_SIR_LO*2, t0);
+  let t = t0;
+  for (let i=0;i<cycles;i++){
+    t += step;
+    v.o.frequency.linearRampToValueAtTime(QT_SIR_HI, t);
+    v.o2.frequency.linearRampToValueAtTime(QT_SIR_HI*2, t);
+    t += step;
+    v.o.frequency.linearRampToValueAtTime(QT_SIR_LO, t);
+    v.o2.frequency.linearRampToValueAtTime(QT_SIR_LO*2, t);
+  }
+  v.g.gain.setValueAtTime(0.0001, t0);
+  v.g.gain.linearRampToValueAtTime(peak, t0 + 0.05);          /* دخول ناعم، من غير طقة */
+  v.g.gain.setValueAtTime(peak, t0 + Math.max(0.06, total - 0.08));
+  v.g.gain.linearRampToValueAtTime(0.0001, t0 + total + 0.04);
+  const stopAt = t0 + total + 0.08;
+  v.o.start(t0); v.o2.start(t0); v.o.stop(stopAt); v.o2.stop(stopAt);
+}
+/* كل ثانية من آخر ٥ ثواني: ونة إسعاف واحدة (فوق وتحت) */
 function qtSirenPulse(sec){
   const c = getCtx(); if (!c) return;
-  try{
-    const t0 = c.currentTime + 0.01;
-    const k = Math.max(1, Math.min(5, sec));     /* 5 = أول ثانية، 1 = الأخيرة */
-    const lift = (5 - k) * 40;                   /* كل ثانية درجة أعلى شوية */
-    const lo = 660 + lift, hi = 1080 + lift;
-    const o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), g2 = c.createGain(), lp = c.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.value = 3200; lp.Q.value = 0.7;   /* تنعيم، من غير رنين */
-    o.type = 'triangle'; o2.type = 'sine';
-    o.frequency.setValueAtTime(lo, t0);
-    o.frequency.linearRampToValueAtTime(hi, t0 + 0.12);
-    o.frequency.linearRampToValueAtTime(lo, t0 + 0.26);
-    o2.frequency.setValueAtTime(lo * 2, t0);
-    o2.frequency.linearRampToValueAtTime(hi * 2, t0 + 0.12);
-    o2.frequency.linearRampToValueAtTime(lo * 2, t0 + 0.26);
-    g2.gain.value = 0.16;                        /* توافق خفيف، مش بيز */
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(0.085, t0 + 0.03);
-    g.gain.setValueAtTime(0.085, t0 + 0.20);
-    g.gain.linearRampToValueAtTime(0.0001, t0 + 0.30);
-    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(lp); lp.connect(outNode(c));
-    o.start(t0); o2.start(t0); o.stop(t0 + 0.32); o2.stop(t0 + 0.32);
-  }catch(err){}
+  try{ qtAmbulance(c.currentTime + 0.01, 2, 0.22, 0.085); }catch(err){}
 }
+/* عند الصفر: عواء إسعاف أطول وأكمل */
 function qtSirenEnd(){
   const c = getCtx(); if (!c) return;
-  try{
-    const t0 = c.currentTime + 0.01;
-    const o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.value = 3400; lp.Q.value = 0.7;
-    o.type = 'triangle';
-    o.frequency.setValueAtTime(700, t0);
-    [[1150,0.16],[700,0.34],[1150,0.50],[700,0.68],[1010,0.84]].forEach(pair=>{
-      o.frequency.linearRampToValueAtTime(pair[0], t0 + pair[1]);
-    });
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(0.105, t0 + 0.04);
-    g.gain.setValueAtTime(0.105, t0 + 0.80);
-    g.gain.linearRampToValueAtTime(0.0001, t0 + 1.0);
-    o.connect(g); g.connect(lp); lp.connect(outNode(c));
-    o.start(t0); o.stop(t0 + 1.02);
-  }catch(err){}
+  try{ qtAmbulance(c.currentTime + 0.01, 4, 0.23, 0.115); }catch(err){}
 }
 /* الصوت بيشتغل بس في آخر ٥ ثواني، ومرة واحدة عند الصفر، ومش بيكرر بعد ما الوقت يخلص */
 function qtTickSound(left){
@@ -1794,7 +1807,7 @@ function submitRandomAnswer(correct){
     } else addTeamPoints(ti, POINTS.ANSWER.val);
   }
   else if (correct && id) addPoints(id, POINTS.ANSWER.val, POINTS.ANSWER.sound);
-  else playSound('low');
+  else playOops();   /* إجابة خاطئة: صوت لطيف هابط (فردي وفرق) */
   document.querySelectorAll('.random-selected').forEach(c=>c.classList.remove('random-selected'));
   setTimeout(()=>{ if (roundsFinished()) showRoundEnd(false); }, 900);
 }
