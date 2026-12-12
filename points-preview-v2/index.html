@@ -159,20 +159,37 @@ body.playmode #resetPlayBtn{display:inline-flex}
 #startSpinBtn{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(#fff,#e5e7eb);color:#312e81;font-weight:900;font-size:1.2rem;border-radius:50%;width:92px;height:92px;border:4px solid #a5b4fc;box-shadow:0 10px 25px rgba(0,0,0,.5);z-index:10}
 .cancel-glass{margin-top:2.5rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);color:#fff;padding:.5rem 1.5rem;border-radius:999px;font-size:1.1rem}
 /* مؤقت السؤال (فردي وفرق) */
-.qt{display:flex;flex-direction:column;gap:.45rem;margin:.1rem 0 .9rem}
-.qt-row{display:flex;align-items:center;justify-content:center;gap:.6rem;flex-wrap:wrap}
-.qt-pill{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;background:#eef2ff;border:2px solid #c7d2fe;color:#3730a3;border-radius:999px;padding:.3rem .9rem;font-weight:900;font-size:1.6rem;line-height:1.1;min-width:6.4rem;transition:background .2s,color .2s,border-color .2s}
-.qt-pill .qt-ic{font-size:1rem;opacity:.8}
+.qt{--qtc:#6366f1;--qtc-soft:#e0e7ff;--qtc-glow:rgba(99,102,241,.55);--qtc-ink:#3730a3;display:flex;flex-direction:column;gap:.55rem;margin:.1rem 0 .9rem}
+.qt-row{display:flex;align-items:center;justify-content:center;gap:.5rem;flex-wrap:wrap}
+.qt-pill{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.35rem;background:linear-gradient(180deg,#fff 0%,var(--qtc-soft) 100%);border:2px solid var(--qtc);color:var(--qtc-ink);border-radius:999px;padding:.32rem 1rem;font-weight:900;font-size:1.7rem;line-height:1.1;min-width:6.6rem;letter-spacing:.02em;box-shadow:0 0 0 2px rgba(255,255,255,.75),0 0 8px 0 var(--qtc-glow),0 5px 14px -7px var(--qtc-glow);animation:qtLed 2.6s ease-in-out infinite;transition:background .25s,border-color .25s,color .25s}
+.qt-pill .qt-ic{font-size:1rem;opacity:.85}
 .qt-pill small{font-size:.85rem;font-weight:800;opacity:.75}
-.qt.warn .qt-pill{background:#fef3c7;border-color:#fbbf24;color:#92400e}
-.qt.over .qt-pill{background:#dc2626;border-color:#b91c1c;color:#fff;font-size:1rem;padding:.55rem 1rem}
-.qt-bar{height:6px;border-radius:999px;background:#e5e7eb;overflow:hidden}
-.qt-bar i{display:block;height:100%;background:#6366f1;border-radius:999px;transition:width .25s linear,background .2s}
-.qt.warn .qt-bar i{background:#f59e0b}
-.qt.over .qt-bar i{background:#dc2626}
-.qt-add5{background:#fff;border:2px solid #c7d2fe;color:#4338ca;border-radius:999px;padding:.45rem .85rem;font-weight:900;font-size:.85rem;line-height:1;min-height:2.3rem;white-space:nowrap;transition:background .15s,transform .1s}
-.qt-add5:active{background:#e0e7ff;transform:scale(.96)}
+@keyframes qtLed{
+  0%,100%{box-shadow:0 0 0 2px rgba(255,255,255,.75),0 0 7px 0 var(--qtc-glow),0 5px 12px -7px var(--qtc-glow)}
+  50%{box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 20px 4px var(--qtc-glow),0 5px 18px -5px var(--qtc-glow)}
+}
+.qt.warn .qt-pill{animation-duration:1s}
+.qt.beat .qt-pill{animation:qtBeat .38s ease-out}
+@keyframes qtBeat{0%{transform:scale(1)}38%{transform:scale(1.07)}100%{transform:scale(1)}}
+.qt.over .qt-pill{background:#dc2626;border-color:#b91c1c;color:#fff;font-size:1rem;padding:.55rem 1rem;animation:none;box-shadow:0 0 18px 3px rgba(220,38,38,.6)}
+.qt-bar{position:relative;height:11px;border-radius:999px;background:linear-gradient(180deg,#e6e8f0,#f7f8fc);box-shadow:inset 0 1px 3px rgba(17,24,39,.2),0 0 0 1px rgba(255,255,255,.7),0 0 12px -1px var(--qtc-glow);margin:.15rem .2rem 0;transition:background .3s,box-shadow .3s}
+.qt-bar i{position:relative;display:block;height:100%;border-radius:999px;overflow:hidden;background-color:var(--qtc);background-image:linear-gradient(180deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.14) 46%,rgba(0,0,0,.09) 100%);box-shadow:0 0 10px 1px var(--qtc-glow),0 0 24px 5px var(--qtc-glow),inset 0 1px 0 rgba(255,255,255,.55);transition:width .22s linear,background-color .35s,box-shadow .35s}
+.qt-bar i::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.85) 45%,transparent 90%);opacity:.6;animation:qtSheen 1.9s linear infinite}
+@keyframes qtSheen{0%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+.qt-bar i::before{content:'';position:absolute;top:50%;inset-inline-end:1px;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:#fff;box-shadow:0 0 10px 3px var(--qtc),0 0 4px 1px #fff;z-index:2}
+.qt.warn .qt-bar i{animation:qtBarPulse 1s ease-in-out infinite}
+@keyframes qtBarPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22)}}
+.qt.warn .qt-bar i::before{box-shadow:0 0 12px 4px #f97316,0 0 4px 1px #fff}
+.qt.over .qt-bar i{background-color:#dc2626;box-shadow:0 0 14px 3px rgba(220,38,38,.7);animation:none;filter:none}
+.qt.over .qt-bar{background:linear-gradient(180deg,#fee2e2,#fef2f2);box-shadow:inset 0 1px 3px rgba(220,38,38,.22),0 0 14px 1px rgba(220,38,38,.4)}
+.qt-add5{background:#fff;border:2px solid var(--qtc-soft);color:var(--qtc-ink);border-radius:999px;padding:.45rem .85rem;font-weight:900;font-size:.85rem;line-height:1;min-height:2.3rem;white-space:nowrap;transition:background .15s,transform .1s}
+.qt-add5:active{background:var(--qtc-soft);transform:scale(.96)}
 .qt.over .qt-add5{border-color:#fca5a5;color:#b91c1c}
+.qt-mute{display:inline-grid;place-items:center;width:2.3rem;height:2.3rem;border-radius:50%;background:#fff;border:2px solid var(--qtc-soft);color:var(--qtc-ink);transition:background .15s,border-color .15s,transform .1s,color .15s}
+.qt-mute:active{transform:scale(.94)}
+.qt-mute svg{width:1.05rem;height:1.05rem}
+.qt.muted .qt-mute{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
+.qt.over .qt-mute{border-color:#fca5a5;color:#b91c1c}
 /* ===== ضبط وقت السؤال من الإعدادات قبل البدء ===== */
 .qsecset{display:inline-flex;align-items:center;gap:.4rem;background:#eef2ff;border:2px solid #c7d2fe;border-radius:999px;padding:.2rem .5rem;align-self:center}
 .qsecset-lbl{font-size:.78rem;font-weight:800;color:#3730a3;white-space:nowrap}
@@ -598,8 +615,9 @@ main{padding:.5rem 1rem}
     <!-- مؤقت السؤال: فردي وفرق -->
     <div id="qTimer" class="qt hidden">
       <div class="qt-row">
-        <div class="qt-pill"><span class="qt-ic">⏱</span><b id="qtNum">30</b><small id="qtUnit" data-i18n="qUnit">ث</small><b id="qtOverTxt" class="hidden" data-i18n="qOver">انتهى الوقت</b></div>
+        <div class="qt-pill"><span class="qt-ic" data-ic="clock"></span><b id="qtNum">30</b><small id="qtUnit" data-i18n="qUnit">ث</small><b id="qtOverTxt" class="hidden" data-i18n="qOver">انتهى الوقت</b></div>
         <button type="button" class="qt-add5" id="qtAdd5" onclick="addQTime(5)" data-i18n="qAdd5">+5 ثواني</button>
+        <button type="button" class="qt-mute" id="qtMuteBtn" onclick="toggleQtMute()" aria-label="كتم صوت الإنذار"><span id="qtMuteIc" data-ic="vol"></span></button>
       </div>
       <div class="qt-bar"><i id="qtBar" style="width:100%"></i></div>
     </div>
@@ -668,6 +686,7 @@ const ICONS = {
   camera:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
   users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
   vol:'<path d="M11 5L6 9H2v6h4l5 4z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5l3.2 1.9"/>',
   mute:'<path d="M11 5L6 9H2v6h4l5 4z"/><path d="M23 9l-6 6M17 9l6 6"/>',
   pen:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
   wand:'<path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8L19 13M17.8 6.2L19 5M3 21l9-9M12.2 6.2L11 5"/>'
@@ -761,7 +780,7 @@ function renderRound(){
 function addToClass(s){ s.inClass=true; if (teams.on) assignSmallest(s); }
 
 function save(){
-  try { localStorage.setItem(STORE_KEY, JSON.stringify({v:2, students, teams, turns, rosterGrade, knockout, roundNo, lang:currentLang, soundOn, qsec:qSec, tbonus:teamBonus})); }
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({v:2, students, teams, turns, rosterGrade, knockout, roundNo, lang:currentLang, soundOn, qsec:qSec, qtmute:qtMute, tbonus:teamBonus})); }
   catch(e){ storageOK = false; updateSaveNote(); }
 }
 function load(){
@@ -778,6 +797,7 @@ function load(){
       if (d.lang==='en'||d.lang==='ar') currentLang = d.lang;
       if (d.soundOn===false) soundOn=false;
       if (Number.isInteger(d.qsec) && d.qsec>=QSEC_MIN && d.qsec<=QSEC_MAX) qSec = d.qsec;
+      if (d.qtmute===true) qtMute = true;
       teamBonus = {};
       if (d.tbonus && typeof d.tbonus==='object') Object.keys(d.tbonus).forEach(k=>{ const v=parseInt(d.tbonus[k],10); if (Number.isInteger(v) && v!==0) teamBonus[k]=v; });
     }
@@ -802,6 +822,7 @@ const i18n = {
   heroRole:"دور البطل:", isCorrect:"هل كانت الإجابة صحيحة؟", correctAnswerBtn:"إجابة صحيحة (+2)", wrongAnswerBtn:"إجابة خاطئة",
   qUnit:"ث", qOver:"انتهى الوقت", teamTurn:"دور الفريق:", whoAnswered:"من أجاب؟ اضغطي على اسمه",
   qLenLabel:"وقت السؤال", qAdd5:"+5 ثواني", qLenNext:"الوقت الجديد هيتطبق من السؤال الجاي",
+  qtSirenOn:"صوت الإنذار شغال (اضغطي للكتم)", qtSirenOff:"صوت الإنذار مقفول (اضغطي للتشغيل)",
   podiumTitle:"🏆 أبطال الحصة 🏆", podiumSub:"تهانينا للفرسان الفائزين!", watermarkTitle:"نجوم التميز",
   captureBtn:"تجهيز كصورة 📸", backBtn:"العودة للتطبيق", exitSnapBtn:"إنهاء وضع التصوير",
   rank1:"الأول", rank2:"الثاني", rank3:"الثالث",
@@ -849,6 +870,7 @@ const i18n = {
   heroRole:"Hero's Turn:", isCorrect:"Was the answer correct?", correctAnswerBtn:"Correct Answer (+2)", wrongAnswerBtn:"Wrong Answer",
   qUnit:"s", qOver:"Time is up", teamTurn:"Team turn:", whoAnswered:"Who answered? Tap the name",
   qLenLabel:"Question time", qAdd5:"+5 sec", qLenNext:"New time applies from the next question",
+  qtSirenOn:"Alarm sound on (tap to mute)", qtSirenOff:"Alarm sound off (tap to unmute)",
   podiumTitle:"🏆 Class Heroes 🏆", podiumSub:"Congratulations to the winners!", watermarkTitle:"Stars of Excellence",
   captureBtn:"Prepare Snap 📸", backBtn:"Back to App", exitSnapBtn:"Exit Camera",
   rank1:"1st", rank2:"2nd", rank3:"3rd",
@@ -897,7 +919,7 @@ function applyLang(){
   document.getElementById('searchInput').placeholder = t('searchPh');
   document.getElementById('rosterSearch').placeholder = t('rosterSearchPh');
   document.querySelectorAll('[data-i18n]').forEach(el=>{ const v=t(el.dataset.i18n); if (typeof v==='string') el.textContent=v; });
-  updateExamBtn(); updateSoundBtn(); updateSaveNote(); updateQTimerLabel(); updateHeroRole(); renderStudents();
+  updateExamBtn(); updateSoundBtn(); updateSaveNote(); updateQTimerLabel(); updateQtMuteBtn(); updateHeroRole(); renderStudents();
 }
 function toggleLanguage(){ currentLang = currentLang==='ar' ? 'en' : 'ar'; save(); applyLang(); }
 
@@ -1497,12 +1519,39 @@ const QSEC_MIN = 10, QSEC_MAX = 60, QSEC_STEP = 5;
 let qSec = 30;   /* الطول اللي بتظبطه من الإعدادات قبل ما تبدأ، ومحفوظ على الجهاز */
 let qtLen = 30;  /* طول السؤال الحالي، وبيزيد لو داست +٥ ثواني جوه السؤال */
 let qtTimer = null, qtEnd = 0;
+let qtMute = false;      /* كتم صوت إنذار المؤقت (محفوظ على الجهاز) */
+let qtShown = null;      /* آخر رقم اتكتب على الشاشة، علشان الصوت ما يتكررش */
+let qtEndBeeped = false; /* صوت النهاية اتنفذ خلاص */
+let qtBeatT = null;
 function qtEls(){ return {wrap:document.getElementById('qTimer'), num:document.getElementById('qtNum'), unit:document.getElementById('qtUnit'), over:document.getElementById('qtOverTxt'), bar:document.getElementById('qtBar'), set:document.getElementById('qtSetLbl')}; }
 function qUnit(){ return t('qUnit'); }
 function updateQTimerLabel(){
   const e = qtEls(); if (!e.set) return;
   e.set.textContent = qSec + ' ' + qUnit();
   if (e.over) e.over.textContent = t('qOver');
+}
+/* لون المؤقت: لون الفريق في وضع الفرق، ولون الصفحة الافتراضي في وضع الأفراد */
+function hex2rgb(h){
+  h = String(h||'').replace('#','');
+  if (h.length===3) h = h.split('').map(c=>c+c).join('');
+  const n = parseInt(h,16);
+  if (!isFinite(n)) return [99,102,241];
+  return [(n>>16)&255, (n>>8)&255, n&255];
+}
+function mixHex(a,b,t){
+  const A = hex2rgb(a), B = hex2rgb(b);
+  return '#' + A.map((v,k)=>Math.max(0,Math.min(255,Math.round(v+(B[k]-v)*t))).toString(16).padStart(2,'0')).join('');
+}
+function rgbaHex(h,al){ const A = hex2rgb(h); return 'rgba('+A[0]+','+A[1]+','+A[2]+','+al+')'; }
+let qtBase = '#6366f1';   /* لون المؤقت الحالي (لون الفريق أو لون الصفحة) */
+function qtAccent(hex){
+  const w = document.getElementById('qTimer'); if (!w) return;
+  const base = hex || '#6366f1';
+  qtBase = base;
+  w.style.setProperty('--qtc', base);
+  w.style.setProperty('--qtc-soft', mixHex(base,'#ffffff',.84));
+  w.style.setProperty('--qtc-glow', rgbaHex(base,.55));
+  w.style.setProperty('--qtc-ink', mixHex(base,'#111827',.45));
 }
 function paintQTimer(left){
   const e = qtEls(); if (!e.wrap) return;
@@ -1513,7 +1562,87 @@ function paintQTimer(left){
   e.unit.classList.toggle('hidden', over);
   e.over.classList.toggle('hidden', !over);
   e.num.textContent = over ? '0' : left;
-  e.bar.style.width = (qtLen>0 ? Math.max(0, Math.min(1, left/qtLen))*100 : 0).toFixed(1) + '%';
+  const p = qtLen>0 ? Math.max(0, Math.min(1, left/qtLen)) : 0;
+  e.bar.style.width = (p*100).toFixed(1) + '%';
+  /* الشريط بيمشي من لون الفريق الهادي للأصفر للأحمر كل ما الوقت قرّب يخلص */
+  const bc = qtBarColor(p);
+  e.bar.style.backgroundColor = bc;
+  e.bar.style.boxShadow = '0 0 10px 1px ' + rgbaHex(bc,.55) + ',0 0 24px 5px ' + rgbaHex(bc,.4) + ',inset 0 1px 0 rgba(255,255,255,.55)';
+  const shown = over ? 0 : left;
+  if (shown !== qtShown){ qtShown = shown; qtBeat(shown); }
+}
+function qtBarColor(p){
+  /* هادي (لون الصفحة) → أصفر → أحمر، ومستقل عن لون الفريق: الفريق لونه في هالة المؤقت */
+  if (p > .55) return '#6366f1';
+  if (p > .25) return mixHex('#6366f1', '#f59e0b', (.55 - p)/.30);
+  return mixHex('#f59e0b', '#ef4444', (.25 - Math.max(0,p))/.25);
+}
+/* نبضة بصرية مع كل ثانية من آخر ٥ ثواني (بتشتغل حتى لو الصوت مكتوم) */
+function qtBeat(sec){
+  const e = qtEls(); if (!e.wrap) return;
+  if (sec > 0 && sec <= 5){
+    e.wrap.classList.remove('beat'); void e.wrap.offsetWidth; e.wrap.classList.add('beat');
+    clearTimeout(qtBeatT); qtBeatT = setTimeout(()=>{ e.wrap.classList.remove('beat'); }, 400);
+  } else {
+    e.wrap.classList.remove('beat');
+  }
+  qtSiren(sec);
+}
+/* ============ صوت إنذار آخر ٥ ثواني (WebAudio، من غير أي ملفات) ============ */
+function sirenPulse(sec){
+  const c = getCtx(); if (!c) return;
+  try{
+    const t0 = c.currentTime + 0.01;
+    const k = Math.max(1, Math.min(5, sec));
+    const lo = 620 + (5-k)*70, hi = 1020 + (5-k)*90;
+    const o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
+    o.type = 'sawtooth';
+    f.type = 'lowpass'; f.frequency.value = 3200; f.Q.value = 1.1;
+    o.frequency.setValueAtTime(lo, t0);
+    o.frequency.exponentialRampToValueAtTime(hi, t0+0.07);
+    o.frequency.exponentialRampToValueAtTime(lo, t0+0.19);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.11, t0+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0+0.24);
+    o.connect(f); f.connect(g); g.connect(outNode(c));
+    o.start(t0); o.stop(t0+0.28);
+  }catch(err){}
+}
+function sirenEnd(){
+  const c = getCtx(); if (!c) return;
+  try{
+    const t0 = c.currentTime + 0.01;
+    [0,0.26,0.52].forEach((off,i)=>{
+      const o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
+      o.type = 'square'; f.type = 'lowpass'; f.frequency.value = 2200;
+      const base = 780 - i*130;
+      o.frequency.setValueAtTime(base*1.45, t0+off);
+      o.frequency.exponentialRampToValueAtTime(base*0.85, t0+off+0.22);
+      g.gain.setValueAtTime(0.0001, t0+off);
+      g.gain.exponentialRampToValueAtTime(0.1, t0+off+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0+off+0.25);
+      o.connect(f); f.connect(g); g.connect(outNode(c));
+      o.start(t0+off); o.stop(t0+off+0.3);
+    });
+  }catch(err){}
+}
+/* الصوت بيشتغل بس في آخر ٥ ثواني، ومرة واحدة عند الصفر، ومش بيكرر بعد ما الوقت يخلص */
+function qtSiren(left){
+  if (!soundOn || qtMute){ if (left <= 0) qtEndBeeped = true; return; }
+  if (left <= 0){ if (!qtEndBeeped){ qtEndBeeped = true; sirenEnd(); } return; }
+  if (left <= 5) sirenPulse(left);
+}
+function toggleQtMute(){
+  qtMute = !qtMute;
+  save(); updateQtMuteBtn();
+  if (!qtMute){ initAudio(); sirenPulse(5); }
+}
+function updateQtMuteBtn(){
+  const b = document.getElementById('qtMuteBtn'), i = document.getElementById('qtMuteIc'), w = document.getElementById('qTimer');
+  if (i){ i.innerHTML = ic(qtMute ? 'mute' : 'vol'); i.style.display = 'inline-flex'; }
+  const lbl = t(qtMute ? 'qtSirenOff' : 'qtSirenOn');
+  if (b){ b.setAttribute('aria-label', lbl); b.title = lbl; }
+  if (w) w.classList.toggle('muted', qtMute);
 }
 function stopQTimer(){ if (qtTimer){ clearInterval(qtTimer); qtTimer = null; } }
 function qtTick(){
@@ -1524,9 +1653,11 @@ function qtTick(){
 function startQTimer(){
   stopQTimer();
   qtLen = qSec;                 /* كل سؤال يبدأ من الطول اللي ظبطته في الإعدادات */
+  qtShown = null; qtEndBeeped = false;
   paintQTimer(qtLen);
   qtEnd = Date.now() + qtLen*1000;
   qtTimer = setInterval(qtTick, 200);
+  if (!qtMute) initAudio();     /* فتح الصوت بعد ما داست في الصفحة */
 }
 /* +٥ ثواني جوه السؤال: بيزود وقت السؤال الحالي بس، ومش بيغيّر الطول المحفوظ */
 function addQTime(sec){
@@ -1534,13 +1665,14 @@ function addQTime(sec){
   const left = Math.ceil((qtEnd - Date.now())/1000);
   qtLen = Math.max(1, qtLen) + add;
   qtEnd = (left > 0 ? qtEnd : Date.now()) + add*1000;
+  if (left <= 0){ qtEndBeeped = false; qtShown = null; }  /* رجّع ٥ ثواني بعد ما الوقت خلص: الإنذار يرجع يشتغل */
   if (!qtTimer) qtTimer = setInterval(qtTick, 200);
   qtTick();
 }
 function showQTimer(on){
   const e = qtEls(); if (!e.wrap) return;
   e.wrap.classList.toggle('hidden', !on);
-  if (!on) stopQTimer();
+  if (!on){ stopQTimer(); e.wrap.classList.remove('beat'); }
   updateQTimerLabel();
 }
 /* من الإعدادات: بيغيّر طول السؤال من السؤال الجاي، ومش بيلمس العد الحالي */
@@ -1612,6 +1744,7 @@ function finishTeamQuestion(ti){
   nm.style.color = TEAM_COL[ti];
   document.getElementById('answerTeam').classList.add('hidden');
   updateHeroRole();
+  qtAccent(TEAM_COL[ti]);   /* هالة المؤقت بلون الفريق */
   renderAnswerChips(ti);
   document.getElementById('answerModal').classList.remove('hidden');
   startQuestionTimer();
@@ -1634,7 +1767,9 @@ function finishRandom(wid){
   document.getElementById('answerModalStudentName').style.color = '';
   updateHeroRole();
   const at = document.getElementById('answerTeam');
-  if (teamsActive() && Number.isInteger(s.team)){ at.textContent = t('teamOf')(teamName(s.team)); at.style.color = TEAM_COL[s.team]; at.classList.remove('hidden'); } else at.classList.add('hidden');
+  const tm = (teamsActive() && Number.isInteger(s.team)) ? s.team : null;
+  if (tm !== null){ at.textContent = t('teamOf')(teamName(tm)); at.style.color = TEAM_COL[tm]; at.classList.remove('hidden'); } else at.classList.add('hidden');
+  qtAccent(tm !== null ? TEAM_COL[tm] : null);   /* وضع الأفراد: لون الصفحة الافتراضي */
   document.getElementById('answerModalStudentName').textContent = s.name;
   document.getElementById('answerModal').classList.remove('hidden');
   startQuestionTimer();
@@ -2214,4 +2349,4 @@ applyLang();
 updateUndoBtn();
 </script>
 </body>
-</html>
+ </html>
