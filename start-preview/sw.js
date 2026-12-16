@@ -8,7 +8,7 @@
  *    and we fetch every remaining asset in small batches, in idle time.
  *  - CACHE version is bumped per deploy so updates roll out cleanly.
  */
-const CACHE = 'museum-sp-40dea67989';
+const CACHE = 'museum-sp-76ae238b2e';
 const CORE = [
   './',
   'index.html',
