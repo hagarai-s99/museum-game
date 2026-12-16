@@ -104,11 +104,46 @@ body::after{
   margin:0;font-size:13px;padding:4px 9px;white-space:nowrap;z-index:30;animation:toastIn .2s ease}
 .robo-mini .robo-bubble::after{inset-inline-start:50%;margin-inline-start:-8px}
 .robo-big{display:grid;place-items:center;margin-bottom:2px;position:relative}
-.robo-big .robo-bubble{position:absolute;bottom:calc(100% - 4px);inset-inline-start:50%;transform:translateX(50%);
-  margin:0;font-size:14px;padding:6px 11px;max-width:min(84vw,320px);text-align:center;line-height:1.3;z-index:30;
-  animation:toastIn .2s ease}
-.robo-big .robo-bubble::after{inset-inline-start:50%;margin-inline-start:-8px}
+.robo-winhost{display:flex;justify-content:center;margin:4px 0 8px}
+.robo-winhost:empty{display:none}
+.robo-winhost .robo-bubble{position:relative;margin:0;max-width:min(86vw,330px);text-align:center;
+  font-size:14px;padding:6px 12px;line-height:1.3}
+.robo-winhost .robo-bubble::after{top:-13px;bottom:auto;inset-inline-start:50%;margin-inline-start:-8px;
+  border-top-color:transparent;border-bottom-color:var(--ink)}
 .robo-big svg{width:clamp(88px,24vw,112px);height:auto;filter:drop-shadow(0 6px 0 rgba(36,31,61,.22))}
+
+/* ---------- ساعدني (help card) ---------- */
+.hbtn{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;margin-top:6px;
+  font:inherit;font-weight:800;font-size:12.5px;color:var(--ink);background:#FFF1B8;border:3px solid var(--ink);
+  border-radius:12px;padding:4px 8px;box-shadow:0 3px 0 var(--ink);cursor:pointer;min-height:34px}
+.hbtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.hbtn svg{width:16px;height:16px;flex:0 0 auto}
+.actionbar .hbtn{width:auto;margin:0;font-size:12px;padding:3px 9px;min-height:30px;box-shadow:0 2px 0 var(--ink)}
+#helpsheet{position:fixed;inset-inline:0;bottom:0;z-index:80;padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+  display:none}
+#helpsheet.on{display:block}
+.helpcard{max-width:440px;margin:0 auto;background:var(--paper);border:4px solid var(--ink);border-radius:22px;
+  box-shadow:0 8px 0 rgba(36,31,61,.35);padding:12px;animation:sheetUp .2s ease}
+@keyframes sheetUp{from{transform:translateY(28px);opacity:.35}to{transform:none;opacity:1}}
+.helphead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.helphead .hname{font-weight:800;font-size:15px;line-height:1.2}
+.helpring{position:relative;width:50px;height:50px;flex:0 0 auto}
+.helpring svg{width:50px;height:50px;display:block}
+.helpring .n{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:15px}
+.helphint{background:#FFF8E7;border:3px solid var(--ink);border-radius:14px;padding:7px 10px;font-weight:700;
+  font-size:13px;margin-bottom:8px;line-height:1.35}
+.helpinp{width:100%;font:inherit;font-weight:700;font-size:12.5px;color:var(--ink);background:#fff;
+  border:3px dashed #B9B2CF;border-radius:12px;padding:6px 9px;margin-bottom:8px}
+.helpinp:focus{outline:none;border-color:var(--ink)}
+.helpopts{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.optbtn{font:inherit;font-weight:800;font-size:15px;color:var(--ink);background:#fff;border:3px solid var(--ink);
+  border-radius:14px;padding:10px 4px;box-shadow:0 4px 0 var(--ink);cursor:pointer;min-height:48px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.optbtn.on{background:#C9F5DC;transform:translateY(2px);box-shadow:0 2px 0 var(--ink)}
+.helpjudge{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.helpjudge.hidden{display:none}
+.helpclose{display:block;width:100%;margin-top:6px;font:inherit;font-weight:800;background:none;border:none;
+  color:#6B6580;font-size:12.5px;cursor:pointer;padding:4px}
 
 /* ---------- cards ---------- */
 .card{
@@ -477,12 +512,14 @@ textarea.field{min-height:130px;resize:vertical;line-height:1.7}
 
     <div id="playBody"></div>
     <div id="actionbar" class="actionbar hidden"></div>
+    <div id="helpsheet"><div class="helpcard" id="helpcard"></div></div>
   </section>
 
   <!-- ============ RESULTS ============ -->
   <section id="results" class="hidden">
     <div class="result-wrap">
       <div class="robo-big" id="roboResults"></div>
+      <div class="robo-winhost" id="roboWinHost"></div>
       <div class="winner-line" id="winnerLine"></div>
       <div class="podium" id="podium"></div>
       <div class="stage"></div>
@@ -530,7 +567,9 @@ const I18N = {
     bulkHint:'اسم في كل سطر', addBtn:'إضافة', cancel:'إلغاء', clearConfirm:'مسح كل الأسماء والنقاط؟',
     resetConfirm:'تصفير كل النقاط؟', noPlayers:'لا يوجد لاعبون في هذا الفريق',
     points:'نقطة', selTeam:'اختر فريقًا', tapTeam:'اضغط على الفريق عشان تسجّل',
-    soundOff:'الصوت مقفول، اضغطي للتشغيل', pickHint:'اضغط على اسم الطالب في الفريق'
+    soundOff:'الصوت مقفول، اضغطي للتشغيل', pickHint:'اضغط على اسم الطالب في الفريق',
+    help:'ساعدني', helpSub:'مساعدة سريعة · اختَر إجابتك', helpOptsPh:'اختياراتك (اختياري): أ | ب | ج',
+    helpOk:'صح', helpNo:'غلط', helpTimeUp:'خلص الوقت!'
   },
   en:{
     brand:'Class Heroes', tag:'Points game — cartoon style',
@@ -544,7 +583,9 @@ const I18N = {
     bulkHint:'One name per line', addBtn:'Add', cancel:'Cancel', clearConfirm:'Clear all names and points?',
     resetConfirm:'Reset every score?', noPlayers:'No players in this team',
     points:'pts', selTeam:'Pick a team', tapTeam:'Tap a team to score',
-    soundOff:'Sound is off, tap to enable', pickHint:'Tap a student name inside the team'
+    soundOff:'Sound is off, tap to enable', pickHint:'Tap a student name inside the team',
+    help:'Help me', helpSub:'Quick help · pick an answer', helpOptsPh:'Your options (optional): A | B | C',
+    helpOk:'Right', helpNo:'Wrong', helpTimeUp:"Time's up!" 
   }
 };
 const t = k => (I18N[S.lang] && I18N[S.lang][k]) || I18N.ar[k] || k;
@@ -797,6 +838,7 @@ const ICON = {
   star:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.7l5.9-.8Z" fill="#FFD23F" ${SW}/></svg>`,
   medal:`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="15" r="6" fill="#FFD23F" ${SW}/><path d="M8.5 3.5 12 10l3.5-6.5" ${SW}/></svg>`,
   broom:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l7-7M11 13l6-6 3 3-6 6Z" ${SW}/><path d="M4 20c2-.5 4-1.5 5.5-3" ${SW}/></svg>`,
+  help:`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#FFD23F" ${SW}/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1.1.9-1.1 1.7v.3" fill="none" stroke="${INK}" stroke-width="2.3" stroke-linecap="round"/><circle cx="12" cy="17" r="1.3" fill="${INK}"/></svg>`,
   back:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5 4 12l6 7" ${SW}/><path d="M4 12h14" ${SW}/></svg>`
 };
 function icon(name){ return ICON[name] || ''; }
@@ -1039,6 +1081,7 @@ function renderPlay(){
           <button class="pb b3" data-k="question" data-sid="${s.id}" dir="ltr">+2</button>
           <button class="pb b4" data-k="penalty" data-sid="${s.id}" dir="ltr">-1</button>
         </div>
+        <button class="hbtn" data-help="${s.id}">${icon('help')} ${t('help')}</button>
       </div>`;
     }).join('') + `</div>`;
     if(!S.students.length){
@@ -1060,6 +1103,7 @@ function renderActionBar(){
       <span class="dot" style="background:${tm.color}"></span>
       <span>${esc(tm.name)}${pl ? ' · ' + esc(pl.name) : ''}</span>
       <span class="muted" style="margin-inline-start:auto">${pl ? '' : t('pickHint')}</span>
+      ${pl ? `<button class="hbtn" data-help="${pl.id}">${icon('help')} ${t('help')}</button>` : ''}
     </div>
     <div class="acts">
       ${Object.entries(POINTS).map(([k,p])=>`<button class="act a${p.cls.slice(1)}" data-k="${k}">
@@ -1109,8 +1153,9 @@ function ringAt(el, color){
   setTimeout(()=>d.remove(), 650);
 }
 
-function score(kind, sid){
-  const p = POINTS[kind]; if(!p) return;
+function score(kind, sid, opt){
+  const p0 = POINTS[kind]; if(!p0) return;
+  const p = (opt && opt.val != null) ? Object.assign({}, p0, {val:opt.val}) : p0;
   const before = leaderOf();
   let key, mascotEl = null, hostEl = null, tIdx = null;
 
@@ -1191,6 +1236,71 @@ function score(kind, sid){
   lastLeader = after.key;
   updateLeaderBar();
   save();
+}
+
+/* ---------------- ساعدني: help a stuck student ---------------- */
+const HELP_SEC = 20, HELP_C = 2 * Math.PI * 22;
+const HELP_HINTS_AR = ['فكّر في أول خطوة بس','استبعد الإجابات اللي مستحيل تكون صح','اسأل نفسك: المطلوب إيه بالظبط؟','جرّب تقولها بصوت عالي','ابدأ من اللي انت عارفه'];
+const HELP_HINTS_EN = ['Start with the first step','Rule out the answers that cannot be right','Ask yourself: what is the question asking?','Try saying it out loud','Start from what you already know'];
+let help = {sid:null, left:HELP_SEC, handle:null, picked:null, opts:['','','']};
+
+function openHelp(sid){
+  const st = S.students.find(x=>x.id===sid); if(!st) return;
+  if(help.handle) clearInterval(help.handle);
+  help = {sid:sid, left:HELP_SEC, handle:null, picked:null, opts:['','','']};
+  renderHelp();
+  $('helpsheet').classList.add('on');
+  sfx('tap');
+  help.handle = setInterval(()=>{
+    help.left--;
+    const n = document.getElementById('helpNum'); if(n) n.textContent = Math.max(0, help.left);
+    const arc = document.getElementById('helpArc');
+    if(arc) arc.style.strokeDashoffset = (HELP_C * (1 - Math.max(0,help.left)/HELP_SEC)).toFixed(1);
+    if(help.left <= 0){ clearInterval(help.handle); help.handle = null; helpEnd(false, true); }
+  }, 1000);
+}
+function renderHelp(){
+  const st = S.students.find(x=>x.id===help.sid); if(!st) return;
+  const pool = S.lang === 'ar' ? HELP_HINTS_AR : HELP_HINTS_EN;
+  const hint = pool[Math.floor(Math.random()*pool.length)];
+  const typed = help.opts.some(o=>o);
+  const labels = typed ? help.opts.map((o,i)=>o || (S.lang==='ar'?['أ','ب','ج'][i]:['A','B','C'][i])) : (S.lang==='ar'?['أ','ب','ج']:['A','B','C']);
+  $('helpcard').innerHTML = `
+    <div class="helphead">
+      <div class="robo-mini" id="roboHelp">${roboSVG()}</div>
+      <div class="grow">
+        <div class="hname">${esc(st.name)}</div>
+        <div class="muted" style="font-size:11.5px">${t('helpSub')}</div>
+      </div>
+      <div class="helpring">
+        <svg viewBox="0 0 52 52" aria-hidden="true">
+          <circle cx="26" cy="26" r="22" fill="#FFF8E7" stroke="#241F3D" stroke-width="4"/>
+          <circle id="helpArc" cx="26" cy="26" r="22" fill="none" stroke="#FF8A3D" stroke-width="5"
+                  stroke-linecap="round" stroke-dasharray="${HELP_C.toFixed(1)}"
+                  stroke-dashoffset="${(HELP_C * (1 - help.left/HELP_SEC)).toFixed(1)}"/>
+        </svg>
+        <div class="n" id="helpNum">${Math.max(0, help.left)}</div>
+      </div>
+    </div>
+    <div class="helphint">${esc(hint)}</div>
+    <input class="helpinp" id="helpOpts" placeholder="${t('helpOptsPh')}" value="${esc(help.opts.filter(Boolean).join(' | '))}">
+    <div class="helpopts">${labels.map((l,i)=>`<button class="optbtn ${help.picked===i?'on':''}" data-opt="${i}">${esc(l)}</button>`).join('')}</div>
+    <div class="helpjudge ${help.picked===null?'hidden':''}">
+      <button class="btn grass" data-judge="ok">✓ ${t('helpOk')} <b dir="ltr">+1</b></button>
+      <button class="btn coral" data-judge="no">✗ ${t('helpNo')}</button>
+    </div>
+    <button class="helpclose" data-helpclose="1">${t('cancel')}</button>`;
+}
+function helpEnd(ok, timeUp){
+  const sid = help.sid;
+  if(help.handle){ clearInterval(help.handle); help.handle = null; }
+  $('helpsheet').classList.remove('on');
+  $('helpcard').innerHTML = '';
+  help.sid = null;
+  if(!sid) return;
+  if(ok) score('answer', sid, {val:1});
+  if(timeUp) roboSay(S.lang === 'ar' ? `${t('helpTimeUp')} المرة الجاية أحسن` : `${t('helpTimeUp')} Next time!`);
+  else roboSay(ok ? praise() : wrongLine());
 }
 
 /* ---------------- timer ---------------- */
@@ -1286,9 +1396,9 @@ function renderResults(){
 
   react($('roboResults'), 'big');
   if(!rows.length || !top){ /* nothing to announce */ }
-  else if(tied){ roboSay(S.lang === 'ar' ? 'تعادل! كلكم أبطال!' : "It's a tie! Everyone wins!", 'roboResults', true); }
-  else if(S.mode === 'team'){ roboSay(S.lang === 'ar' ? `مبروك ${top.name}! أبطال الحصة!` : `Congrats ${top.name}!`, 'roboResults', true); }
-  else { roboSay(S.lang === 'ar' ? `مبروك يا ${top.name}، بطلة الحصة!` : `Congrats ${top.name}, class champion!`, 'roboResults', true); }
+  else if(tied){ roboSay(S.lang === 'ar' ? 'تعادل! كلكم أبطال!' : "It's a tie! Everyone wins!", 'roboWinHost', true); }
+  else if(S.mode === 'team'){ roboSay(S.lang === 'ar' ? `مبروك ${top.name}! أبطال الحصة!` : `Congrats ${top.name}!`, 'roboWinHost', true); }
+  else { roboSay(S.lang === 'ar' ? `مبروك يا ${top.name}، بطلة الحصة!` : `Congrats ${top.name}, class champion!`, 'roboWinHost', true); }
   sfx('win');
   rainConfetti(1800);
   burst(innerWidth/2, innerHeight*0.32, 40, {power:1.3});
@@ -1386,6 +1496,8 @@ function wire(){
   $('playBody').addEventListener('click', e=>{
     const sc = e.target.closest('[data-k][data-sid]');
     if(sc){ score(sc.dataset.k, sc.dataset.sid); return; }
+    const hb = e.target.closest('[data-help]');
+    if(hb){ openHelp(hb.dataset.help); return; }
     const pick = e.target.closest('[data-pick]');
     if(pick){
       selTeam = Number(pick.dataset.pteam);
@@ -1403,8 +1515,22 @@ function wire(){
     }
   });
   $('actionbar').addEventListener('click', e=>{
+    const hb = e.target.closest('[data-help]');
+    if(hb){ openHelp(hb.dataset.help); return; }
     const b = e.target.closest('[data-k]'); if(!b) return;
     score(b.dataset.k, selPlayer);
+  });
+  $('helpcard').addEventListener('click', e=>{
+    const o = e.target.closest('[data-opt]');
+    if(o){ help.picked = Number(o.dataset.opt); renderHelp(); sfx('tap'); return; }
+    const j = e.target.closest('[data-judge]');
+    if(j){ helpEnd(j.dataset.judge === 'ok', false); return; }
+    if(e.target.closest('[data-helpclose]')) helpEnd(false, false);
+  });
+  $('helpcard').addEventListener('change', e=>{
+    if(e.target.id !== 'helpOpts') return;
+    help.opts = e.target.value.split(/[|,،]/).map(x=>x.trim()).slice(0,3);
+    renderHelp();
   });
 
   /* timer controls */
