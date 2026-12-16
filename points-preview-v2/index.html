@@ -246,22 +246,8 @@ body.playmode #resetPlayBtn{display:inline-flex}
 /* شاشة النتائج النهائية */
 #winnerBanner{margin:.1rem 0 .4rem;max-width:96vw;font-weight:900;font-size:1.15rem;color:#78350f;background:linear-gradient(90deg,#fde047,#fbbf24);padding:.55rem 1.1rem;border-radius:999px;text-align:center;box-shadow:0 0 26px rgba(253,224,71,.75);animation:winPop .7s cubic-bezier(.34,1.56,.64,1) both}
 @keyframes winPop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.07);opacity:1}100%{transform:scale(1);opacity:1}}
-#standingsBox{width:100%;max-width:520px;margin:.9rem auto 0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:1rem;padding:.5rem .6rem;max-height:25vh;overflow:auto}
-#standingsBox h3{color:#facc15;font-size:.95rem;font-weight:900;text-align:center;margin-bottom:.35rem}
-.srow{display:flex;align-items:center;gap:.55rem;padding:.3rem .35rem;border-radius:.6rem;color:#e0e7ff;font-weight:700;font-size:.95rem}
-.srow+.srow{border-top:1px solid rgba(255,255,255,.12)}
-.srow .rk{width:2rem;flex:none;text-align:center;font-weight:900;color:#a5b4fc}
-.srow .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.srow .pt{flex:none;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
-.srow .dot{width:12px;height:12px;border-radius:50%;flex:none}
-.srow.top{background:rgba(250,204,21,.16)}
-.srow.top .rk{color:#facc15}
-#soundHint{margin:.1rem 0 .35rem;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.45);color:#fff;font-weight:800;font-size:.9rem;padding:.35rem .9rem;border-radius:999px;display:inline-flex;gap:.4rem;align-items:center}
-#soundHint:hover{background:rgba(255,255,255,.26)}
 #podiumModal>*{flex:none}
-@media(max-width:640px){.podium-step{width:92px}.podium-container{gap:6px}.gamified-name-tag{font-size:.9rem;max-width:104px;min-width:84px;padding:5px 6px}#podiumModal h2{font-size:1.45rem}#podiumModal .sub{font-size:.95rem;margin:.1rem 0 .3rem}#podiumModal{padding:.6rem}
-.podium-container{margin-top:.4rem}.podium-step.first{height:19vh;min-height:104px}.podium-step.second{height:14vh;min-height:82px}.podium-step.third{height:10vh;min-height:64px}
-#winnerBanner{font-size:.95rem;padding:.4rem .8rem;margin-bottom:.2rem}#standingsBox{max-height:24vh;margin-top:.5rem}#podiumButtons{margin-top:.6rem;gap:.6rem}#podiumButtons button{padding:.55rem 1.2rem;font-size:.98rem}}
+@media(max-width:640px){.podium-step{width:92px}.podium-container{gap:6px}.gamified-name-tag{font-size:.9rem;max-width:104px;min-width:84px;padding:5px 6px}#podiumModal h2{font-size:1.7rem}#winnerBanner{font-size:.98rem;padding:.45rem .9rem}}
 
 .searchwrap{position:relative;margin-bottom:.7rem}
 .searchwrap input{width:100%;padding:.7rem 1.1rem;border-radius:999px;border:2px solid #c7d2fe;background:#fff;outline:none;box-shadow:0 1px 3px rgba(0,0,0,.1)}
@@ -687,7 +673,6 @@ main{padding:.5rem 1rem}
   <button id="soundHint" class="hidden" onclick="enableSoundHere()">🔇 <span data-i18n="soundOffHint">الصوت مقفول، اضغطي للتشغيل</span></button>
   <div class="seg hidden" id="podiumSeg" style="background:rgba(255,255,255,.15)"><button id="pmTeams" onclick="renderPodium('teams')" style="color:#e0e7ff" data-i18n="podTeams">الفرق</button><button id="pmStudents" onclick="renderPodium('students')" style="color:#e0e7ff" data-i18n="podStudents">الطلاب</button></div>
   <div id="podiumContent" class="podium-container"></div>
-  <div id="standingsBox" class="hidden"></div>
   <div id="certificateWatermark" class="hidden">⭐ <span data-i18n="watermarkTitle">نجوم التميز</span> ⭐<br><div data-i18n="preparedBy">إعداد: معلمة هاجر سعيد</div></div>
   <div id="podiumButtons">
     <button class="p-green" onclick="prepareScreenshotMode()"><span data-ic="camera"></span> <span data-i18n="captureBtn">تجهيز كصورة 📸</span></button>
@@ -1979,30 +1964,18 @@ function enableSoundHere(){
   updateSoundHint();
   initAudio(); playCelebration();
 }
-/* شاشة النتائج النهائية: إعلان الفائز + ترتيب كل الطلاب/الفرق */
+/* إعلان الفائز على شاشة التتويج */
 function renderResults(mode){
   const items = mode==='teams'
-    ? activeTeams().map(i=>({name:teamName(i), points:teamPoints(i), color:TEAM_COL[i]}))
+    ? activeTeams().map(i=>({name:teamName(i), points:teamPoints(i)}))
     : cls().map(s=>({name:s.name, points:s.points}));
-  const sorted = items.slice().sort((a,b)=>b.points-a.points);
-  const banner = document.getElementById('winnerBanner'), box = document.getElementById('standingsBox');
-  const top = sorted.length ? sorted[0].points : 0;
-  const winners = top>0 ? sorted.filter(x=>x.points===top) : [];
-  if (!winners.length) banner.classList.add('hidden');
-  else {
-    const lbl = winners.length>1 ? t('winnerTieLbl') : (mode==='teams' ? t('winnerTeamLbl') : t('winnerLbl'));
-    banner.textContent = '🏆 ' + lbl + ': ' + winners.map(w=>w.name).join(' · ') + ' · ' + top + ' ' + t('ptsWord');
-    banner.classList.remove('hidden');
-  }
-  if (!sorted.length){ box.classList.add('hidden'); return; }
-  const uniq = [...new Set(sorted.map(x=>x.points))].sort((a,b)=>b-a);
-  box.innerHTML = '<h3>' + t('standingsTitle') + '</h3>' + sorted.map(x=>{
-    const rk = uniq.indexOf(x.points)+1;
-    return '<div class="srow' + (rk===1?' top':'') + '"><span class="rk">' + rk + '</span>'
-      + (x.color?'<span class="dot" style="background:'+x.color+'"></span>':'')
-      + '<span class="nm">' + esc(x.name) + '</span><span class="pt">' + x.points + '</span></div>';
-  }).join('');
-  box.classList.remove('hidden');
+  const banner = document.getElementById('winnerBanner');
+  const top = items.length ? Math.max(...items.map(x=>x.points)) : 0;
+  const winners = top>0 ? items.filter(x=>x.points===top) : [];
+  if (!winners.length){ banner.classList.add('hidden'); return; }
+  const lbl = winners.length>1 ? t('winnerTieLbl') : (mode==='teams' ? t('winnerTeamLbl') : t('winnerLbl'));
+  banner.textContent = '🏆 ' + lbl + ': ' + winners.map(w=>w.name).join(' · ') + ' · ' + top + ' ' + t('ptsWord');
+  banner.classList.remove('hidden');
 }
 function endCompetition(){
   initAudio();
