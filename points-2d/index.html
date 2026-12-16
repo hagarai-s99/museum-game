@@ -145,6 +145,34 @@ body::after{
 .helpclose{display:block;width:100%;margin-top:6px;font:inherit;font-weight:800;background:none;border:none;
   color:#6B6580;font-size:12.5px;cursor:pointer;padding:4px}
 
+/* ---------- question bank + question card ---------- */
+.qrow{background:var(--paper);border:4px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);
+  padding:10px 12px;margin-bottom:10px}
+.qrowtop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.qtype{font-weight:800;font-size:11.5px;background:#E8DEFF;border:2.5px solid var(--ink);border-radius:9px;padding:1px 8px}
+.qrowtxt{font-weight:800;font-size:14.5px;line-height:1.4}
+.qrowch{font-weight:700;font-size:12.5px;color:#5A5473;margin-top:4px}
+.qrowacts{display:flex;gap:6px;justify-content:flex-end;align-items:center;margin-top:8px}
+.qrowacts .iconbtn{width:34px;height:34px;font-size:16px;font-weight:800}
+.qrowacts .iconbtn:disabled{opacity:.35}
+.qcard{background:#FFF8E7;border:4px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);
+  padding:10px 12px;margin-bottom:10px}
+.qcard:empty{display:none}
+.qhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.qcount{font-weight:800;font-size:12px;color:#6B6580}
+.qtext{font-weight:800;font-size:16px;line-height:1.45;margin-bottom:6px}
+.qopts{display:grid;gap:5px;margin-bottom:6px}
+.qopt{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:5px 9px;font-weight:700;font-size:13.5px}
+.qopt b{color:#8A2BE2}
+.qans{font-weight:700;font-size:12px;color:#2E7D4F;margin-bottom:6px}
+.qacts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.qta{width:100%;min-height:74px;font:inherit;font-weight:700;font-size:14px;color:var(--ink);background:#fff;
+  border:3px solid var(--ink);border-radius:14px;padding:8px 10px;margin-top:8px;resize:vertical}
+.qin{width:100%;font:inherit;font-weight:700;font-size:14px;color:var(--ink);background:#fff;
+  border:3px solid var(--ink);border-radius:14px;padding:8px 10px;margin-top:7px}
+.qta:focus,.qin:focus{outline:none;border-color:#8A2BE2}
+.scard.sel{outline:4px solid #FF8A3D;outline-offset:2px}
+
 /* ---------- cards ---------- */
 .card{
   background:var(--paper);border:4px solid var(--ink);border-radius:var(--radius);
@@ -289,7 +317,7 @@ textarea.field{min-height:130px;resize:vertical;line-height:1.7}
 .tpanel.sel{transform:translateY(-3px);box-shadow:0 8px 0 var(--ink),0 0 0 5px rgba(255,255,255,.85)}
 .tp-top{display:flex;justify-content:flex-end;position:relative;z-index:1}
 .tp-mid{flex:1 1 0;display:grid;place-items:center;min-height:0;padding:2px 0;position:relative;z-index:1;overflow:hidden}
-.tp-mid .mascot{height:100%;width:auto;max-height:190px;max-width:88%;transform-origin:50% 85%}
+.tp-mid .mascot{height:auto;width:clamp(88px,27vw,126px);max-height:126px;max-width:88%;transform-origin:50% 85%}
 .tpanel .tname{font-weight:800;font-size:15px;line-height:1.2;margin-top:2px;text-align:center;
   text-shadow:0 2px 0 rgba(0,0,0,.25);word-break:break-word;position:relative;z-index:1}
 .tpanel .tpt{
@@ -409,9 +437,71 @@ textarea.field{min-height:130px;resize:vertical;line-height:1.7}
   .topbar .brand span{display:none}
   .pb{font-size:12.5px}
 }
+
+/* ================= VISUAL PASS: bright kid scene ================= */
+:root{ --ink:#26324A; --paper:#FFFDF6; }
+html,body{background:#BFE9FF}
+body{background:radial-gradient(140% 70% at 50% -10%, #9BE0FF 0%, #C9EEFF 55%, #EAF9FF 100%) fixed}
+.scene{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.scene svg{width:100%;height:100%;display:block}
+.wrap{position:relative;z-index:1}
+.scene .clouds{animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(22px)}}
+.scene .sunny{animation:sunPulse 5s ease-in-out infinite}
+@keyframes sunPulse{0%,100%{opacity:.85}50%{opacity:1}}
+
+.btn,.pb,.act,.optbtn,.hbtn{position:relative;overflow:hidden;
+  box-shadow:0 6px 0 var(--ink), 0 12px 18px rgba(38,50,74,.20)}
+.btn::after,.pb::after,.act::after,.optbtn::after,.hbtn::after{
+  content:"";position:absolute;left:7%;right:7%;top:7%;height:36%;border-radius:999px;
+  background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,0));pointer-events:none}
+.btn:active,.pb:active,.act:active,.optbtn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+
+.card,.qrow,.qcard,.helpcard,.scard,.actionbar,.leaderbar,.timerbox{
+  background-image:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0) 42%);
+  box-shadow:0 8px 0 var(--ink), 0 16px 26px rgba(38,50,74,.18)}
+
+h1,#bankTitle{font-size:clamp(27px,8.4vw,36px);color:#fff;letter-spacing:.4px;
+  -webkit-text-stroke:5px var(--ink);paint-order:stroke fill;
+  text-shadow:0 6px 0 rgba(38,50,74,.30)}
+.hname,.qtext,.qrowtxt{letter-spacing:.2px}
+
+.robo-host svg{width:clamp(152px,45vw,214px)}
+.robo-big svg{width:clamp(124px,35vw,172px)}
+.robo-host svg,.robo-big svg{animation:bobY 3.4s ease-in-out infinite;
+  filter:drop-shadow(0 14px 12px rgba(38,50,74,.28))}
+@keyframes bobY{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+
+@keyframes popIn{from{transform:scale(.95);opacity:.4}to{transform:scale(1);opacity:1}}
+.scard,.qrow{animation:popIn .22s ease both}
+@media (prefers-reduced-motion: reduce){
+  .scene .clouds,.scene .sunny,.robo-host svg,.robo-big svg,.scard,.qrow{animation:none !important}
+}
+.btn.grape{background:#3AA7F0}
+.qtype{background:#CDEBFF}
 </style>
 </head>
 <body>
+<div class="scene" aria-hidden="true">
+  <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#8FD8FF"/><stop offset=".6" stop-color="#C9EEFF"/><stop offset="1" stop-color="#EAF9FF"/>
+      </linearGradient>
+      <linearGradient id="grassG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#8CE07C"/><stop offset="1" stop-color="#4CBB61"/>
+      </linearGradient>
+    </defs>
+    <rect width="390" height="844" fill="url(#skyG)"/>
+    <g class="sunny"><circle cx="318" cy="96" r="74" fill="#FFD23F" opacity=".22"/><circle cx="318" cy="96" r="44" fill="#FFD23F"/></g>
+    <g class="clouds" fill="#FFFFFF" opacity=".92">
+      <ellipse cx="82" cy="132" rx="44" ry="24"/><ellipse cx="118" cy="144" rx="32" ry="19"/>
+      <ellipse cx="250" cy="238" rx="38" ry="20"/><ellipse cx="282" cy="248" rx="24" ry="14"/>
+    </g>
+    <path d="M0 600 Q 95 520 200 585 T 390 555 L390 844 L0 844Z" fill="url(#grassG)"/>
+    <path d="M0 700 Q 120 645 245 705 T 390 685 L390 844 L0 844Z" fill="#3FAA57" opacity=".75"/>
+  </svg>
+</div>
 <div class="wrap">
 
   <div class="topbar">
@@ -481,7 +571,32 @@ textarea.field{min-height:130px;resize:vertical;line-height:1.7}
       <div class="muted" id="lblSecHint" style="margin-top:6px">ثانية لكل سؤال</div>
     </div>
 
+    <div class="card">
+      <h2><span class="emoji" id="icoBank"></span><span id="lblBank">الأسئلة</span></h2>
+      <div class="muted" id="bankCount" style="margin-bottom:8px">مفيش أسئلة محفوظة</div>
+      <div class="row" style="gap:8px">
+        <button class="btn grape small" id="btnBank" style="flex:1">بنك الأسئلة</button>
+        <button class="btn sun small" id="btnImport" style="flex:1">استيراد ملف</button>
+      </div>
+    </div>
+
     <button class="btn big grass" id="btnStart" style="width:100%">ابدأ المسابقة</button>
+  </section>
+
+  <!-- ============ QUESTION BANK ============ -->
+  <section id="bank" class="hidden">
+    <div class="spread" style="margin-bottom:10px">
+      <h1 id="bankTitle" style="margin:0;font-size:23px">بنك الأسئلة</h1>
+      <button class="iconbtn" id="btnBankBack" title="رجوع"></button>
+    </div>
+    <div class="row" style="gap:8px;margin-bottom:10px">
+      <button class="btn grass small" id="btnQAdd" style="flex:1">+ سؤال جديد</button>
+      <button class="btn sun small" id="btnQImport" style="flex:1">استيراد ملف</button>
+    </div>
+    <div id="bankList"></div>
+    <div class="card" style="margin-top:10px">
+      <div class="muted" id="bankHint" style="font-size:12px;line-height:1.6"></div>
+    </div>
   </section>
 
   <!-- ============ PLAY ============ -->
@@ -510,6 +625,7 @@ textarea.field{min-height:130px;resize:vertical;line-height:1.7}
       </div>
     </div>
 
+    <div id="qcard"></div>
     <div id="playBody"></div>
     <div id="actionbar" class="actionbar hidden"></div>
     <div id="helpsheet"><div class="helpcard" id="helpcard"></div></div>
@@ -545,7 +661,7 @@ const TEAM_DEFS = [
   {color:'#FF6B57', dark:'#C9402C', mascot:'cat',     ar:'الفريق الأحمر', en:'Red Team'},
   {color:'#3AA7F0', dark:'#1B6BAA', mascot:'octopus', ar:'الفريق الأزرق', en:'Blue Team'},
   {color:'#43D17A', dark:'#1E9B52', mascot:'frog',    ar:'الفريق الأخضر', en:'Green Team'},
-  {color:'#9B6BF3', dark:'#6B3BC4', mascot:'dino',    ar:'الفريق البنفسجي', en:'Purple Team'}
+  {color:'#FF8A3D', dark:'#C25E15', mascot:'dino',    ar:'الفريق البرتقالي', en:'Orange Team'}
 ];
 const POINTS = {
   interact:{val:3, cls:'b1', ar:'تفاعل', en:'Interact'},
@@ -569,7 +685,16 @@ const I18N = {
     points:'نقطة', selTeam:'اختر فريقًا', tapTeam:'اضغط على الفريق عشان تسجّل',
     soundOff:'الصوت مقفول، اضغطي للتشغيل', pickHint:'اضغط على اسم الطالب في الفريق',
     help:'ساعدني', helpSub:'مساعدة سريعة · اختَر إجابتك', helpOptsPh:'اختياراتك (اختياري): أ | ب | ج',
-    helpOk:'صح', helpNo:'غلط', helpTimeUp:'خلص الوقت!'
+    helpOk:'صح', helpNo:'غلط', helpTimeUp:'خلص الوقت!',
+    bank:'الأسئلة', bankBtn:'بنك الأسئلة', importBtn:'استيراد ملف', bankTitle:'بنك الأسئلة',
+    bankNone:'مفيش أسئلة محفوظة — الأسئلة بتتحفظ على الجهاز', bankHas:'{n} سؤال محفوظ على الجهاز',
+    bankEmpty:'البنك فاضي. ضيفي سؤال أو استوردي ملف.', qNew:'سؤال جديد', qEdit:'تعديل السؤال',
+    qTextPh:'اكتبي نص السؤال زي ما هو بالظبط', qChoice:'اختيار', qCorrectPh:'الإجابة الصحيحة (اختياري)',
+    qCorrect:'الإجابة', qNext:'التالي', qPickFirst:'اختاري طالب الأول', save:'حفظ', edit:'تعديل', del:'حذف',
+    impFound:'لقيت {n} سؤال في الملف', impAdd:'إضافة للبنك', impReplace:'استبدال البنك',
+    impNone:'مفيش أسئلة واضحة في الملف', impNoneHint:'خلي سؤال في سطر، والاختيارات في سطور تبدأ بـ - أو أ) أو 1)، وسطر الإجابة يبدأ بـ "الإجابة:".',
+    impPdf:'ملفات PDF', impPdfMsg:'استخراج العربي من PDF جوه المتصفح مش مضمون. ابعتي ملف الـPDF هنا وأنا أحوّله لملف Word نضيف، وبعدها استورديه من هنا بضغطة واحدة.',
+    bankHint:'الاستيراد بيقرأ ملف Word (.docx) أو نص (.txt). سطر السؤال، وبعده الاختيارات (لو فيه) كل واحد في سطر يبدأ بـ - أو أ) أو 1)، وسطر الإجابة يبدأ بـ "الإجابة:".'
   },
   en:{
     brand:'Class Heroes', tag:'Points game — cartoon style',
@@ -585,7 +710,16 @@ const I18N = {
     points:'pts', selTeam:'Pick a team', tapTeam:'Tap a team to score',
     soundOff:'Sound is off, tap to enable', pickHint:'Tap a student name inside the team',
     help:'Help me', helpSub:'Quick help · pick an answer', helpOptsPh:'Your options (optional): A | B | C',
-    helpOk:'Right', helpNo:'Wrong', helpTimeUp:"Time's up!" 
+    helpOk:'Right', helpNo:'Wrong', helpTimeUp:"Time's up!",
+    bank:'Questions', bankBtn:'Question bank', importBtn:'Import file', bankTitle:'Question bank',
+    bankNone:'No saved questions yet — they stay on this device', bankHas:'{n} questions saved on this device',
+    bankEmpty:'The bank is empty. Add a question or import a file.', qNew:'New question', qEdit:'Edit question',
+    qTextPh:'Type the question exactly as written', qChoice:'Choice', qCorrectPh:'Correct answer (optional)',
+    qCorrect:'Answer', qNext:'Next', qPickFirst:'Pick a student first', save:'Save', edit:'Edit', del:'Delete',
+    impFound:'Found {n} questions in the file', impAdd:'Add to bank', impReplace:'Replace bank',
+    impNone:'No clear questions in that file', impNoneHint:'Put one question per line, choices on lines starting with - or A) or 1), and an answer line starting with "Answer:".',
+    impPdf:'PDF files', impPdfMsg:'Pulling Arabic text out of a PDF in the browser is not reliable. Send the PDF here and I will turn it into a clean Word file you can import in one tap.',
+    bankHint:'Import reads a Word (.docx) or text (.txt) file. One question per line, then its choices (if any) on lines starting with - or A) or 1), and an answer line starting with "Answer:".'
   }
 };
 const t = k => (I18N[S.lang] && I18N[S.lang][k]) || I18N.ar[k] || k;
@@ -593,7 +727,7 @@ const t = k => (I18N[S.lang] && I18N[S.lang][k]) || I18N.ar[k] || k;
 /* ---------------- state ---------------- */
 let S = {
   lang:'ar', sound:true, mode:'ind', qsec:30, teamCount:2,
-  students:[], teamNames:['','','',''], started:false, screen:'setup'
+  students:[], teamNames:['','','',''], questions:[], started:false, screen:'setup'
 };
 let selTeam = 0, selPlayer = null;          // team mode selection
 let streaks = {};                            // key -> consecutive positives
@@ -606,7 +740,7 @@ function save(){
   try{
     localStorage.setItem(LS_KEY, JSON.stringify({
       lang:S.lang, sound:S.sound, mode:S.mode, qsec:S.qsec, teamCount:S.teamCount,
-      students:S.students, teamNames:S.teamNames
+      students:S.students, teamNames:S.teamNames, questions:S.questions
     }));
   }catch(e){}
 }
@@ -620,7 +754,8 @@ function load(){
       lang:d.lang||'ar', sound:d.sound!==false, mode:d.mode||'ind',
       qsec:d.qsec||30, teamCount:d.teamCount||2,
       students:Array.isArray(d.students)?d.students:[],
-      teamNames:Array.isArray(d.teamNames)&&d.teamNames.length===4?d.teamNames:['','','','']
+      teamNames:Array.isArray(d.teamNames)&&d.teamNames.length===4?d.teamNames:['','','',''],
+      questions:Array.isArray(d.questions)?d.questions:[]
     });
   }catch(e){}
 }
@@ -981,7 +1116,18 @@ function applyLang(){
   $('btnSplit').innerHTML = '🔀 ' + t('split');
   $('btnFinish').innerHTML = icon('trophy') + ' ' + t('finish');
   $('btnStart').innerHTML = icon('rocket') + ' ' + t('start');
+  $('lblBank').textContent = t('bank');
+  $('btnBank').textContent = t('bankBtn');
+  $('btnImport').textContent = t('importBtn');
+  $('bankTitle').textContent = t('bankTitle');
+  $('btnQAdd').textContent = '+ ' + t('qNew');
+  $('btnQImport').textContent = t('importBtn');
+  $('bankHint').textContent = t('bankHint');
+  $('btnBankBack').innerHTML = icon('back');
+  $('icoBank').innerHTML = icon('list');
   renderSetup();
+  renderBankCard();
+  if(S.screen === 'bank') renderBank();
   if(S.screen === 'play') renderPlay();
   if(S.screen === 'results') renderResults();
 }
@@ -1069,7 +1215,7 @@ function renderPlay(){
     ).join('') + `</div>`;
     $('playBody').innerHTML = legend + `<div class="grid-students">` + S.students.map(s=>{
       const lead = s.pts === mx && s.pts > 0;
-      return `<div class="scard ${lead?'lead':''}" id="scard-${s.id}">
+      return `<div class="scard ${lead?'lead':''} ${selStudent===s.id?'sel':''}" id="scard-${s.id}">
         <div class="top">
           <div class="nm">${esc(s.name)}</div>
           <div class="pt" id="spt-${s.id}" dir="ltr">${s.pts}</div>
@@ -1088,6 +1234,7 @@ function renderPlay(){
       $('playBody').innerHTML = `<div class="card" style="text-align:center">${t('needNames')}</div>`;
     }
   }
+  renderQCard();
   updateLeaderBar();
   updateTimerUI();
 }
@@ -1264,7 +1411,10 @@ function renderHelp(){
   const pool = S.lang === 'ar' ? HELP_HINTS_AR : HELP_HINTS_EN;
   const hint = pool[Math.floor(Math.random()*pool.length)];
   const typed = help.opts.some(o=>o);
-  const labels = typed ? help.opts.map((o,i)=>o || (S.lang==='ar'?['أ','ب','ج'][i]:['A','B','C'][i])) : (S.lang==='ar'?['أ','ب','ج']:['A','B','C']);
+  const cq = (S.questions && S.questions.length) ? S.questions[Math.min(qIdx, S.questions.length-1)] : null;
+  const fromBank = (cq && cq.type === 'mc' && (cq.choices||[]).filter(Boolean).length === 3) ? cq.choices.slice() : null;
+  const labels = typed ? help.opts.map((o,i)=>o || (S.lang==='ar'?['أ','ب','ج'][i]:['A','B','C'][i]))
+    : (fromBank || (S.lang==='ar'?['أ','ب','ج']:['A','B','C']));
   $('helpcard').innerHTML = `
     <div class="helphead">
       <div class="robo-mini" id="roboHelp">${roboSVG()}</div>
@@ -1404,6 +1554,257 @@ function renderResults(){
   burst(innerWidth/2, innerHeight*0.32, 40, {power:1.3});
 }
 
+
+/* ---------------- question bank ---------------- */
+const Q_TYPES = {mc:{ar:'اختيار من متعدد',en:'Multiple choice'}, fill:{ar:'أكمل',en:'Fill in'}, why:{ar:'علّل',en:'Explain'}};
+function qTypeLabel(k){ const d = Q_TYPES[k] || Q_TYPES.mc; return S.lang === 'ar' ? d.ar : d.en; }
+let qIdx = 0, selStudent = null;
+function qTarget(){ return S.mode === 'team' ? selPlayer : selStudent; }
+function renderBankCard(){
+  const el = $('bankCount'); if(!el) return;
+  const n = (S.questions || []).length;
+  el.textContent = n ? t('bankHas').replace('{n}', n) : t('bankNone');
+}
+function renderBank(){
+  const list = $('bankList'); if(!list) return;
+  const qs = S.questions || [];
+  list.innerHTML = qs.length ? qs.map((q,i)=>`
+    <div class="qrow">
+      <div class="qrowtop"><span class="qtype">${qTypeLabel(q.type)}</span><span class="muted" dir="ltr">${i+1} / ${qs.length}</span></div>
+      <div class="qrowtxt">${esc(q.text)}</div>
+      ${q.type === 'mc' && (q.choices||[]).some(Boolean) ? `<div class="qrowch">${q.choices.filter(Boolean).map(c=>esc(c)).join(' · ')}</div>` : ''}
+      ${q.correct ? `<div class="qrowch">${t('qCorrect')}: ${esc(q.correct)}</div>` : ''}
+      <div class="qrowacts">
+        <button class="iconbtn" data-qup="${q.id}" ${i === 0 ? 'disabled' : ''}>↑</button>
+        <button class="iconbtn" data-qdown="${q.id}" ${i === qs.length-1 ? 'disabled' : ''}>↓</button>
+        <button class="btn sun small" data-qedit="${q.id}">${t('edit')}</button>
+        <button class="btn coral small" data-qdel="${q.id}">${t('del')}</button>
+      </div>
+    </div>`).join('') : `<div class="card" style="text-align:center;font-weight:800">${t('bankEmpty')}</div>`;
+  renderBankCard();
+}
+function showBank(){
+  S.screen = 'bank';
+  $('setup').classList.add('hidden'); $('play').classList.add('hidden');
+  $('results').classList.add('hidden'); $('bank').classList.remove('hidden');
+  $('btnHome').classList.add('hidden');
+  renderBank();
+}
+function hideBank(){
+  S.screen = 'setup';
+  $('bank').classList.add('hidden'); $('setup').classList.remove('hidden');
+  renderSetup();
+}
+function openQForm(id){
+  const cur = id ? (S.questions || []).find(x=>x.id === id) : null;
+  const q = cur || {type:'mc', text:'', choices:['','',''], correct:''};
+  let type = q.type;
+  openModal(`
+    <h3>${cur ? t('qEdit') : t('qNew')}</h3>
+    <div class="seg" id="qTypeSeg" style="margin-top:8px">
+      ${Object.keys(Q_TYPES).map(k=>`<button data-qtype="${k}" class="${type === k ? 'on' : ''}">${qTypeLabel(k)}</button>`).join('')}
+    </div>
+    <textarea class="qta" id="qText" placeholder="${t('qTextPh')}">${esc(q.text || '')}</textarea>
+    <div id="qChoicesWrap" class="${type === 'mc' ? '' : 'hidden'}">
+      ${[0,1,2].map(i=>`<input class="qin" id="qC${i}" placeholder="${t('qChoice')} ${i+1}" value="${esc((q.choices||[])[i] || '')}">`).join('')}
+    </div>
+    <input class="qin" id="qCorrect" placeholder="${t('qCorrectPh')}" value="${esc(q.correct || '')}">
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px">
+      <button class="btn ghost" id="qCancel">${t('cancel')}</button>
+      <button class="btn grass" id="qSave">${t('save')}</button>
+    </div>`);
+  $('qTypeSeg').addEventListener('click', e=>{
+    const b = e.target.closest('[data-qtype]'); if(!b) return;
+    type = b.dataset.qtype;
+    [...$('qTypeSeg').children].forEach(c=>c.classList.toggle('on', c === b));
+    $('qChoicesWrap').classList.toggle('hidden', type !== 'mc');
+    sfx('tap');
+  });
+  $('qCancel').onclick = ()=> closeModal();
+  $('qSave').onclick = ()=>{
+    const text = $('qText').value.trim();
+    if(!text){ toast(S.lang === 'ar' ? 'اكتبي نص السؤال' : 'Type the question'); return; }
+    const choices = [0,1,2].map(i=>(($('qC' + i) || {}).value || '').trim());
+    const item = {
+      id: cur ? cur.id : uid(), type: type, text: text,
+      choices: type === 'mc' ? choices : ['','',''],
+      correct: (($('qCorrect') || {}).value || '').trim()
+    };
+    if(cur){ const i = S.questions.findIndex(x=>x.id === cur.id); S.questions[i] = item; }
+    else S.questions.push(item);
+    save(); closeModal(); renderBank(); renderQCard(); sfx('great');
+  };
+}
+function deleteQ(id){
+  openModal(`<h3>${t('del')}؟</h3>
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px">
+      <button class="btn ghost" id="dqNo">${t('cancel')}</button>
+      <button class="btn coral" id="dqYes">${t('del')}</button>
+    </div>`);
+  $('dqNo').onclick = ()=> closeModal();
+  $('dqYes').onclick = ()=>{
+    S.questions = (S.questions || []).filter(x=>x.id !== id);
+    if(qIdx > S.questions.length - 1) qIdx = 0;
+    save(); closeModal(); renderBank(); renderQCard();
+  };
+}
+function moveQ(id, dir){
+  const qs = S.questions || [];
+  const i = qs.findIndex(x=>x.id === id);
+  const j = i + dir;
+  if(i < 0 || j < 0 || j >= qs.length) return;
+  const tmp = qs[i]; qs[i] = qs[j]; qs[j] = tmp;
+  save(); renderBank(); renderQCard(); sfx('tap');
+}
+function renderQCard(){
+  const el = $('qcard'); if(!el) return;
+  const qs = S.questions || [];
+  if(!qs.length){ el.innerHTML = ''; return; }
+  if(qIdx > qs.length - 1) qIdx = 0;
+  const q = qs[qIdx];
+  const opts = (q.type === 'mc' && (q.choices || []).filter(Boolean).length)
+    ? `<div class="qopts">${q.choices.map((c,i)=>c ? `<div class="qopt"><b>${['أ','ب','ج','د'][i] || ''})</b> ${esc(c)}</div>` : '').join('')}</div>`
+    : '';
+  el.innerHTML = `<div class="qcard">
+    <div class="qhead"><span class="qtype">${qTypeLabel(q.type)}</span><span class="qcount" dir="ltr">${qIdx + 1} / ${qs.length}</span></div>
+    <div class="qtext">${esc(q.text)}</div>
+    ${opts}
+    ${q.correct ? `<div class="qans">${t('qCorrect')}: ${esc(q.correct)}</div>` : ''}
+    <div class="qacts">
+      <button class="btn grass small" data-qok>✓ ${t('helpOk')}</button>
+      <button class="btn coral small" data-qno>✗ ${t('helpNo')}</button>
+      <button class="btn sun small" data-qnext>${t('qNext')} ›</button>
+    </div>
+  </div>`;
+}
+
+/* ---------------- file import (.docx / .txt) ---------------- */
+function docxXmlToText(xml){
+  const paras = xml.split(/<\/w:p>/);
+  return paras.map(p=>{
+    const parts = [...p.matchAll(/<w:t[^>]*>([\s\S]*?)<\/w:t>/g)].map(m=>m[1]);
+    return parts.join('')
+      .replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&');
+  }).join('\n');
+}
+async function unzipDocxToText(buf){
+  const dv = new DataView(buf);
+  let eocd = -1;
+  const stop = Math.max(0, dv.byteLength - 66000);
+  for(let i = dv.byteLength - 22; i >= stop; i--){ if(dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; } }
+  if(eocd < 0) throw new Error('zip');
+  const count = dv.getUint16(eocd + 10, true);
+  let off = dv.getUint32(eocd + 16, true);
+  for(let k = 0; k < count; k++){
+    if(dv.getUint32(off, true) !== 0x02014b50) break;
+    const method = dv.getUint16(off + 10, true);
+    const csize = dv.getUint32(off + 20, true);
+    const nlen = dv.getUint16(off + 28, true), elen = dv.getUint16(off + 30, true), clen = dv.getUint16(off + 32, true);
+    const lho = dv.getUint32(off + 42, true);
+    const name = new TextDecoder().decode(new Uint8Array(buf, off + 46, nlen));
+    if(name === 'word/document.xml'){
+      const lnlen = dv.getUint16(lho + 26, true), lelen = dv.getUint16(lho + 28, true);
+      const start = lho + 30 + lnlen + lelen;
+      const raw = new Uint8Array(buf, start, csize);
+      let bytes = raw;
+      if(method === 8){
+        if(typeof DecompressionStream === 'undefined') throw new Error('nozlib');
+        const stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+      } else if(method !== 0){ throw new Error('method'); }
+      return new TextDecoder('utf-8').decode(bytes);
+    }
+    off += 46 + nlen + elen + clen;
+  }
+  throw new Error('nodoc');
+}
+function parseQuestionsFromText(txt){
+  const clean = String(txt || '').replace(/\r/g,'').replace(/\u00a0/g,' ').replace(/\u200f|\u200e/g,'');
+  let blocks = clean.split(/\n{2,}/).map(b=>b.trim()).filter(Boolean);
+  if(blocks.length <= 1){
+    const lines = clean.split('\n');
+    const isQ = l=>/^(س\s*\d+|سؤال|\d+[\-\.\)])\s*/.test(l);
+    const out = []; let cur = [];
+    lines.forEach(l=>{
+      if(isQ(l) && cur.some(x=>x.trim())){ out.push(cur.join('\n')); cur = [l]; }
+      else cur.push(l);
+    });
+    if(cur.length) out.push(cur.join('\n'));
+    if(out.length > 1) blocks = out.map(b=>b.trim()).filter(Boolean);
+  }
+  const res = [];
+  blocks.forEach(b=>{
+    let lines = b.split('\n').map(l=>l.trim()).filter(Boolean);
+    let correct = '';
+    lines = lines.filter(l=>{
+      const m = l.match(/^(الإجابة|الجواب|answer)\s*[:：\-]\s*(.+)$/i);
+      if(m){ correct = m[2].trim(); return false; }
+      return true;
+    });
+    if(!lines.length) return;
+    const choices = [], chIdx = [];
+    lines.forEach((l,i)=>{
+      const m = l.match(/^(?:[-*•·]|[أ-ي][\)\.\-]|\d[\)\.\-])\s*(.+)$/);
+      if(m && choices.length < 4 && i > 0){ choices.push(m[1].trim()); chIdx.push(i); }
+    });
+    const text = lines.filter((l,i)=>chIdx.indexOf(i) === -1).join(' ')
+      .replace(/^(س\s*\d+|سؤال\s*\d*|\d+[\-\.\)])\s*/,'').trim();
+    if(!text) return;
+    const type = choices.length >= 2 ? 'mc'
+      : (/^(علل|علّل|اشرح|لماذا|ليه|why|explain)/i.test(text) || /[?؟]\s*$/.test(text) ? 'why' : 'fill');
+    res.push({id: uid(), type: type, text: text,
+      choices: choices.length ? [choices[0]||'', choices[1]||'', choices[2]||''] : ['','',''],
+      correct: correct});
+  });
+  return res;
+}
+function pickFile(){
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = '.docx,.txt,.pdf';
+  inp.onchange = ()=>{ const f = inp.files && inp.files[0]; if(f) importFile(f); };
+  inp.click();
+}
+async function importFile(file){
+  const name = (file.name || '').toLowerCase();
+  try{
+    if(name.endsWith('.pdf')){
+      openModal(`<h3>${t('impPdf')}</h3><p class="muted" style="line-height:1.6;margin-top:8px">${t('impPdfMsg')}</p>
+        <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost" id="impCancel">${t('cancel')}</button></div>`);
+      $('impCancel').onclick = ()=> closeModal();
+      return;
+    }
+    let text = '';
+    if(name.endsWith('.docx')) text = docxXmlToText(await unzipDocxToText(await file.arrayBuffer()));
+    else text = await file.text();
+    const qs = parseQuestionsFromText(text);
+    if(!qs.length){
+      openModal(`<h3>${t('impNone')}</h3><p class="muted" style="line-height:1.6;margin-top:8px">${t('impNoneHint')}</p>
+        <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost" id="impCancel">${t('cancel')}</button></div>`);
+      $('impCancel').onclick = ()=> closeModal();
+      return;
+    }
+    openModal(`<h3>${t('impFound').replace('{n}', qs.length)}</h3>
+      <div class="qrow" style="margin-top:10px">
+        <div class="qrowtop"><span class="qtype">${qTypeLabel(qs[0].type)}</span></div>
+        <div class="qrowtxt">${esc(qs[0].text)}</div>
+        ${qs[0].choices.some(Boolean) ? `<div class="qrowch">${qs[0].choices.filter(Boolean).map(c=>esc(c)).join(' · ')}</div>` : ''}
+      </div>
+      <div class="row" style="gap:8px;margin-top:12px">
+        <button class="btn grass" id="impAdd" style="flex:1">${t('impAdd')}</button>
+        <button class="btn sun" id="impRep" style="flex:1">${t('impReplace')}</button>
+      </div>
+      <button class="helpclose" id="impCancel">${t('cancel')}</button>`);
+    $('impCancel').onclick = ()=> closeModal();
+    $('impAdd').onclick = ()=>{ S.questions = (S.questions || []).concat(qs); save(); closeModal(); renderBank(); renderQCard(); sfx('great'); };
+    $('impRep').onclick = ()=>{ S.questions = qs.slice(); qIdx = 0; save(); closeModal(); renderBank(); renderQCard(); sfx('great'); };
+  }catch(e){
+    const msg = String((e && e.message) || e);
+    openModal(`<h3>${t('impNone')}</h3><p class="muted" style="line-height:1.6;margin-top:8px">${esc(msg)}</p>
+      <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost" id="impCancel">${t('cancel')}</button></div>`);
+    $('impCancel').onclick = ()=> closeModal();
+  }
+}
+
 /* ---------------- modal ---------------- */
 function openModal(html){ $('modal').innerHTML = html; $('overlay').classList.remove('hidden'); }
 function closeModal(){ $('overlay').classList.add('hidden'); }
@@ -1488,7 +1889,7 @@ function wire(){
   /* start */
   $('btnStart').onclick = ()=>{
     if(!S.students.length){ toast(t('needNames')); return; }
-    buildTeams(); ensureSplit(); selTeam = 0; selPlayer = null;
+    buildTeams(); ensureSplit(); selTeam = 0; selPlayer = null; selStudent = null; qIdx = 0;
     resetTimer(); renderPlay(); sfx('great');
   };
 
@@ -1498,6 +1899,8 @@ function wire(){
     if(sc){ score(sc.dataset.k, sc.dataset.sid); return; }
     const hb = e.target.closest('[data-help]');
     if(hb){ openHelp(hb.dataset.help); return; }
+    const card = e.target.closest('.scard');
+    if(card){ selStudent = card.id.replace('scard-',''); renderPlay(); sfx('tap'); return; }
     const pick = e.target.closest('[data-pick]');
     if(pick){
       selTeam = Number(pick.dataset.pteam);
@@ -1534,6 +1937,28 @@ function wire(){
   });
 
   /* timer controls */
+  $('btnBank').onclick = ()=> showBank();
+  $('btnBankBack').onclick = ()=> hideBank();
+  $('btnQAdd').onclick = ()=> openQForm(null);
+  $('btnQImport').onclick = ()=> pickFile();
+  $('btnImport').onclick = ()=> pickFile();
+  $('bankList').addEventListener('click', e=>{
+    const up = e.target.closest('[data-qup]'); if(up){ moveQ(up.dataset.qup, -1); return; }
+    const dn = e.target.closest('[data-qdown]'); if(dn){ moveQ(dn.dataset.qdown, 1); return; }
+    const ed = e.target.closest('[data-qedit]'); if(ed){ openQForm(ed.dataset.qedit); return; }
+    const dl = e.target.closest('[data-qdel]'); if(dl){ deleteQ(dl.dataset.qdel); return; }
+  });
+  $('qcard').addEventListener('click', e=>{
+    if(e.target.closest('[data-qnext]')){
+      if((S.questions||[]).length){ qIdx = (qIdx + 1) % S.questions.length; renderQCard(); sfx('tap'); }
+      return;
+    }
+    if(e.target.closest('[data-qok]') || e.target.closest('[data-qno]')){
+      const tgt = qTarget();
+      if(!tgt){ toast(t('qPickFirst')); return; }
+      score(e.target.closest('[data-qok]') ? 'answer' : 'penalty', tgt);
+    }
+  });
   $('btnTimer').onclick = ()=>{ timer.running ? pauseTimer() : startTimer(); };
   $('btnTimerReset').onclick = ()=>{ resetTimer(); sfx('tap'); };
   $('btnPlus5').onclick = ()=>{ timer.left = Math.min(999, timer.left + 5); updateTimerUI(); sfx('tap'); };
