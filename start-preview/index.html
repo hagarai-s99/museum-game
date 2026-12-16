@@ -7,8 +7,14 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>زيارة خالتو سلمى - لغز المتحف</title>
-  <script type="module" crossorigin src="./main.js?v=2"></script>
-  <link rel="stylesheet" crossorigin href="./main.css?v=2">
+  <script>
+  /* fixed design size 540x960, uniform scale, centered: letterbox instead of crop */
+  (function(){function fit(){var s=Math.min(window.innerWidth/540,window.innerHeight/960);
+  document.documentElement.style.setProperty('--mg-s',String(s));}
+  fit();window.addEventListener('resize',fit);window.addEventListener('orientationchange',fit);})();
+  </script>
+  <script type="module" crossorigin src="./main.js?v=3"></script>
+  <link rel="stylesheet" crossorigin href="./main.css?v=3">
 </head>
 <body>
 <div id="root"></div>
