@@ -1202,7 +1202,7 @@ const VOICE_FILES = {
 const TEAM_VOICE = ['robo-team-01-red.ogg','robo-team-02-blue.ogg','robo-team-03-green.ogg','robo-team-04-yellow.ogg','robo-team-05-purple.ogg','robo-team-06-pink.ogg','robo-team-07-sky.ogg','robo-team-08-orange.ogg','robo-team-09-navy.ogg','robo-team-10-turq.ogg'];
 const TEAM_VOICE_GENERIC = 'robo-team-11-generic.ogg';
 /* تعليقات كوميدية عشوائية */
-const FUN_VOICE = ['robo-fun-f1.ogg','robo-fun-f2.ogg','robo-fun-f3.ogg','robo-fun-f5.ogg','robo-fun-f6.ogg','robo-fun-f7.ogg','robo-fun-f8.ogg','robo-fun-lunch.ogg','robo-mot-m1.ogg','robo-mot-m2.ogg','robo-mot-m3.ogg','robo-mot-m4.ogg','robo-mot-m5.ogg','robo-mot-m6.ogg'];   /* f4 مستبعدة بطلب هاجر */
+const FUN_VOICE = ['robo-fun-f1.ogg','robo-fun-f2.ogg','robo-fun-f3.ogg','robo-fun-f5.ogg','robo-fun-f6.ogg','robo-fun-f7.ogg','robo-fun-f8.ogg','robo-fun-lunch.ogg','robo-mot-m1.ogg','robo-mot-m2.ogg','robo-mot-m3.ogg','robo-mot-m4.ogg','robo-mot-m5.ogg','robo-mot-m6.ogg','robo-fun-mafeesh-fayda.ogg'];   /* f4 مستبعدة بطلب هاجر */
 const FUN_TEXT = [
   'فريق بيفكر؟ ده مشهد مش بنشوفه كل يوم!',
   'أنا روبوت ومش فاهم حاجة… بس شكلكم عارفين!',
@@ -1217,7 +1217,8 @@ const FUN_TEXT = [
   'فريق بيحاول… ده اللي أنا بحبه!',
   'متفكروش كتير… أول إجابة بتبقى صح!',
   'أنا معاكم للنهاية… حتى لو خلص الوقت!',
-  'خدوا نفس… وفكّروا زي العباقرة!'
+  'خدوا نفس… وفكّروا زي العباقرة!',
+  'يوه… ما فيش فايدة!'
 ];
 const DIN_VOICE='robo-fun-din-elnila.ogg', SONG_VOICE='robo-song-yom-helw.ogg';
 /* بدائل لحظة الإجابة الصح */
@@ -1235,6 +1236,8 @@ let lastCorrectVoice=-1;
 const STAGE_WIN_VOICE=['robo-stagewin-01-red.ogg','robo-stagewin-02-blue.ogg','robo-stagewin-03-green.ogg','robo-stagewin-04-yellow.ogg','robo-stagewin-05-purple.ogg','robo-stagewin-06-pink.ogg','robo-stagewin-07-sky.ogg','robo-stagewin-08-orange.ogg','robo-stagewin-09-navy.ogg','robo-stagewin-10-turq.ogg'];
 /* أغاني الانتظار */
 const WAIT_SONG=['robo-song-thinking.ogg','robo-song-qaada.ogg'];
+const CHANT_VOICE='robo-chant-tawalla.ogg';
+const CHANT_TEXT='وخلاص هتولّع! وخلاص هتشعلّل!';
 const WAIT_TEXT=['تِك تِك تِك… الوقت بيجري، فكّروا يا عباقرة… أنا مستني وقرافتي بتطول!','هي القعدة دي اللي حلوة… وناس حلووووة… خدوا وقتكم وفكّروا يا عباقرة!'];
 const WIN_VOICE=['robo-w1.ogg','robo-w2.ogg'];
 const WIN_TEXT=['مبروك للفريق الفايز! عاش يا وحوش! واللي خسر… شدّ حيلك المرة الجاية!','ألف مبروك يا أبطال! أنا كنت عارف إنكم هتكسبوا… أنا روبوت وبشم البطولات!'];
@@ -2172,6 +2175,13 @@ function showQuestion(team){
   $('#revBtn').onclick=()=>{ if(sndOn && !q._noAnsSaid){ q._noAnsSaid=true; if(!playVoice('noAnswer')) roboSay(pick(R().noAnswer),3000); } revealAnswer(q,null); };
   $$('#qZone .hcard').forEach(b=>{ b.onclick=()=>useCard(team, b.dataset.c); });
   setTimeout(maybeFunComment, 2200);
+  try{
+    const _st=STAGES[S.stage];
+    if(_st && _st.k!=='luck' && S.qi===S.plan[_st.k].length-1 && sndOn && !S._chantDone){
+      S._chantDone=true;
+      setTimeout(()=>{ showRobo(CHANT_TEXT, 3600); playVoiceFile(CHANT_VOICE); }, 900);
+    }
+  }catch(e){}
   localize();
 
   if(st.sec){ startTimer(st.sec); }
