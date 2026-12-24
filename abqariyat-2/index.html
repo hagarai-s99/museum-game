@@ -91,9 +91,14 @@ textarea:focus,input:focus{outline:2px solid rgba(165,180,252,.55);outline-offse
 
 /* ---------- ball ---------- */
 #board{position:relative}
-#ball{position:absolute;width:46px;height:46px;border-radius:50%;z-index:5;pointer-events:none;
+#ball{position:absolute;width:46px;height:46px;border-radius:50%;z-index:6;pointer-events:none;
   background:radial-gradient(circle at 34% 30%,#fff,#fde68a 45%,#f59e0b 78%,#b45309);
-  box-shadow:0 0 20px 3px rgba(251,191,36,.75);transform:translate(-50%,-50%);opacity:0;transition:opacity .2s}
+  box-shadow:0 0 34px 12px rgba(255,255,255,.85), 0 0 70px 24px rgba(251,191,36,.45);
+  transform:translate(-50%,-50%);opacity:0;transition:opacity .2s}
+.btrail{position:absolute;width:18px;height:18px;border-radius:50%;pointer-events:none;z-index:5;
+  background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,255,255,.35) 45%,rgba(255,255,255,0) 72%);
+  transform:translate(-50%,-50%);animation:trailfade .52s ease-out forwards}
+@keyframes trailfade{to{opacity:0;transform:translate(-50%,-50%) scale(.35)}}
 #ball.on{opacity:1}
 #ball img{transition:transform .18s}
 #ball.land img{animation:squash .42s cubic-bezier(.2,.9,.3,1.4)}
@@ -1730,6 +1735,8 @@ function ballShadowEl(){
 const easeOutCubic = p => 1-Math.pow(1-p,3);
 function hopTo(from, to, dur, arc, groundY){
   const sh=ballShadowEl();
+  const host=$('#ball').parentNode;
+  let fc=0;
   return new Promise(res=>{
     const t0=performance.now();
     (function frame(now){
@@ -1739,6 +1746,14 @@ function hopTo(from, to, dur, arc, groundY){
       const x=from.x+(to.x-from.x)*e;
       const y=from.y+(to.y-from.y)*e-lift;
       setBall(x,y);
+      if((fc++ % 2)===0 && p>0.04 && p<0.96){
+        const dot=document.createElement('div');
+        dot.className='btrail';
+        dot.style.left=x+'px'; dot.style.top=y+'px';
+        dot.style.opacity=String(Math.max(.25,1-p*0.7));
+        host.appendChild(dot);
+        setTimeout(()=>dot.remove(),540);
+      }
       sh.style.left=x+'px'; sh.style.top=groundY+'px';
       sh.style.transform='translate(-50%,-50%) scale('+Math.max(.42,1-lift/260).toFixed(3)+')';
       sh.style.opacity=String(Math.max(.2,.8-lift/300));
@@ -1752,11 +1767,15 @@ function runBall(targetIdx, done){
   const sh=ballShadowEl(); sh.classList.add('on');
   tiles.forEach(t=>{ t.classList.remove('dim','win','shine'); });
   const n=tiles.length;
-  const start=Math.floor(Math.random()*n);
-  let path=[]; for(let k=0;k<n;k++) path.push((start+k)%n);
-  const ti=path.indexOf(targetIdx);
-  path=path.slice(ti+1).concat(path.slice(0,ti+1));   /* يلف على كل الكروت وينتهي عند المختار */
-  const seq=path;
+  const avoidTarget = n>2;
+  const seq=[]; let last=-1;
+  for(let i=0;i<5;i++){
+    let pickN=0, guard=0;
+    do{ pickN=Math.floor(Math.random()*n); guard++; }
+    while(guard<40 && (pickN===last || (avoidTarget && pickN===targetIdx)));
+    seq.push(pickN); last=pickN;
+  }
+  seq.push(targetIdx);            /* عشوائي، مفيش تكرار ورا بعض، وآخر نطة على المختار */
   (async()=>{
     const c0=centreOf(tiles[seq[0]]);
     setBall(c0.x, c0.y-70);
@@ -1764,8 +1783,8 @@ function runBall(targetIdx, done){
     for(let i=0;i<seq.length;i++){
       const el=tiles[seq[i]], to=centreOf(el);
       const lastHop = i===seq.length-1;
-      const dur = lastHop ? 460 : 200 + i*52;
-      const arc = lastHop ? 128 : 50 + i*7;
+      const dur = lastHop ? 470 : 210 + i*55;
+      const arc = lastHop ? 176 : 104 + i*12;
       await hopTo(ballPos, to, dur, arc, to.y + (el.offsetHeight/2) - 8);
       if(!lastHop){
         el.classList.add('hit');
@@ -1806,7 +1825,7 @@ function askTeam(method, cardEl){
   method = method || (S.pick && S.pick[st.k]) || 'ball';
   hideRobo();
   const btn=$('#spinBtn');
-  if(btn){ btn.disabled=true; btn.textContent = t('بتلف…'); }
+  if(btn){ btn.disabled=true; btn.textContent = t(method==='wheel' ? 'بتلف…' : 'بتنط…'); }
 
   if(method==='ball'){
     runBall(team, ()=>{ showQuestion(team); });
