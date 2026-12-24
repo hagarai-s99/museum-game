@@ -303,26 +303,6 @@ SECTIONS.push({id:'wheel', title:'٤) العجلة', hint:'شكل عجلة اخ�
   ]});
 </script>
 <script>
-SECTIONS.push({id:'house', title:'٥) بناء البيت', hint:'البيت هو عدّاد XP — كل ٣ XP جزء جديد', cls:'g3',
-  opts:[
-   {k:'أ', label:'بيت مسطح', note:'أشكال بسيطة واضحة من بعيد', html:`<div class="stage"><div class="house">
-     <svg viewBox="0 0 100 100"><rect x="8" y="86" width="84" height="8" rx="3" fill="#f43f5e"/>
-     <rect x="18" y="52" width="64" height="34" rx="3" fill="#ef4444"/>
-     <polygon points="50,18 92,54 8,54" fill="#fb7185"/>
-     <rect x="42" y="64" width="16" height="22" rx="2" fill="#7f1d1d"/></svg></div></div>`},
-   {k:'ب', label:'بيت 3D', note:'أوجه مظللة زي المكعبات', html:`<div class="stage"><div class="house">
-     <svg viewBox="0 0 100 100"><polygon points="50,10 88,32 50,54 12,32" fill="#fb7185"/>
-     <polygon points="12,32 50,54 50,92 12,70" fill="#ef4444"/>
-     <polygon points="88,32 50,54 50,92 88,70" fill="#b91c1c"/>
-     <rect x="26" y="56" width="12" height="14" fill="#7f1d1d" opacity=".8"/></svg></div></div>`},
-   {k:'ج', label:'بيت طوب متوهج', note:'حواف منورة وطوب واضح', html:`<div class="stage"><div class="house">
-     <svg viewBox="0 0 100 100"><rect x="10" y="50" width="80" height="40" rx="4" fill="#7f1d1d" stroke="#fb7185" stroke-width="2"/>
-     <g fill="#ef4444"><rect x="14" y="56" width="18" height="8" rx="1"/><rect x="36" y="56" width="18" height="8" rx="1"/>
-     <rect x="58" y="56" width="18" height="8" rx="1"/><rect x="14" y="68" width="18" height="8" rx="1"/>
-     <rect x="58" y="68" width="18" height="8" rx="1"/></g>
-     <polygon points="50,16 92,50 8,50" fill="#f43f5e" stroke="#fda4af" stroke-width="2"/></svg></div></div>`}
-  ]});
-
 SECTIONS.push({id:'cards', title:'٦) كروت المساعدة', hint:'٣ كروت لكل فريق — بتفتح كل ٤ أسئلة', cls:'g3',
   opts:[
    {k:'أ', label:'كارت داكن', note:'بسيط بحدود رفيعة', html:`<div class="stage"><div class="hcard hc-a"><span style="font-size:14px">↔</span>سؤال تاني</div></div>`},
@@ -655,7 +635,7 @@ function renderAll(){
   paint();
 }
 
-const SHORT={box:'صناديق',robo:'روبو',ball:'كورة',wheel:'عجلة',house:'بيوت',cards:'كروت',pal:'ألوان',
+const SHORT={box:'صناديق',robo:'روبو',ball:'كورة',wheel:'عجلة',cards:'كروت',pal:'ألوان',
   qscr:'شاشة سؤال',win:'فايز',snd:'مؤثرات',tname:'اسم فريق',glow:'توهج',counter:'عداد',abtn:'أزرار',
   xpbar:'شريط XP',trans:'انتقال المراحل'};
 function cleanTitle(t){ return String(t).replace(/^[٠-٩0-9]+\s*\)\s*/,'').trim(); }
