@@ -587,6 +587,16 @@ select.sel option{background:#171022;color:#fff}
   body.playing.qopen .qtext{font-size:clamp(17px,5.2vw,26px);line-height:1.35}
   body.playing.qopen .acts.ansacts{position:sticky;bottom:0;background:linear-gradient(180deg,transparent,rgba(11,7,20,.96) 40%);padding-top:10px}
 }
+
+/* ---------- عجلة الحظ كـ pop-up في نص الشاشة ---------- */
+.wheelModal{position:fixed;inset:0;z-index:130;display:grid;place-items:center;padding:18px;
+  background:rgba(6,4,12,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.wheelCard{width:min(92vw,420px);background:linear-gradient(170deg,#191129,#0d0918);border:1px solid rgba(255,255,255,.14);
+  border-radius:22px;padding:18px 16px 16px;box-shadow:0 30px 80px -20px #000;text-align:center}
+.wheelCard .pw{width:100%;max-width:300px;margin:0 auto}
+.wheelWin{margin-top:12px;font-size:22px;font-weight:900;padding:12px;border-radius:16px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);animation:pop .35s ease-out}
+@keyframes pop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
 </style>
 </head>
 <body>
@@ -797,16 +807,16 @@ const COLORS = [
 function charSVG(i, c1, c2){
   const eye = '#12101a', white = '#fff';
   const faces = [
-    /* قطة */`<path d="M22 30 L16 12 L34 24Z" fill="${c2}"/><path d="M78 30 L84 12 L66 24Z" fill="${c2}"/><circle cx="50" cy="55" r="33" fill="${c1}"/><circle cx="38" cy="50" r="6.5" fill="${white}"/><circle cx="62" cy="50" r="6.5" fill="${white}"/><circle cx="38" cy="51" r="3.4" fill="${eye}"/><circle cx="62" cy="51" r="3.4" fill="${eye}"/><path d="M50 62 l-5 5 h10Z" fill="${eye}"/><path d="M34 68 q16 12 32 0" stroke="${eye}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    /* أسد ودود */`<circle cx="50" cy="55" r="37" fill="${c2}"/><circle cx="50" cy="55" r="30" fill="${c1}"/><circle cx="38" cy="50" r="6.5" fill="${white}"/><circle cx="62" cy="50" r="6.5" fill="${white}"/><circle cx="38" cy="51" r="3.4" fill="${eye}"/><circle cx="62" cy="51" r="3.4" fill="${eye}"/><ellipse cx="50" cy="64" rx="5" ry="3.6" fill="${eye}"/><path d="M36 70 q14 10 28 0" stroke="${eye}" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="26" cy="42" r="5" fill="${c2}" opacity=".75"/><circle cx="74" cy="42" r="5" fill="${c2}" opacity=".75"/>`,
     /* روبوت */`<rect x="18" y="24" width="64" height="56" rx="16" fill="${c1}"/><rect x="30" y="42" width="40" height="18" rx="9" fill="${c2}"/><circle cx="40" cy="51" r="4.6" fill="${white}"/><circle cx="60" cy="51" r="4.6" fill="${white}"/><rect x="40" y="66" width="20" height="4" rx="2" fill="${white}"/><rect x="46" y="10" width="8" height="14" rx="4" fill="${c2}"/><circle cx="50" cy="9" r="5" fill="${white}"/>`,
     /* ثعلب */`<path d="M20 34 L14 10 L36 26Z" fill="${c2}"/><path d="M80 34 L86 10 L64 26Z" fill="${c2}"/><path d="M50 20 C74 20 86 38 86 56 C86 74 70 84 50 84 C30 84 14 74 14 56 C14 38 26 20 50 20Z" fill="${c1}"/><path d="M50 52 C60 52 66 60 66 66 C66 74 59 80 50 80 C41 80 34 74 34 66 C34 60 40 52 50 52Z" fill="${white}"/><circle cx="38" cy="50" r="4.4" fill="${eye}"/><circle cx="62" cy="50" r="4.4" fill="${eye}"/><circle cx="50" cy="66" r="4" fill="${eye}"/>`,
     /* بومة */`<circle cx="50" cy="56" r="34" fill="${c1}"/><circle cx="37" cy="50" r="12" fill="${white}"/><circle cx="63" cy="50" r="12" fill="${white}"/><circle cx="37" cy="50" r="5" fill="${eye}"/><circle cx="63" cy="50" r="5" fill="${eye}"/><path d="M50 60 l-6 8 h12Z" fill="#f59e0b"/><path d="M22 30 L30 14 L40 26Z" fill="${c2}"/><path d="M78 30 L70 14 L60 26Z" fill="${c2}"/>`,
     /* ضفدع */`<circle cx="30" cy="30" r="14" fill="${c1}"/><circle cx="70" cy="30" r="14" fill="${c1}"/><circle cx="30" cy="30" r="7" fill="${white}"/><circle cx="70" cy="30" r="7" fill="${white}"/><circle cx="30" cy="31" r="3.4" fill="${eye}"/><circle cx="70" cy="31" r="3.4" fill="${eye}"/><path d="M50 34 C74 34 86 48 86 60 C86 74 70 82 50 82 C30 82 14 74 14 60 C14 48 26 34 50 34Z" fill="${c1}"/><path d="M34 62 q16 14 32 0" stroke="${c2}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
     /* أخطبوط */`<path d="M50 16 C72 16 86 34 86 54 L86 62 C86 66 82 70 78 70 C74 70 70 66 70 62 L70 58 C70 66 64 72 56 72 C48 72 44 66 44 58 L44 72 C44 80 38 84 32 84 C24 84 18 78 18 70 L18 54 C18 34 28 16 50 16Z" fill="${c1}"/><circle cx="38" cy="46" r="5" fill="${white}"/><circle cx="62" cy="46" r="5" fill="${white}"/><circle cx="38" cy="47" r="2.6" fill="${eye}"/><circle cx="62" cy="47" r="2.6" fill="${eye}"/>`,
     /* باندا */`<circle cx="26" cy="30" r="12" fill="${c2}"/><circle cx="74" cy="30" r="12" fill="${c2}"/><circle cx="50" cy="56" r="34" fill="${white}"/><ellipse cx="36" cy="50" rx="9" ry="11" fill="${c2}" transform="rotate(-15 36 50)"/><ellipse cx="64" cy="50" rx="9" ry="11" fill="${c2}" transform="rotate(15 64 50)"/><circle cx="36" cy="50" r="4" fill="${white}"/><circle cx="64" cy="50" r="4" fill="${white}"/><circle cx="50" cy="66" r="4.6" fill="${eye}"/><path d="M42 74 q8 6 16 0" stroke="${eye}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
-    /* ديناصور */`<path d="M50 18 C74 18 86 34 86 54 C86 74 70 84 50 84 C30 84 14 74 14 54 C14 34 26 18 50 18Z" fill="${c1}"/><path d="M26 24 l6 -10 l6 10 l6 -12 l6 12 l6 -10 l6 10 l6 -12 l6 12 l6 -10 l4 12Z" fill="${c2}"/><circle cx="38" cy="52" r="6" fill="${white}"/><circle cx="62" cy="52" r="6" fill="${white}"/><circle cx="38" cy="53" r="3" fill="${eye}"/><circle cx="62" cy="53" r="3" fill="${eye}"/><path d="M40 70 q10 8 20 0" stroke="${eye}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    /* ديناصور */`<path d="M50 18 C74 18 86 34 86 54 C86 74 70 84 50 84 C30 84 14 74 14 54 C14 34 26 18 50 18Z" fill="${c1}"/><path d="M22 26 q7 -12 14 0 q7 -12 14 0 q7 -12 14 0 q7 -12 14 0Z" fill="${c2}"/><circle cx="38" cy="52" r="6" fill="${white}"/><circle cx="62" cy="52" r="6" fill="${white}"/><circle cx="38" cy="53" r="3" fill="${eye}"/><circle cx="62" cy="53" r="3" fill="${eye}"/><path d="M40 70 q10 8 20 0" stroke="${eye}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
     /* نحلة */`<ellipse cx="50" cy="58" rx="30" ry="26" fill="${c1}"/><path d="M28 48 h44 M28 60 h44 M32 72 h36" stroke="${c2}" stroke-width="5" stroke-linecap="round" opacity=".8"/><ellipse cx="26" cy="34" rx="14" ry="9" fill="${white}" opacity=".55" transform="rotate(-20 26 34)"/><ellipse cx="74" cy="34" rx="14" ry="9" fill="${white}" opacity=".55" transform="rotate(20 74 34)"/><circle cx="40" cy="52" r="5" fill="${eye}"/><circle cx="60" cy="52" r="5" fill="${eye}"/>`,
-    /* قرش */`<path d="M50 20 C76 20 88 40 88 56 C88 72 72 84 50 84 C28 84 12 72 12 56 C12 40 24 20 50 20Z" fill="${c1}"/><path d="M50 16 l-8 -12 l16 0Z" fill="${c2}"/><circle cx="38" cy="48" r="5" fill="${white}"/><circle cx="62" cy="48" r="5" fill="${white}"/><circle cx="38" cy="49" r="2.6" fill="${eye}"/><circle cx="62" cy="49" r="2.6" fill="${eye}"/><path d="M34 66 q16 14 32 0 q-16 6 -32 0Z" fill="${white}"/>`
+    /* قرش */`<path d="M50 20 C76 20 88 40 88 56 C88 72 72 84 50 84 C28 84 12 72 12 56 C12 40 24 20 50 20Z" fill="${c1}"/><path d="M50 20 q-12 -10 0 -14 q12 4 0 14Z" fill="${c2}"/><circle cx="38" cy="48" r="5" fill="${white}"/><circle cx="62" cy="48" r="5" fill="${white}"/><circle cx="38" cy="49" r="2.6" fill="${eye}"/><circle cx="62" cy="49" r="2.6" fill="${eye}"/><path d="M34 66 q16 14 32 0 q-16 6 -32 0Z" fill="${white}"/>`
   ];
   return `<svg class="char" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${faces[i % faces.length]}</svg>`;
 }
@@ -915,7 +925,7 @@ const sfx = {
   right(){ tone(660,.13); tone(880,.16,.1); tone(1180,.22,.2); },
   wrong(){ tone(180,.2,0,'sawtooth',.07); tone(120,.26,.12,'sawtooth',.06); },
   win(){ [523,659,784,1046].forEach((f,i)=>tone(f,.22,i*.11)); },
-  spin(){ tone(420,.05,0,'triangle',.04); },
+  spin(){ tone(520,.05,0,'square',.10); tone(760,.04,.02,'triangle',.06); },
   warn(){ tone(320,.16); tone(320,.16,.24); },                       /* تن تن */
   ding(){ tone(1046,.18); tone(1318,.26,.1); },                       /* دينج */
   timeUp(){ [880,740,620,500].forEach((f,i)=>tone(f,.18,i*.13,'sawtooth',.06)); }  /* سرينة الوقت */
@@ -1139,7 +1149,13 @@ const ROBO = {
   right:['إجابة صح.','برافو.','تمام كده.','صح عليكم.'],
   wrong:['مش دي الإجابة.','قربتوا.','الإجابة كانت حاجة تانية.']
 };
-const pick = a => a[Math.floor(Math.random()*a.length)];
+/* shuffle bag: كل جملة بتتقال مرة قبل ما تتكرر */
+function pick(a){
+  if(!Array.isArray(a) || !a.length) return undefined;
+  let bag=_bags.get(a);
+  if(!bag || !bag.length){ bag=a.slice(); for(let i=bag.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=bag[i]; bag[i]=bag[j]; bag[j]=t; } _bags.set(a,bag); }
+  return bag.pop();
+}
 let roboHideH=null, VOICE=null;
 function loadVoices(){
   if(!('speechSynthesis' in window)) return;
@@ -1326,7 +1342,9 @@ function unlockAudio(){
   }catch(e){}
   try{ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); }catch(e){}
 }
+function resumeAudio(){ try{ if(AC && AC.state==='suspended') AC.resume(); }catch(e){} }
 ['pointerdown','touchstart','keydown'].forEach(ev=>window.addEventListener(ev,unlockAudio,{once:true,passive:true}));
+['pointerdown','touchstart'].forEach(ev=>window.addEventListener(ev,resumeAudio,{passive:true}));
 function playVoiceFile(f){
   if(!sndOn || !f) return false;
   lastVoiceAt=performance.now();
@@ -1402,6 +1420,7 @@ function toast(msg,ms=2200){
   clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),ms);
 }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+const _bags=new WeakMap();
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function teamName(i){ const c=COLORS[i%COLORS.length];
   return `<span class="csw" style="background:linear-gradient(135deg,${c.a},${c.b});box-shadow:0 0 12px ${c.a}"></span><b class="tnum" style="color:${c.a}">${i+1}</b>`; }
@@ -1731,12 +1750,14 @@ function renderPicker(){
     zone.innerHTML = `<button class="btn full" id="spinBtn">ارمي الكورة</button>`;
     $('#spinBtn').onclick=()=>askTeam('ball');
   } else if(method==='wheel'){
-    zone.innerHTML = `<div class="pickerPanel">
+    zone.innerHTML = `<div class="wheelModal" id="wheelModal"><div class="wheelCard">
       <div class="pw"><div class="pin"></div>
         <svg id="teamWheelSvg" viewBox="0 0 200 200" style="transition:transform 3.6s cubic-bezier(.12,.72,.1,1)">${teamWedgeSVG()}</svg>
       </div>
       <div class="hint2">العجلة بتختار الفريق</div>
-      <button class="btn full" id="spinBtn">لف العجلة</button></div>`;
+      <button class="btn full" id="spinBtn">لف العجلة</button>
+      <div id="wheelWinBox"></div>
+      </div></div>`;
     $('#spinBtn').onclick=()=>askTeam('wheel');
   } else {
     const n=S.teams;
@@ -1745,7 +1766,7 @@ function renderPicker(){
       <div class="boxgrid" id="boxgrid" style="grid-template-columns:repeat(${teamCols(n)},minmax(0,1fr))">${Array.from({length:n},(_,i)=>{
         return `<button class="tbox3" data-i="${i}">${chestHTML()}</button>`;}).join('')}</div>
       <div class="hint2" style="margin:6px 0 0;opacity:.4">${tt('{n} صناديق · كل صندوق لون مختلف',{n})}</div></div>`;
-    $$('#boxgrid .tbox').forEach(b=>b.onclick=()=>askTeam('boxes', b));
+    $$('#boxgrid .tbox3').forEach(b=>b.onclick=()=>askTeam('boxes', b));
   }
 }
 
@@ -2073,6 +2094,7 @@ function paintTimer(){
 }
 
 function askTeam(method, cardEl){
+  if(typeof method!=='string') method=null;   /* لو جاله event من onclick */
   const st=STAGES[S.stage];
   const team = S.plan[st.k][S.qi];
   method = method || (S.pick && S.pick[st.k]) || 'ball';
@@ -2095,8 +2117,12 @@ function askTeam(method, cardEl){
     setTimeout(()=>{
       const tiles=tileEls();
       tiles.forEach((t,i)=>{ t.classList.toggle('win', i===team); if(i!==team) t.classList.add('dim'); });
-      sfx.pick();
-      setTimeout(()=>showQuestion(team), 560);
+      sfx.pick(); sfx.ding();
+      const c=COLORS[team%COLORS.length];
+      const wb=document.getElementById('wheelWinBox');
+      if(wb) wb.innerHTML=`<div class="wheelWin" style="color:${c.a}">${'الفريق '+(COLORS[team%COLORS.length]||{}).n+' — دوركم!'}</div>`;
+      if(sndOn){ showRobo('دور الفريق '+((COLORS[team%COLORS.length]||{}).n||''), 2600); }
+      setTimeout(()=>{ const m=document.getElementById('wheelModal'); if(m) m.remove(); showQuestion(team); }, 1400);
     }, 3700);
     return;
   }
@@ -2378,7 +2404,7 @@ function endStage(){
         const c=COLORS[o.i%COLORS.length];
         return `<div class="prow"><div class="rk">${r+1}</div>
           <span style="width:10px;height:26px;border-radius:6px;background:linear-gradient(180deg,${c.a},${c.b})"></span>
-          <div class="nm">${teamName(o.i)}</div><div class="pts">${o.s}</div></div>`;
+          <div class="nm">${teamName(o.i)}${isChamp?' <span style="font-size:16px">'+(tie?'🤝':'👑')+'</span>':''}</div><div class="pts">${o.s}</div></div>`;
       }).join('')}</div>
       <button class="btn full" id="nextStageBtn" style="margin-top:16px">${nxt.k==='luck'?'عجلة الحظ':'يلا نكمل'}</button>
     </div>`;
@@ -2448,17 +2474,21 @@ function endGame(){
   const order=S.scores.map((s,i)=>({s,i})).sort((a,b)=>b.s-a.s);
   const top=order[0];
   const tie = order.filter(o=>o.s===top.s).length>1;
-  $('#endWin').innerHTML = tie ? t('تعادل!') : `${t('مبروك')} ${teamName(top.i)}`;
+  const tops = order.filter(o=>o.s===top.s);
+  $('#endWin').innerHTML = tie
+    ? `${t('تعادل!')} ${tops.map(o=>teamName(o.i)).join(' + ')}`
+    : `${t('مبروك')} ${teamName(top.i)} <span style="font-size:22px">🏆</span>`;
   $('#podium').innerHTML = order.map((o,r)=>{
     const c=COLORS[o.i%COLORS.length];
-    return `<div class="prow ${r===0?'first':''}">
+    const isChamp = o.s===top.s;
+    return `<div class="prow ${r===0?'first':''} ${isChamp?'champ':''}" style="${isChamp?'box-shadow:0 0 0 2px '+(COLORS[o.i%COLORS.length].a)+'66, 0 10px 30px -12px '+(COLORS[o.i%COLORS.length].a)+';':''}">
       <div class="rk" style="${r<3?`background:${['linear-gradient(135deg,#fde68a,#f59e0b)','linear-gradient(135deg,#e5e7eb,#94a3b8)','linear-gradient(135deg,#fdba74,#c2410c)'][r]};color:#1b1326;border-radius:50%;width:26px;height:26px;display:grid;place-items:center`:'opacity:.5'}">${r+1}</div>
       <div style="min-width:44px;display:flex;justify-content:center">${starsHTML(S.stars&&S.stars[o.i]||0,c.a,14)}</div>
       <div class="nm">${teamName(o.i)}</div><div class="pts">${o.s}</div></div>`;
   }).join('');
   S.started=false; save();
   sfx.win();
-  { const wi=Math.random()<0.5?0:1; showRobo(WIN_TEXT[wi], 5600); if(sndOn) playVoiceFile(WIN_VOICE[wi]); } showRobo(tie ? t('تعادل!') : `${t('مبروك')} ${teamName(top.i)}`, 5200); confetti();
+  { const wi=Math.random()<0.5?0:1; if(sndOn) playVoiceFile(WIN_VOICE[wi]); } confetti();
 }
 function confetti(){
   const n=26;
@@ -2536,7 +2566,8 @@ $('#edSave').onclick=saveEdit;
 $('#edNew').onclick=()=>{ edIdx=null; renderEditor(); };
 $('#startBtn').onclick=()=>{
   ac();
-  try{ unlockAudio(); }catch(e){}
+  try{ unlockAudio(); resumeAudio(); }catch(e){}
+  if(!sndOn){ sndOn=true; const sb=document.getElementById('sndBtn'); if(sb) sb.textContent='🔊'; }
   startGame();
   /* صوت روبـو لازم يتشغّل جوّه نفس اللمسة، وإلا المتصفح على الموبايل بيحظره */
   if(sndOn){
@@ -2544,7 +2575,7 @@ $('#startBtn').onclick=()=>{
     roboSay(pick(R().start), 4600, 'start');
   }
 };
-$('#spinBtn').onclick=askTeam;
+$('#spinBtn').onclick=()=>askTeam(null);
 $('#againBtn').onclick=()=>{ S.started=false; S.stage=0; S.qi=0; S.scores=[]; S.usedLuck=[]; save(); showScreen('setup'); renderSetup(); };
 
 /* ---------- استئناف ---------- */
