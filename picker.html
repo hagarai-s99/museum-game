@@ -29,13 +29,13 @@ h1{font-size:25px;font-weight:800;margin:6px 0 4px;
 .opt{position:relative;border:2px solid rgba(255,255,255,.12);border-radius:18px;padding:12px;
   background:linear-gradient(165deg,rgba(255,255,255,.05),rgba(255,255,255,.02));cursor:pointer;
   transition:transform .15s,border-color .2s,box-shadow .2s}
-.opt:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.28)}
+.opt:hover{border-color:rgba(255,255,255,.3)}
 .opt.on{border-color:#fde68a;box-shadow:0 0 0 1px #fde68a,0 0 26px -6px rgba(253,230,138,.75)}
-.opt .lab{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;margin-bottom:9px}
-.opt .lab .k{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:11px;
+.opt .lab{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;margin-bottom:9px}
+.opt .lab .k{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:13px;
   background:rgba(255,255,255,.12)}
 .opt.on .lab .k{background:linear-gradient(135deg,#fde68a,#f9a8d4);color:#1b1326}
-.opt .note{font-size:10.5px;opacity:.5;margin-top:7px;line-height:1.5}
+.opt .note{font-size:11.5px;opacity:.6;margin-top:7px;line-height:1.5}
 .stage{height:130px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;
   border-radius:14px;background:radial-gradient(70% 70% at 50% 40%,rgba(255,255,255,.05),transparent 70%)}
 /* chest */
@@ -424,6 +424,208 @@ function playSet(kind,ev){
     [0,1,2,3].forEach(i=>tone(s.win[0]*(1+i*.25),s.win[1],1.6+i*.13,'sine',.12));
   }catch(e){}
 }
+renderAll();
+</script>
+
+<style>
+.secfoot{margin-top:11px;display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.noneOpt{flex:0 0 auto;border:2px dashed rgba(255,255,255,.22);border-radius:14px;padding:9px 14px;
+  font-size:11.5px;font-weight:800;cursor:pointer;background:rgba(255,255,255,.03);color:#fff}
+.noneOpt.on{border-style:solid;border-color:#f87171;background:rgba(248,113,113,.16);color:#fecaca}
+.noteBox{flex:1;min-width:240px;display:flex;gap:8px;align-items:center}
+.noteBox input{flex:1;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.14);border-radius:12px;
+  padding:10px 12px;color:#fff;font-family:inherit;font-size:12px}
+.noteBox input::placeholder{color:rgba(255,255,255,.35)}
+.noteBox .tag{font-size:10.5px;opacity:.45;white-space:nowrap}
+.summary .val{font-size:15px}
+.copyBtn{border:0;border-radius:12px;padding:10px 16px;font-family:inherit;font-size:12.5px;font-weight:800;
+  background:linear-gradient(135deg,#34d399,#10b981);color:#04231a;cursor:pointer;white-space:nowrap}
+.sumPanel{position:fixed;inset:0;z-index:60;background:rgba(7,5,15,.96);backdrop-filter:blur(8px);
+  display:none;padding:26px}
+.sumPanel.on{display:block}
+.sumPanel .inner{max-width:980px;margin:0 auto;background:linear-gradient(165deg,#150e26,#0b0715);
+  border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:20px 22px;max-height:calc(100vh - 52px);
+  overflow:auto}
+.sumPanel h3{font-size:19px;font-weight:800;margin-bottom:10px}
+.sumPanel pre{white-space:pre-wrap;font-family:inherit;font-size:14.5px;line-height:2;
+  background:rgba(0,0,0,.35);border-radius:14px;padding:14px;border:1px solid rgba(255,255,255,.1)}
+.sumPanel .acts{display:flex;gap:10px;margin-top:12px}
+</style>
+<script>
+const NKEY='abqariyat-notes-v1';
+let NOTES={};
+try{ NOTES=JSON.parse(localStorage.getItem(NKEY)||'{}')||{}; }catch(e){ NOTES={}; }
+
+SECTIONS.push({id:'tname', title:'اسم الفريق وظهوره', hint:'مفيش أسماء — اللون هو اللي بيحدد، دي شكل التسمية على الشاشة', cls:'g3',
+  opts:[
+   {k:'أ', label:'مربع لون + رقم', note:'مربع بلون الفريق ورقمه جنبه', html:`<div class="stage"><div style="display:flex;align-items:center;gap:8px">
+     <span style="width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,#ef4444,#991b1b);box-shadow:0 0 14px -2px #ef4444"></span>
+     <span style="font-size:20px;font-weight:800">١</span></div></div>`},
+   {k:'ب', label:'دايرة كبيرة', note:'دايرة متوهجة برقم كبير في النص', html:`<div class="stage"><div style="width:46px;height:46px;border-radius:50%;
+     background:radial-gradient(circle at 35% 30%,#fca5a5,#ef4444 60%,#7f1d1d);display:grid;place-items:center;
+     font-size:18px;font-weight:800;box-shadow:0 0 22px -3px #ef4444">١</div></div>`},
+   {k:'ج', label:'شريط لون فقط', note:'شريط عريض بلون الفريق بدون أي رقم', html:`<div class="stage"><div style="width:80%;height:22px;border-radius:8px;
+     background:linear-gradient(90deg,#ef4444,#f97316);box-shadow:0 0 18px -3px #ef4444"></div></div>`}
+  ]});
+
+SECTIONS.push({id:'glow', title:'لون التوهج', hint:'لون النور حوالين العناصر المختارة والتوهج العام', cls:'g4',
+  opts:[
+   {k:'أ', label:'بنفسجي/سماوي', note:'توهج بارد', html:`<div class="stage"><div style="width:70px;height:70px;border-radius:16px;background:#0b0715;
+     box-shadow:0 0 26px 6px rgba(165,180,252,.75),inset 0 0 20px rgba(34,211,238,.5)"></div></div>`},
+   {k:'ب', label:'دهبي/وردي', note:'توهج دافي', html:`<div class="stage"><div style="width:70px;height:70px;border-radius:16px;background:#0b0715;
+     box-shadow:0 0 26px 6px rgba(253,230,138,.8),inset 0 0 20px rgba(249,168,212,.5)"></div></div>`},
+   {k:'ج', label:'أخضر نيون', note:'توهج حاد', html:`<div class="stage"><div style="width:70px;height:70px;border-radius:16px;background:#0b0715;
+     box-shadow:0 0 26px 6px rgba(74,222,128,.8),inset 0 0 20px rgba(34,197,94,.5)"></div></div>`},
+   {k:'د', label:'بلون الفريق', note:'التوهج بياخد لون كل فريق', html:`<div class="stage"><div style="display:flex;gap:6px">
+     <div style="width:34px;height:34px;border-radius:10px;background:#0b0715;box-shadow:0 0 18px 4px #ef4444"></div>
+     <div style="width:34px;height:34px;border-radius:10px;background:#0b0715;box-shadow:0 0 18px 4px #3b82f6"></div>
+     <div style="width:34px;height:34px;border-radius:10px;background:#0b0715;box-shadow:0 0 18px 4px #22c55e"></div></div></div>`}
+  ]});
+
+SECTIONS.push({id:'counter', title:'شكل العداد', hint:'عداد السؤال / الوقت', cls:'g3',
+  opts:[
+   {k:'أ', label:'دايرة وقت', note:'حلقة بتفرغ مع الوقت', html:`<div class="stage"><div style="width:56px;height:56px;border-radius:50%;
+     border:6px solid rgba(255,255,255,.12);border-top-color:#fbbf24;display:grid;place-items:center;font-size:16px;font-weight:800">٣٠</div></div>`},
+   {k:'ب', label:'رقم كبير + شريط', note:'رقم عريض وتحته شريط', html:`<div class="stage"><div style="text-align:center">
+     <div style="font-size:26px;font-weight:800;color:#fbbf24">٣٠</div>
+     <div style="width:74px;height:6px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden">
+       <i style="display:block;height:100%;width:62%;background:linear-gradient(90deg,#fde68a,#f59e0b)"></i></div></div></div>`},
+   {k:'ج', label:'عدّاد نقط', note:'نقط بتنطقص واحدة واحدة', html:`<div class="stage"><div style="display:flex;gap:5px">
+     <i style="width:9px;height:9px;border-radius:50%;background:#fbbf24;box-shadow:0 0 8px #fbbf24"></i>
+     <i style="width:9px;height:9px;border-radius:50%;background:#fbbf24;box-shadow:0 0 8px #fbbf24"></i>
+     <i style="width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.2)"></i>
+     <i style="width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.2)"></i></div></div>`}
+  ]});
+
+SECTIONS.push({id:'abtn', title:'زرار صح / غلط', hint:'أزرار الحكم على الإجابة', cls:'g3',
+  opts:[
+   {k:'أ', label:'أخضر وأحمر مصمت', note:'واضح جداً للكاميرا', html:`<div class="stage"><div style="display:flex;gap:8px">
+     <span style="padding:10px 18px;border-radius:12px;background:#10b981;color:#04231a;font-weight:800;font-size:13px">صح</span>
+     <span style="padding:10px 18px;border-radius:12px;background:#ef4444;color:#fff;font-weight:800;font-size:13px">غلط</span></div></div>`},
+   {k:'ب', label:'محدد ومتوهج', note:'إطار ملوّن وخلفية شفافة', html:`<div class="stage"><div style="display:flex;gap:8px">
+     <span style="padding:10px 18px;border-radius:12px;border:2px solid #34d399;color:#6ee7b7;font-weight:800;font-size:13px;box-shadow:0 0 16px -4px #34d399">صح</span>
+     <span style="padding:10px 18px;border-radius:12px;border:2px solid #f87171;color:#fca5a5;font-weight:800;font-size:13px;box-shadow:0 0 16px -4px #f87171">غلط</span></div></div>`},
+   {k:'ج', label:'أيقونات كبيرة', note:'✓ و ✕ بحجم كبير', html:`<div class="stage"><div style="display:flex;gap:10px">
+     <span style="width:44px;height:44px;border-radius:50%;background:#10b981;color:#04231a;display:grid;place-items:center;font-size:20px;font-weight:800">✓</span>
+     <span style="width:44px;height:44px;border-radius:50%;background:#ef4444;display:grid;place-items:center;font-size:20px;font-weight:800">✕</span></div></div>`}
+  ]});
+
+SECTIONS.push({id:'xpbar', title:'شريط XP', hint:'شريط الطاقة اللي بيبني البيت', cls:'g3',
+  opts:[
+   {k:'أ', label:'شريط رفيع متوهج', note:'٦ بكسل بلون الفريق', html:`<div class="stage"><div style="width:78%">
+     <div style="height:6px;border-radius:99px;background:rgba(0,0,0,.5);overflow:hidden">
+       <i style="display:block;height:100%;width:66%;border-radius:99px;background:linear-gradient(90deg,#fff,#ef4444);box-shadow:0 0 12px #ef4444"></i></div></div></div>`},
+   {k:'ب', label:'شريط سميك مقسّم', note:'مقسّم ٣ خانات = ٣ أجزاء البيت', html:`<div class="stage"><div style="width:78%;display:flex;gap:4px">
+     <i style="flex:1;height:10px;border-radius:4px;background:#ef4444;box-shadow:0 0 10px #ef4444"></i>
+     <i style="flex:1;height:10px;border-radius:4px;background:#ef4444;box-shadow:0 0 10px #ef4444"></i>
+     <i style="flex:1;height:10px;border-radius:4px;background:rgba(255,255,255,.14)"></i></div></div>`},
+   {k:'ج', label:'دواير طاقة', note:'٣ دواير صغيرة تحت كل فريق', html:`<div class="stage"><div style="display:flex;gap:6px">
+     <i style="width:14px;height:14px;border-radius:50%;background:#ef4444;box-shadow:0 0 12px #ef4444"></i>
+     <i style="width:14px;height:14px;border-radius:50%;background:#ef4444;box-shadow:0 0 12px #ef4444"></i>
+     <i style="width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.15)"></i></div></div>`}
+  ]});
+
+SECTIONS.push({id:'trans', title:'الانتقال بين المراحل', hint:'اللي بيظهر بين مرحلة ومرحلة', cls:'g3',
+  opts:[
+   {k:'أ', label:'كارت في النص', note:'اسم المرحلة الجاية + ترتيب الفرق', html:`<div class="stage"><div style="text-align:center">
+     <div style="font-size:16px;font-weight:800;background:linear-gradient(135deg,#fde68a,#f9a8d4);-webkit-background-clip:text;background-clip:text;color:transparent">خلصنا أكمل</div>
+     <div style="font-size:10px;opacity:.6;margin-top:3px">اللي بعدها: علل</div></div></div>`},
+   {k:'ب', label:'انفجار ضوء', note:'وميض بلون الفريق ثم المرحلة الجاية', html:`<div class="stage"><div style="width:80px;height:80px;border-radius:50%;
+     background:radial-gradient(circle,#fde68a,rgba(249,168,212,.4),transparent 70%)"></div></div>`},
+   {k:'ج', label:'شريط تقدم', note:'شريط المراحل بيتقدم خطوة', html:`<div class="stage"><div style="width:80%;display:flex;gap:5px;align-items:center">
+     <i style="flex:1;height:7px;border-radius:99px;background:#fde68a"></i>
+     <i style="flex:1;height:7px;border-radius:99px;background:#fde68a"></i>
+     <i style="flex:1;height:7px;border-radius:99px;background:rgba(255,255,255,.16)"></i>
+     <i style="flex:1;height:7px;border-radius:99px;background:rgba(255,255,255,.16)"></i></div></div>`}
+  ]});
+
+function esc2(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function saveNotes(){ try{ localStorage.setItem(NKEY, JSON.stringify(NOTES)); }catch(e){} }
+
+function renderAll(){
+  const app=document.getElementById('app');
+  app.innerHTML = SECTIONS.map(sec=>{
+    if(sec.flow){
+      return `<div class="sec"><h2>${sec.title}</h2><div class="hint">${sec.hint}</div>
+        <div class="flow">${sec.opts.map((o,i)=>`<div style="position:relative">${o.html}${i<sec.opts.length-1?'<span class="arw">←</span>':''}</div>`).join('')}</div></div>`;
+    }
+    const opts=`<div class="opts ${sec.cls}">${sec.opts.map(o=>`
+      <div class="opt ${PICKS[sec.id]===o.k?'on':''}" data-sec="${sec.id}" data-k="${o.k}">
+        <div class="lab"><span class="k">${o.k}</span><span>${o.label}</span></div>
+        ${o.html}<div class="note">${o.note}</div>
+      </div>`).join('')}</div>`;
+    const foot=`<div class="secfoot">
+      <button class="noneOpt ${PICKS[sec.id]==='-'?'on':''}" data-none="${sec.id}">✕ مفيش ولا واحد عاجبني</button>
+      <div class="noteBox"><span class="tag">ملاحظة:</span>
+        <input data-note="${sec.id}" placeholder="اكتبي التعديل اللي عايزاه" value="${esc2(NOTES[sec.id]||'')}"></div>
+    </div>`;
+    return `<div class="sec"><h2>${sec.title}</h2><div class="hint">${sec.hint}</div>${opts}${foot}</div>`;
+  }).join('');
+
+  app.querySelectorAll('.opt').forEach(el=>{
+    el.onclick=()=>{ PICKS[el.dataset.sec]=el.dataset.k; save(); paint(); };
+  });
+  app.querySelectorAll('[data-none]').forEach(el=>{
+    el.onclick=()=>{ const id=el.dataset.none; PICKS[id]=(PICKS[id]==='-')?'':'-'; save(); paint(); };
+  });
+  app.querySelectorAll('[data-note]').forEach(el=>{
+    el.oninput=()=>{ NOTES[el.dataset.note]=el.value; saveNotes(); };
+  });
+  paint();
+}
+
+function summaryText(){
+  const lines=[];
+  SECTIONS.forEach((s,i)=>{
+    if(s.flow) return;
+    const k=PICKS[s.id];
+    const lab = k==='-' ? 'مفيش — عايزة تعديل' : (k? (s.opts.find(o=>o.k===k)||{}).label+' ('+k+')' : 'مش مختار');
+    let line = `${i+1}) ${s.title}: ${lab}`;
+    if(NOTES[s.id]) line += ` — ملاحظة: ${NOTES[s.id]}`;
+    lines.push(line);
+  });
+  return lines.join('\n');
+}
+
+function paint(){
+  document.querySelectorAll('.opt').forEach(el=>{
+    el.classList.toggle('on', PICKS[el.dataset.sec]===el.dataset.k);
+  });
+  document.querySelectorAll('[data-none]').forEach(el=>{
+    el.classList.toggle('on', PICKS[el.dataset.none]==='-');
+  });
+  const chosen=SECTIONS.filter(s=>!s.flow).map(s=>PICKS[s.id]||'—');
+  document.getElementById('sumVal').textContent = chosen.map((k,i)=>`${i+1}-${k}`).join('  ');
+}
+
+/* ---------- بانل الملخص ---------- */
+const panel=document.createElement('div');
+panel.className='sumPanel'; panel.id='sumPanel';
+panel.innerHTML=`<div class="inner">
+  <h3>ملخص اختياراتي</h3>
+  <pre id="sumPre"></pre>
+  <div class="acts">
+    <button class="copyBtn" id="copyBtn">انسخ الكل</button>
+    <button class="rst" id="closeSum">إغلاق</button>
+  </div></div>`;
+document.body.appendChild(panel);
+const openBtn=document.createElement('button');
+openBtn.className='copyBtn'; openBtn.textContent='ملخص كامل'; openBtn.style.marginLeft='8px';
+document.querySelector('.summary .in').appendChild(openBtn);
+openBtn.onclick=()=>{ document.getElementById('sumPre').textContent=summaryText();
+  panel.classList.add('on'); };
+document.getElementById('closeSum').onclick=()=>panel.classList.remove('on');
+document.getElementById('copyBtn').onclick=async()=>{
+  const t=summaryText();
+  try{ await navigator.clipboard.writeText(t); document.getElementById('copyBtn').textContent='تم النسخ ✓'; }
+  catch(e){
+    const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); document.getElementById('copyBtn').textContent='تم النسخ ✓'; }catch(e2){}
+    ta.remove();
+  }
+  setTimeout(()=>{ document.getElementById('copyBtn').textContent='انسخ الكل'; },1800);
+};
+document.getElementById('rstBtn').onclick=()=>{ PICKS={}; NOTES={}; save(); saveNotes(); renderAll(); };
 renderAll();
 </script>
 </body>
