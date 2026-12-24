@@ -612,6 +612,13 @@ body.qopen .roboLayer{display:flex !important}
   border-radius:16px !important;max-width:92vw;text-align:center}
 .roboBubble.show{opacity:1;transform:none}
 @media(max-width:420px){ .roboImg{width:70px !important;height:70px !important} .roboBubble{font-size:14.5px !important} }
+
+/* الفقاعة تطلع تحت في مساحة فاضية — مش فوق أي زرار */
+.roboBubble{position:fixed !important;left:50% !important;transform:translateX(-50%) translateY(6px) !important;
+  bottom:calc(86px + env(safe-area-inset-bottom)) !important;top:auto !important;width:min(92vw,520px) !important;
+  z-index:149 !important;pointer-events:none !important;text-align:center}
+.roboBubble.show{transform:translateX(-50%) translateY(0) !important}
+body.qopen .roboBubble{bottom:calc(14px + env(safe-area-inset-bottom)) !important}
 </style>
 </head>
 <body>
@@ -1135,7 +1142,7 @@ function applyLang(){
   if(cur==='setup') renderSetup();
   else if(cur==='review') renderReview();
   else if(cur==='edit') renderEditor();
-  else if(cur==='play') renderPlay();
+  else if(cur==='play'){ if(FLOW.state==='picking'||FLOW.state==='stageIntro') renderPlay(); }
   else if(cur==='end') endGame();
   localize();
 }
@@ -1182,13 +1189,14 @@ function loadVoices(){
 }
 if('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
 function showRobo(text, ms){
+  if(!voiceAllowed()) return;
   const box=$('#roboBox'); if(!box) return;
   const bub=box.querySelector('.roboBubble');
   $('#roboText').textContent=text;
   box.classList.add('on');
   if(bub) bub.classList.add('show');
   clearTimeout(roboHideH);
-  roboHideH=setTimeout(()=>{ if(bub) bub.classList.remove('show'); }, ms||4200);
+  roboHideH=setTimeout(()=>{ if(bub) bub.classList.remove('show'); }, Math.min(ms||3200, 3600));
 }
 /* روبو نفسه مايختفيش أبداً — بنخفي الفقاعة بس */
 function hideRobo(){ const b=$('#roboBox'); if(!b) return; const bub=b.querySelector('.roboBubble'); if(bub) bub.classList.remove('show'); }
@@ -1316,6 +1324,7 @@ function bankPick(cat){
   return arr[_bankBag[cat].pop()];
 }
 function sayBank(cat, ms){
+  if(!voiceAllowed()) return false;
   const it=bankPick(cat);
   if(!it) return false;
   showRobo(it.t, ms||3600);
@@ -1390,6 +1399,7 @@ function resumeAudio(){ try{ if(AC && AC.state==='suspended') AC.resume(); }catc
 ['pointerdown','touchstart'].forEach(ev=>window.addEventListener(ev,resumeAudio,{passive:true}));
 function playVoiceFile(f){
   if(!sndOn || !f) return false;
+  if(!voiceAllowed()) return false;
   lastVoiceAt=performance.now();
   try{
     stopVoice();
@@ -1400,6 +1410,7 @@ function playVoiceFile(f){
   }catch(e){ return false; }
 }
 function maybeFunComment(){
+  if(!voiceAllowed()) return false;
   if(!sndOn) return false;
   if(performance.now()-lastVoiceAt < 4200) return false;   /* مش بنقطع كلام روبـو */
   if(funSkip>0){ funSkip--; return false; }
@@ -1412,6 +1423,7 @@ function maybeFunComment(){
   return true;
 }
 function roboSayTeam(team, ms){
+  if(!voiceAllowed()) return;
   const idx=team%TEAM_VOICE.length;
   const nm=(COLORS[team%COLORS.length]||{}).n||'';
   const txt='شكلنا هنحب الفريق '+nm+'!';
@@ -1421,6 +1433,7 @@ function roboSayTeam(team, ms){
   if(playVoiceFile(TEAM_VOICE_GENERIC)) return;
 }
 function roboSay(text, ms, voiceKey){
+  if(!voiceAllowed()) return;
   if(voiceKey && LANG==='ar' && VOICE_TEXT[voiceKey]) text = VOICE_TEXT[voiceKey];
   if(voiceKey) lastVoiceAt=performance.now();
   showRobo(text, ms);
@@ -1873,7 +1886,38 @@ function renderReview(){
   localize();
 }
 
-/* ---------- بدء اللعبة ---------- */
+/* ==========================================================
+   محرّك سير اللعبة — state machine واحد
+   setup → stageIntro → picking → question → answer → picking…
+                          ↘ stageEnd → stageIntro … → final
+   • كل انتقال واحد ومحدد، وأي مؤقت قديم بيتلغي برقم seq
+   • مفيش صوت بيشتغل برة اللعبة (voiceAllowed)
+   • إعلان فايز المرحلة في stageEnd بس
+   ========================================================== */
+const FLOW = { state:'setup', stage:0, qi:0, team:null, seq:0 };
+const FLOW_NEXT = {
+  setup:      ['stageIntro'],
+  stageIntro: ['picking'],
+  picking:    ['question','stageEnd','final'],
+  question:   ['answer','question'],
+  answer:     ['picking','stageEnd','final'],
+  stageEnd:   ['stageIntro','final'],
+  final:      ['setup']
+};
+function voiceAllowed(){ return FLOW.state!=='setup'; }   /* جوه اللعبة بس */
+function flowGo(next, data){
+  const allowed = FLOW_NEXT[FLOW.state] || [];
+  if(allowed.indexOf(next)<0){ try{ console.warn('[flow] blocked', FLOW.state, '→', next); }catch(e){} return false; }
+  FLOW.state = next; FLOW.seq++; const seq = FLOW.seq;
+  try{ stopTimer(); }catch(e){}
+  if(next==='stageIntro') enterStageIntro(seq);
+  else if(next==='picking') enterPicking(seq);
+  else if(next==='question') enterQuestion(seq, data && data.team);
+  else if(next==='stageEnd') enterStageEnd(seq);
+  else if(next==='final') enterFinal(seq);
+  else if(next==='setup') enterSetup(seq);
+  return true;
+}
 function startGame(){
   S.plan = buildPlan();
   S.qmap = {};
@@ -1884,8 +1928,35 @@ function startGame(){
   S.stars = Array.from({length:S.teams},()=>0);
   S.scores = Array.from({length:S.teams},()=>0);
   S.stageBase = Array.from({length:S.teams},()=>0);
-  save(); showScreen('play'); renderPlay();
+  S._endAnnounced = false;
+  FLOW.stage=0; FLOW.qi=0; FLOW.team=null; FLOW.state='setup';
+  save(); showScreen('play');
+  flowGo('stageIntro');
 }
+function enterStageIntro(seq){
+  S.stage=FLOW.stage; S.qi=FLOW.qi; S.dbl=false;
+  renderPlay();
+  const st=STAGES[S.stage];
+  if(!st || st.k==='luck'){ flowGo('picking'); return; }
+  const lines=(R().stage && R().stage[st.k]) || null;
+  const go=()=>{ if(FLOW.seq===seq) flowGo('picking'); };
+  if(S.stage>0 && sndOn && sayBank('t', 4200)){ setTimeout(go, 4400); return; }
+  if(lines){ roboSay(pick(lines), 3400, 'stage'); setTimeout(go, 2400); return; }
+  go();
+}
+function enterPicking(seq){
+  S.stage=FLOW.stage; S.qi=FLOW.qi;
+  renderPlay();
+  const st=STAGES[S.stage];
+  if(st && st.k==='luck' && S.usedLuck.length>=S.teams){ flowGo('final'); return; }
+}
+function enterQuestion(seq, team){
+  if(team===undefined || team===null) team = FLOW.team;
+  FLOW.team = team;
+  showQuestion(team);
+}
+function enterFinal(seq){ endGame(); }
+function enterSetup(seq){ showScreen('setup'); renderSetup(); }
 
 /* ---------- شاشة اللعب ---------- */
 function teamCols(t){
@@ -1957,18 +2028,12 @@ function renderPlay(){
   $('#pProg').textContent = LANG==='en'
     ? ((st.k==='luck'?'Team ':'Question ')+Math.min(doneNow+1,total)+' of '+total)
     : ((st.k==='luck'?'فريق ':'سؤال ')+Math.min(doneNow+1,total)+' من '+total);
-  if(!S.introDone[S.stage] && st.k!=='press'){
-    S.introDone[S.stage]=true;
-    const lines = (R().stage && R().stage[st.k]) || null;
-    if(S.stage>0 && sndOn){
-      setTimeout(()=>{ if(!sayBank('t', 4600)){ showRobo(TRANS_TEXT, 4800); playVoiceFile(TRANS_VOICE); } }, 500);
-    }else if(lines) setTimeout(()=>roboSay(pick(lines), 3600, 'stage'), 500);
-  }
   $('#pBar').style.width = (total? (doneNow/total*100) : 0) + '%';
   renderScores();
   $('#qZone').classList.add('hidden');
   $('#qZone').innerHTML='';
   $('#transZone').classList.add('hidden');
+  $('#transZone').innerHTML='';            /* نشيل كارت المرحلة القديم عشان ميفضلش زرار شغّال */
   if(st.k==='luck'){ renderLuck(); return; }
   $('#luckZone').classList.add('hidden');
   $('#board').classList.remove('hidden');
@@ -2147,7 +2212,7 @@ function askTeam(method, cardEl){
   if(btn){ btn.disabled=true; btn.textContent = t(method==='wheel' ? 'بتلف…' : 'بتنط…'); }
 
   if(method==='ball'){
-    runBall(team, ()=>{ showQuestion(team); });
+    runBall(team, ()=>{ flowGo('question',{team:team}); });
     return;
   }
   if(method==='wheel'){
@@ -2166,7 +2231,7 @@ function askTeam(method, cardEl){
       const wb=document.getElementById('wheelWinBox');
       if(wb) wb.innerHTML=`<div class="wheelWin" style="color:${c.a}">${'الفريق '+(COLORS[team%COLORS.length]||{}).n+' — دوركم!'}</div>`;
       if(sndOn){ showRobo('دور الفريق '+((COLORS[team%COLORS.length]||{}).n||''), 2600); }
-      setTimeout(()=>{ const m=document.getElementById('wheelModal'); if(m) m.remove(); showQuestion(team); }, 1400);
+      setTimeout(()=>{ const m=document.getElementById('wheelModal'); if(m) m.remove(); flowGo('question',{team:team}); }, 1400);
     }, 3700);
     return;
   }
@@ -2183,7 +2248,7 @@ function askTeam(method, cardEl){
       $$('#boxgrid .tbox3').forEach(x=>{ if(x!==cardEl) x.classList.add('gone'); });
       const tiles=tileEls();
       tiles.forEach((t,i)=>{ t.classList.toggle('win', i===team); if(i!==team) t.classList.add('dim'); });
-      setTimeout(()=>showQuestion(team), 1100);
+      setTimeout(()=>flowGo('question',{team:team}), 1100);
     }, 420);
     return;
   }
@@ -2199,7 +2264,7 @@ function askTeam(method, cardEl){
       const tiles=tileEls();
       tiles.forEach((t,i)=>{ t.classList.toggle('win', i===team); if(i!==team) t.classList.add('dim'); });
       sfx.pick();
-      setTimeout(()=>showQuestion(team), 780);
+      setTimeout(()=>flowGo('question',{team:team}), 780);
     }, 360);
     return;
   }
@@ -2231,6 +2296,7 @@ function cardsHTML(team){
 }
 
 function showQuestion(team){
+  FLOW.team = team; S.stage = FLOW.stage; S.qi = FLOW.qi;
   const st=STAGES[S.stage], q=currentQ();
   const c=COLORS[team%COLORS.length];
   const zone=$('#qZone');
@@ -2313,7 +2379,7 @@ function useCard(team,k){
     cd[k]=false; S.dbl=false; save();
     S.qmap[st.k][S.qi]=alt[Math.floor(Math.random()*alt.length)];
     stopTimer(); roboSay(pick(R().cardNew),3600,'card');
-    setTimeout(()=>showQuestion(team), 260);
+    setTimeout(()=>flowGo('question',{team:team}), 260);
     return;
   }
 }
@@ -2336,6 +2402,8 @@ function revealAnswer(q, autoRight){
   box.innerHTML = `<div class="answer">${t('الإجابة:')} <b data-raw>${esc(q.ans||'—')}</b>${autoRight===true?' · '+t('صح'):''}${autoRight===false?' · '+t('غلط'):''}</div>`;
 }
 function score(team, pts, ok){
+  if(FLOW.state!=='question') return;      /* ضغطة مكررة أو برة السؤال */
+  flowGo('answer',{ok:ok});
   stopTimer();
   S.answered = S.answered || [];
   S.answered[team] = (S.answered[team]||0) + 1;
@@ -2374,7 +2442,8 @@ function score(team, pts, ok){
     else if(!sayBank('w', 3000)) roboSay(pick(R().wrong),2000);
   }
   save();
-  setTimeout(nextQ, ok?620:380);
+  const _seq=FLOW.seq;
+  setTimeout(()=>{ if(FLOW.seq===_seq) nextQ(); }, window.__FAST?90:(ok?900:700));
 }
 function noAnswerVoice(){
   const lines=(R().noAnswer)||null;
@@ -2383,9 +2452,9 @@ function noAnswerVoice(){
 function nextQ(){
   stopTimer(); hideRobo();
   const st=STAGES[S.stage];
-  S.qi++; S.dbl=false;
-  if(S.qi >= S.plan[st.k].length){ endStage(); return; }
-  save(); renderPlay();
+  S.qi++; S.dbl=false; FLOW.qi=S.qi;
+  if(S.qi >= S.plan[st.k].length){ flowGo('stageEnd'); return; }
+  save(); flowGo('picking');
 }
 function startTimer(sec){
   stopTimer(); S._waitSang=false; timerLeft=sec; timerTotal=sec; paintTimer();
@@ -2416,6 +2485,7 @@ function stageLeader(){
   return {i:bi,v:bv};
 }
 function announceStageWinner(){
+  if(FLOW.state!=='stageEnd') return {i:0,v:0};   /* الإعلان في نهاية المرحلة بس */
   const w=stageLeader();
   const nm=(COLORS[w.i%COLORS.length]||{}).n||'';
   const txt='الفايز في المرحلة دي هو الفريق '+nm+'! عاش يا وحوش!';
@@ -2423,32 +2493,37 @@ function announceStageWinner(){
   if(sndOn) playVoiceFile(STAGE_WIN_VOICE[w.i%STAGE_WIN_VOICE.length]);
   return w;
 }
-function endStage(){
-  stopTimer();
+function enterStageEnd(seq){
   const st=STAGES[S.stage];
   const w=announceStageWinner();
   S.bonus = (S.bonus||0) + 1;
-  S.stage++; S.qi=0;
-  if(S.stage>=STAGES.length){ save(); endGame(); return; }
+  S.stage = FLOW.stage + 1; S.qi = 0;
+  FLOW.stage = S.stage; FLOW.qi = 0; FLOW.team = null;
+  if(S.stage >= STAGES.length){ save(); flowGo('final'); return; }
   save();
-  const nxt=STAGES[S.stage];
+  const nxt = STAGES[S.stage];
   $('#qZone').classList.add('hidden');
   $('#pickZone').classList.add('hidden');
   $('#board').classList.add('hidden');
+  const lz=document.getElementById('luckZone'); if(lz) lz.classList.add('hidden');
   const z=$('#transZone'); z.classList.remove('hidden');
   const order=S.scores.map((s,i)=>({s,i})).sort((a,b)=>b.s-a.s);
+  const topS = order[0] ? order[0].s : 0;
+  const champs = order.filter(o=>o.s===topS).map(o=>o.i);
+  const tie = champs.length>1;
   z.innerHTML=`<div class="card stagetrans">
       <div class="big">${t('خلصنا')} ${t(st.name)}</div>
-      <div class="sm">${t('المرحلة اللي بعدها:')} ${t(nxt.name)} — ${t(nxt.sub)}</div>
+      <div class="sm">${t('الفايز في المرحلة:')} <b>${tie ? champs.map(i=>teamName(i)).join(' + ') : teamName(champs[0])}</b> · ${t('المرحلة اللي بعدها:')} ${t(nxt.name)} — ${t(nxt.sub)}</div>
       <div class="podium">${order.map((o,r)=>{
         const c=COLORS[o.i%COLORS.length];
-        return `<div class="prow"><div class="rk">${r+1}</div>
+        const champ = champs.indexOf(o.i)>=0;
+        return `<div class="prow ${champ?'champ':''}"><div class="rk">${r+1}</div>
           <span style="width:10px;height:26px;border-radius:6px;background:linear-gradient(180deg,${c.a},${c.b})"></span>
-          <div class="nm">${teamName(o.i)}${isChamp?' <span style="font-size:16px">'+(tie?'🤝':'👑')+'</span>':''}</div><div class="pts">${o.s}</div></div>`;
+          <div class="nm">${teamName(o.i)}${champ?' <span style="font-size:16px">'+(tie?'🤝':'👑')+'</span>':''}</div><div class="pts">${o.s}</div></div>`;
       }).join('')}</div>
       <button class="btn full" id="nextStageBtn" style="margin-top:16px">${nxt.k==='luck'?'عجلة الحظ':'يلا نكمل'}</button>
     </div>`;
-  $('#nextStageBtn').onclick=()=>{ sfx.pick(); S.stageBase=S.scores.slice(); renderPlay(); };
+  $('#nextStageBtn').onclick=()=>{ sfx.pick(); S.stageBase=S.scores.slice(); flowGo('stageIntro'); };
 }
 
 /* ---------- عجلة الحظ ---------- */
@@ -2459,7 +2534,7 @@ function renderLuck(){
   $('#qZone').classList.add('hidden');
   $('#transZone').classList.add('hidden');
   const z=$('#luckZone'); z.classList.remove('hidden');
-  if(S.usedLuck.length>=S.teams){ endGame(); return; }
+  if(S.usedLuck.length>=S.teams){ flowGo('final'); return; }
   const team=S.usedLuck.length;
   const c=COLORS[team%COLORS.length];
   const segs=REWARDS.length, step=360/segs;
@@ -2527,8 +2602,11 @@ function endGame(){
       <div class="nm">${teamName(o.i)}</div><div class="pts">${o.s}</div></div>`;
   }).join('');
   S.started=false; save();
-  sfx.win();
-  { const wi=Math.random()<0.5?0:1; if(sndOn) playVoiceFile(WIN_VOICE[wi]); } confetti();
+  if(!S._endAnnounced){
+    S._endAnnounced = true;
+    sfx.win();
+    { const wi=Math.random()<0.5?0:1; if(sndOn) playVoiceFile(WIN_VOICE[wi]); } confetti();
+  }
 }
 function confetti(){
   const n=26;
@@ -2598,7 +2676,7 @@ $('#toReview').onclick=()=>{
 };
 $('#backSetup').onclick=()=>{ showScreen('setup'); renderSetup(); };
 const homeBtnEl=document.getElementById('homeBtn');
-if(homeBtnEl) homeBtnEl.onclick=()=>{ try{ stopTimer(); }catch(e){} hideRobo&&hideRobo(); showScreen('setup'); renderSetup(); };
+if(homeBtnEl) homeBtnEl.onclick=()=>{ try{ stopTimer(); }catch(e){} hideRobo&&hideRobo(); FLOW.state='setup'; FLOW.seq++; showScreen('setup'); renderSetup(); };
 $('#toEditor').onclick=()=>openEditor(null);
 $('#editBack').onclick=()=>{ edIdx=null; showScreen('setup'); renderSetup(); };
 $('#edStage').onchange=syncOptsVis;
@@ -2608,15 +2686,11 @@ $('#startBtn').onclick=()=>{
   ac();
   try{ unlockAudio(); resumeAudio(); }catch(e){}
   if(!sndOn){ sndOn=true; const sb=document.getElementById('sndBtn'); if(sb) sb.textContent='🔊'; }
+  preloadVoices();
   startGame();
-  /* صوت روبـو لازم يتشغّل جوّه نفس اللمسة، وإلا المتصفح على الموبايل بيحظره */
-  if(sndOn){
-    preloadVoices();
-    roboSay(pick(R().start), 4600, 'start');
-  }
 };
 $('#spinBtn').onclick=()=>askTeam(null);
-$('#againBtn').onclick=()=>{ S.started=false; S.stage=0; S.qi=0; S.scores=[]; S.usedLuck=[]; save(); showScreen('setup'); renderSetup(); };
+$('#againBtn').onclick=()=>{ S.started=false; S.stage=0; S.qi=0; S.scores=[]; S.usedLuck=[]; FLOW.state='setup'; FLOW.seq++; save(); showScreen('setup'); renderSetup(); };
 
 /* ---------- استئناف ---------- */
 (function boot(){
@@ -2630,6 +2704,7 @@ $('#againBtn').onclick=()=>{ S.started=false; S.stage=0; S.qi=0; S.scores=[]; S.
     S.started=false;
   }
   if(S.lang){ LANG=S.lang; }
+  FLOW.state='setup'; FLOW.stage=0; FLOW.qi=0; FLOW.seq=0;
   applyLang();
   renderSetup(); showScreen('setup');
 })();
