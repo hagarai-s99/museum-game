@@ -47,7 +47,7 @@ body{
 .lbl{font-size:12px;opacity:.6;margin-bottom:9px;letter-spacing:.2px}
 .row{display:flex;align-items:center;gap:10px}
 .spread{justify-content:space-between}
-.btn{border:0;border-radius:16px;padding:14px 18px;font-family:inherit;font-size:15px;font-weight:700;
+.btn{border:0;border-radius:18px;padding:17px 22px;font-family:inherit;font-size:17px;font-weight:700;
   color:#140a1f;background:linear-gradient(135deg,#fde68a,#f9a8d4 55%,#a5b4fc);cursor:pointer;
   box-shadow:0 12px 26px -12px rgba(249,168,212,.85);transition:transform .12s ease,filter .12s}
 .btn:active{transform:translateY(1px) scale(.99);filter:brightness(.97)}
@@ -82,7 +82,12 @@ textarea:focus,input:focus{outline:2px solid rgba(165,180,252,.55);outline-offse
   background:rgba(0,0,0,.42);padding:2px 8px;border-radius:999px}
 .tile{box-shadow:inset 0 -70px 100px -70px rgba(0,0,0,.9), 0 0 34px -16px currentColor}
 .tile.dim{opacity:.28}
-.tile.win{transform:translateY(-3px);border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.22),0 0 42px 2px currentColor}
+.tile.win{transform:translateY(-3px);border-color:#fff;
+  box-shadow:0 0 0 3px rgba(255,255,255,.35),0 0 64px 8px currentColor,inset 0 0 60px -18px currentColor;
+  animation:winsettle .5s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes winsettle{0%{transform:scale(1)}45%{transform:scale(1.06)}100%{transform:translateY(-3px) scale(1)}}
+.tile.hit{animation:tileshake .32s cubic-bezier(.36,.07,.19,.97)}
+@keyframes tileshake{10%,90%{transform:translateX(-2px)}30%,70%{transform:translateX(3px)}50%{transform:translateX(-4px)}100%{transform:none}}
 
 /* ---------- ball ---------- */
 #board{position:relative}
@@ -90,11 +95,24 @@ textarea:focus,input:focus{outline:2px solid rgba(165,180,252,.55);outline-offse
   background:radial-gradient(circle at 34% 30%,#fff,#fde68a 45%,#f59e0b 78%,#b45309);
   box-shadow:0 0 20px 3px rgba(251,191,36,.75);transform:translate(-50%,-50%);opacity:0;transition:opacity .2s}
 #ball.on{opacity:1}
+#ball img{transition:transform .18s}
+#ball.land img{animation:squash .42s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes squash{0%{transform:scale(1.12,1.12)}35%{transform:scale(1.24,.72)}70%{transform:scale(.94,1.08)}100%{transform:scale(1,1)}}
+#ballShadow{position:absolute;width:34px;height:11px;border-radius:50%;z-index:4;pointer-events:none;
+  background:radial-gradient(ellipse at center,rgba(0,0,0,.62),rgba(0,0,0,0) 72%);
+  transform:translate(-50%,-50%) scale(1);opacity:0;transition:opacity .2s}
+#ballShadow.on{opacity:.8}
+.tile.shine::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(112deg,transparent 34%,rgba(255,255,255,.5) 50%,transparent 66%);
+  transform:translateX(-130%);animation:shine .78s cubic-bezier(.3,.7,.3,1) .04s 2}
+@keyframes shine{to{transform:translateX(130%)}}
+.tile.win{animation:winpop .5s cubic-bezier(.2,.9,.3,1.5)}
+@keyframes winpop{0%{transform:scale(1)}45%{transform:scale(1.055)}100%{transform:translateY(-3px) scale(1)}}
 
 /* ---------- stage head ---------- */
 .stagebar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
-.stagebar .nm{font-size:19px;font-weight:800;letter-spacing:.2px}
-.stagebar .sub{font-size:11.5px;opacity:.55;margin-top:2px}
+.stagebar .nm{font-size:25px;font-weight:800;letter-spacing:.2px}
+.stagebar .sub{font-size:13px;opacity:.55;margin-top:2px}
 .prog{height:5px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:14px}
 .prog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#fbbf24,#f472b6,#a5b4fc);transition:width .4s}
 .scores{display:flex;flex-wrap:wrap;gap:7px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
@@ -111,7 +129,7 @@ textarea:focus,input:focus{outline:2px solid rgba(165,180,252,.55);outline-offse
 @keyframes pop{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
 .qtag{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;padding:5px 11px;
   border-radius:999px;background:rgba(255,255,255,.12);margin-bottom:12px}
-.qtext{font-size:22px;line-height:1.65;font-weight:800;margin:0 0 6px}
+.qtext{font-size:30px;line-height:1.65;font-weight:800;margin:0 0 6px}
 .qblank{color:#fde68a}
 .opts{display:grid;gap:9px;margin-top:14px}
 .opt{display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:16px;font-family:inherit;
@@ -127,11 +145,13 @@ textarea:focus,input:focus{outline:2px solid rgba(165,180,252,.55);outline-offse
 .qroboWrap{display:flex;justify-content:center;margin:-6px 0 4px}
 .qrobo{width:88px;height:88px;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5));
   animation:hover 3.4s ease-in-out infinite}
-body.qopen .roboBox .roboImg{display:none}
-.bigbtn{width:76px;height:76px;border-radius:50%;font-size:34px;line-height:1;padding:0;
+body.qopen .roboLayer{display:none}
+.bigbtn{width:96px;height:96px;border-radius:50%;font-size:42px;line-height:1;padding:0;
   display:grid;place-items:center;flex:0 0 auto}
 .acts{display:flex;gap:9px;margin-top:16px}
 .acts .btn{flex:1}
+.acts .btn.bigbtn{flex:0 0 96px}
+.acts.ansacts{justify-content:center;gap:16px}
 
 /* ---------- timer ---------- */
 .tring{display:flex;align-items:center;gap:10px;margin-top:14px}
@@ -162,6 +182,8 @@ body.qopen .roboBox .roboImg{display:none}
   border:1px solid rgba(255,255,255,.12);font-size:12.5px;font-weight:800;display:flex;
   align-items:center;justify-content:space-between;gap:8px}
 .est b{font-size:17px}
+.est{flex-wrap:wrap}
+.est .hotmsg{flex:1 0 100%;margin-top:3px;font-size:10.5px;font-weight:700;opacity:.92}
 .est.hot{background:rgba(248,113,113,.16);border-color:rgba(248,113,113,.5);color:#fecaca}
 .est.warm{background:rgba(251,191,36,.14);border-color:rgba(251,191,36,.42);color:#fde68a}
 .hcard.locked{opacity:.42;cursor:not-allowed;background:rgba(255,255,255,.03);
@@ -197,17 +219,17 @@ body.qopen .roboBox .roboImg{display:none}
 .house{width:80%;height:80%;display:block;overflow:visible;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
 .house .hp{animation:partin .42s cubic-bezier(.2,.9,.3,1.5)}
 @keyframes partin{from{opacity:0;transform:translateY(6px) scaleY(.7)}to{opacity:1;transform:none}}
-.tile .tbadge{position:absolute;top:10px;inset-inline-end:10px;width:46px;height:46px;border-radius:12px;
+.tile .tbadge{position:absolute;top:9px;inset-inline-end:9px;width:48px;height:48px;border-radius:13px;
   display:grid;place-items:center;font-size:24px;font-weight:800;color:#fff;
   text-shadow:0 2px 6px rgba(0,0,0,.55);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
-.tile .starrow{position:absolute;left:50%;transform:translateX(-50%);bottom:58px;display:flex;gap:2px;
+.tile .starrow{position:absolute;left:50%;transform:translateX(-50%);bottom:56px;display:flex;gap:2px;
   flex-wrap:wrap;justify-content:center;max-width:92%;line-height:1}
 .tile .starrow i{font-style:normal;font-size:1em}
-.tile .xp{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);width:78%;height:12px;border-radius:99px;
+.tile .xp{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);width:80%;height:13px;border-radius:99px;
   background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);overflow:hidden}
 .tile .xp i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#fff,currentColor);
   box-shadow:0 0 12px 1px currentColor;transition:width .45s ease}
-.tile .num{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:16px;font-weight:800;
+.tile .num{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:17px;font-weight:800;
   background:rgba(0,0,0,.45);padding:1px 9px;border-radius:99px;letter-spacing:.3px}
 .tile .sc{display:none}
 .houseRow{display:flex;align-items:flex-end;gap:12px;justify-content:center;margin:4px 0 2px}
@@ -219,7 +241,7 @@ body.qopen .roboBox .roboImg{display:none}
 body.playing .top{display:none}
 body.playing .wrap{height:100dvh;display:flex;flex-direction:column;padding:10px 12px 12px}
 body.playing #scr-play{flex:1;display:flex;flex-direction:column;min-height:0}
-body.playing #pickZone{padding:0 0 86px}
+body.playing #pickZone{padding:0}
 body.playing #pickZone .btn.full{max-width:420px;margin:0 auto;display:block}
 body.playing .stagebar{margin-bottom:6px}
 body.playing .prog{margin-bottom:8px}
@@ -270,17 +292,21 @@ body.playing .wrap>section:not(#scr-play){flex:1}
 .dcard.gone{opacity:.18;pointer-events:none}
 
 /* ---------- روبو ---------- */
-.roboLayer{position:fixed;inset-inline:0;bottom:0;z-index:15;display:flex;justify-content:center;pointer-events:none}
-.roboBox{display:flex;align-items:flex-end;gap:9px;transform:translateY(150%);transition:transform .38s cubic-bezier(.2,.9,.3,1.25);
-  pointer-events:auto;max-width:520px;width:100%;padding:0 12px 12px}
+.roboLayer{position:relative;z-index:6;display:flex;justify-content:center;pointer-events:none;
+  padding:8px 0 4px;margin-top:auto}
+.roboBox.dragging{cursor:grabbing;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))}
+.roboBox.pinned{transform:none !important;position:fixed;padding:0}
+.roboBox.pinned:not(.on){opacity:0;pointer-events:none}
+.roboBox{display:flex;align-items:flex-end;gap:12px;transform:none;
+  pointer-events:auto;max-width:760px;width:100%;padding:0 12px 6px}
 .roboBox.on{transform:none}
-.roboBubble{background:linear-gradient(160deg,#1d1436,#140e28);color:#f4f1ff;border-radius:18px 18px 18px 5px;
-  border:1px solid rgba(165,180,252,.45);padding:11px 14px;font-size:13.5px;font-weight:700;line-height:1.65;
+.roboBubble{background:linear-gradient(160deg,#1d1436,#140e28);color:#f4f1ff;border-radius:22px 22px 22px 6px;
+  border:1px solid rgba(165,180,252,.45);padding:14px 18px;font-size:19px;font-weight:700;line-height:1.6;
   box-shadow:0 18px 44px -18px #000, 0 0 26px -6px rgba(99,102,241,.55);flex:1;min-width:0}
-.roboBubble .who{display:block;font-size:10.5px;font-weight:800;color:#a5b4fc;margin-bottom:2px;letter-spacing:.3px}
-.roboImg{width:92px;height:92px;flex:0 0 auto;object-fit:contain;pointer-events:none;
+.roboBubble .who{display:block;font-size:12.5px;font-weight:800;color:#a5b4fc;margin-bottom:2px;letter-spacing:.3px}
+.roboImg{width:150px;height:150px;flex:0 0 auto;object-fit:contain;pointer-events:auto;cursor:grab;touch-action:none;
   filter:drop-shadow(0 10px 18px rgba(0,0,0,.5));animation:hover 3.4s ease-in-out infinite}
-.roboSvg{width:62px;height:62px;flex:0 0 auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45));
+.roboSvg{width:104px;height:104px;flex:0 0 auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45));
   animation:hover 3.4s ease-in-out infinite}
 @keyframes hover{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-9px) rotate(1.5deg)}}
 
@@ -411,6 +437,46 @@ body.playing .wrap>section:not(#scr-play){flex:1}
 .chest3 .shd3{position:absolute;left:50%;bottom:2px;width:calc(var(--w) + 16px);height:14px;transform:translateX(-50%);
   background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.7),transparent 72%);filter:blur(3px)}
 
+/* ---------- موبايل: زر أساسي ثابت تحت ---------- */
+@media (max-width:999px){
+  .wrap{padding-bottom:96px}
+  .roboLayer{padding-bottom:6px}
+  #toReview,#startBtn{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));
+    z-index:40;margin:0;width:auto;box-shadow:0 14px 34px -12px rgba(0,0,0,.85)}
+  #toReview{display:block}
+  body.playing #toReview,body.playing #startBtn{display:none}
+  #scr-review{padding-bottom:20px}
+  .card{padding:14px}
+  .sec,.opts{gap:10px}
+  .acts.ansacts .btn.bigbtn{width:104px;height:104px;font-size:44px;flex:0 0 104px}
+  body.playing.qopen #board{height:46dvh}
+}
+
+/* ---------- موبايل: شاشة اللعب ---------- */
+@media (max-width:899px){
+  body.playing #scr-play{justify-content:flex-start;overflow-y:auto;overflow-x:hidden}
+  body.playing #board{flex:0 0 auto;height:auto !important;min-height:0;padding-bottom:0;display:block}
+  body.playing #playTiles{height:auto !important;max-height:none !important;grid-auto-rows:auto;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:10px}
+  body.playing .tile{height:auto !important;min-height:112px;max-height:150px}
+  .tile .tbadge{width:38px;height:38px;top:7px;inset-inline-end:7px;font-size:15px;border-radius:11px}
+  .tile .starrow{bottom:46px}
+  .tile .xp{bottom:28px;height:10px}
+  .tile .num{bottom:7px;font-size:14px}
+  body.playing #pickZone{margin-top:8px;padding:0}
+  body.playing .roboLayer{bottom:0}
+  body.playing .roboImg{width:104px;height:104px}
+  body.playing .roboBubble{font-size:16px;padding:11px 14px;line-height:1.55}
+  body.qopen .roboLayer{display:none}
+  body:not(.playing) .roboLayer{margin-bottom:86px}
+  .toast{bottom:calc(92px + env(safe-area-inset-bottom));max-width:88vw;font-size:13px}
+  body:not(.playing) .wrap{padding-bottom:96px}
+  .scores{flex-wrap:nowrap;justify-content:flex-start;gap:6px}
+  .schip{padding:5px 9px;font-size:11.5px}
+  .schip .sq{width:10px;height:10px}
+  #qZone{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+}
+
 /* ---------- محرر الأسئلة ---------- */
 select.sel,input.inp{width:100%;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.14);
   border-radius:14px;padding:12px 13px;color:#fff;font-family:inherit;font-size:14px;appearance:none}
@@ -459,29 +525,30 @@ select.sel option{background:#171022;color:#fff}
   .card{padding:14px 16px;border-radius:20px}
 
   /* اللعب: الشاشة كلها فرق، والسؤال في لوحة على اليمين */
-  body.playing .wrap{max-width:none;padding:12px 16px;height:100dvh}
-  body.playing .stagebar{margin-bottom:6px}
-  body.playing #board{height:auto;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
-  body.playing #playTiles{max-height:min(46vh,330px);width:100%}
-  body.playing.qopen #board{height:auto;flex:1}
-  body.playing #playTiles{height:100%}
+  body.playing .wrap{max-width:none;padding:10px 16px;height:100dvh;display:flex;flex-direction:column}
+  body.playing .stagebar{margin-bottom:4px}
+  body.playing #scr-play{flex:1;display:flex;flex-direction:column;min-height:0}
+  body.playing #board{height:auto;flex:1;min-height:0;display:grid;place-items:center;padding-bottom:0}
+  body.playing #playTiles{display:grid !important;grid-template-columns:repeat(auto-fit,minmax(158px,208px)) !important;
+    grid-template-rows:auto !important;justify-content:center;align-content:center;gap:16px;
+    height:auto !important;max-height:none !important;width:100% !important}
+  body.playing .tile{aspect-ratio:1/1.08;min-height:160px;max-height:216px;width:auto}
   .tile .house{width:min(72%,240px)}
-  body.playing #playTiles{grid-auto-rows:1fr}
   #qZone{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:min(840px,74vw);max-height:88dvh;
     border-radius:26px;overflow-y:auto;padding:16px;background:linear-gradient(165deg,#1a1130,#0f0a1e 62%,#0b0715);
     border:1px solid rgba(255,255,255,.16);box-shadow:0 40px 120px -40px #000,0 0 0 1px rgba(255,255,255,.05)}
   body.playing.qopen #board{filter:brightness(.42) blur(2px);transition:filter .25s}
   body.playing.qopen #playTiles{max-height:calc(100dvh - 128px)}
   #qZone .qcard{box-shadow:0 0 0 1px rgba(255,255,255,.08), 0 30px 90px -30px #000}
-  .pickerPanel{inset:auto 12px 12px 12px;width:auto;padding:14px 18px;max-height:250px}
+  .pickerPanel{inset:auto 12px 112px 12px;width:auto;padding:12px 18px;max-height:206px;overflow:auto}
   .boxgrid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr)) !important;gap:16px}
-  .pickerPanel .pw{width:min(30vh,200px)}
+  .pickerPanel .pw{width:min(21vh,146px)}
   .pickerPanel .hint2{margin:0 0 12px}
-  body.playing:not(.qopen) .roboLayer{bottom:250px}
-  body.playing #board{padding-bottom:250px}
+  body.playing .roboImg{width:132px;height:132px}
+  body.playing .roboBubble{font-size:18px;padding:12px 16px}
   .deck{grid-template-columns:repeat(auto-fit,minmax(64px,1fr))}
   .stagetrans{padding:18px 8px}
-  .qtext{font-size:24px}
+  .qtext{font-size:31px}
 }
 @media (min-width:900px){
   #scr-edit{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:16px;align-items:start}
@@ -527,6 +594,7 @@ select.sel option{background:#171022;color:#fff}
     <div class="card">
       <div class="lbl">أسئلة لكل فريق في كل مرحلة</div>
       <div class="seg" id="perSeg">
+        <button data-n="2">سؤالين</button>
         <button data-n="3" class="on">٣ أسئلة</button>
         <button data-n="4">٤ أسئلة</button>
       </div>
@@ -558,6 +626,9 @@ select.sel option{background:#171022;color:#fff}
       </div>
       <div class="row" style="margin-top:8px;gap:8px">
         <button class="btn ghost" id="demoBtn" style="flex:1">جرّبي بأسئلة تجريبية</button>
+      </div>
+      <div class="row" id="demoRow" style="margin-top:8px;gap:8px;display:none">
+        <button class="btn ghost" id="demoOff" style="flex:1">إلغاء الوضع التجريبي</button>
       </div>
       <div class="row" style="margin-top:8px;gap:8px">
         <button class="btn ghost" id="toEditor" style="flex:1">✏️ محرر الأسئلة — إضافة وتعديل ومسح</button>
@@ -660,7 +731,6 @@ select.sel option{background:#171022;color:#fff}
     <button class="btn full ghost" id="againBtn" style="margin-top:14px">مسابقة جديدة</button>
   </section>
 
-</div>
 <div class="roboLayer">
   <div class="roboBox" id="roboBox">
     <img class="roboImg" src="robo.png" alt="Robo" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><svg class="roboSvg roboFallback" style="display:none" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -675,6 +745,7 @@ select.sel option{background:#171022;color:#fff}
     </svg>
     <div class="roboBubble" id="roboBubble"><span class="who">روبو</span><span id="roboText"></span></div>
   </div>
+</div>
 </div>
 <div class="toast" id="toast"></div>
 <script>
@@ -780,6 +851,8 @@ function tone(f,d,t=0,type='sine',g=.09){
 }
 const sfx = {
   tick(){ tone(760,.05,0,'square',.05); },
+  hit(n){ const f=430+n*55; tone(f,.055,0,'triangle',.055); tone(f*.5,.09,0,'sine',.05); },
+  land(){ tone(523,.1,0,'triangle',.07); tone(784,.14,.07,'triangle',.07); tone(1046,.26,.15,'triangle',.07); },
   pick(){ tone(523,.12); tone(784,.16,.08); },
   right(){ tone(660,.13); tone(880,.16,.1); tone(1180,.22,.2); },
   wrong(){ tone(180,.2,0,'sawtooth',.07); tone(120,.26,.12,'sawtooth',.06); },
@@ -823,6 +896,13 @@ const STAGES = [
   {k:'tie',    name:'ضربات الترجيح',  sub:'XP مضاعف',                pts:2},
   {k:'luck',   name:'عجلة الحظ',      sub:'بونص لكل فريق',           pts:0}
 ];
+const ALL_STAGES = STAGES.slice();
+const DEMO_STAGE_KEYS = ['fill','why','mcq'];
+function applyDemoStages(){
+  const want = S.demo ? ALL_STAGES.filter(s=>DEMO_STAGE_KEYS.includes(s.k)) : ALL_STAGES;
+  STAGES.length=0; want.forEach(s=>STAGES.push(s));
+  if(S.stage>=STAGES.length) S.stage=0;
+}
 const TYPE_ALIASES = {
   fill:['أكمل','اكمل','fill','اكمال','إكمال'],
   why:['علل','لماذا','ليه','why','explain'],
@@ -836,7 +916,7 @@ const TYPE_ALIASES = {
 const I18N = { en: {
  "علل": "Explain why", "اشرحي السبب": "Explain the reason", "ماذا يحدث": "What happens", "توقّعي اللي هيحصل": "Predict what happens",
  "مثال:\nاختيار | ناتج ٧ × ٨ = | 54 | 56 | 58 | 64 | 56\nأكمل | الماء يغلي عند درجة ... | | | | | ١٠٠": "Example:\nchoice | 7 × 8 = | 54 | 56 | 58 | 64 | 56\nfill | Water boils at ... | | | | | 100",
- "الوقت التقديري": "Estimated time", "دقيقة": "min", "كارت مساعدة كل": "Help card every", "أسئلة": "questions", "مقفول": "Locked", "بعد {n} أسئلة": "after {n} questions", "كارت": "card", "مقفول — بيتفتح بعد {n} أسئلة": "Locked — opens after {n} questions", "الوقت أطول من ٤٥ دقيقة — قلّلي الأسئلة": "Over 45 minutes — cut some questions",
+ "الوقت التقديري": "Estimated time", "دقيقة": "min", "كارت مساعدة كل": "Help card every", "أسئلة": "questions", "سؤالين": "2 questions", "مقفول": "Locked", "بعد {n} أسئلة": "after {n} questions", "كارت": "card", "مقفول — بيتفتح بعد {n} أسئلة": "Locked — opens after {n} questions", "الوقت أطول من ٤٥ دقيقة — قلّلي الأسئلة": "Over 45 minutes — cut some questions",
   "مسابقة العباقرة": "Genius Quiz",
  "لعبة الفرق · مُنجز": "Team game · Monjez",
  "عدد الفرق": "Number of teams",
@@ -1019,9 +1099,98 @@ function showRobo(text, ms){
   roboHideH=setTimeout(()=>box.classList.remove('on'), ms||4200);
 }
 function hideRobo(){ const b=$('#roboBox'); if(b) b.classList.remove('on'); }
-function roboSay(text, ms){
+/* ---------- روبو قابل للسحب ---------- */
+const ROBOPOS_KEY='abqariyat-robo-pos-v1';
+function roboPosAll(){ try{ return JSON.parse(localStorage.getItem(ROBOPOS_KEY)||'{}'); }catch(e){ return {}; } }
+function roboScreenKey(){ return S.screen || 'setup'; }
+function applyRoboPos(){
+  const box=$('#roboBox'); if(!box) return;
+  const p=roboPosAll()[roboScreenKey()];
+  if(p && typeof p.x==='number'){
+    const w=Math.min(window.innerWidth-16, 620);
+    box.classList.add('pinned');
+    box.style.position='fixed'; box.style.width=w+'px'; box.style.transform='none';
+    box.style.left=Math.max(4,Math.min(window.innerWidth-w-4,p.x))+'px';
+    box.style.top=Math.max(4,Math.min(window.innerHeight-90,p.y))+'px';
+  }else{
+    box.classList.remove('pinned');
+    box.style.position=''; box.style.left=''; box.style.top=''; box.style.width=''; box.style.transform='';
+  }
+}
+(function initRoboDrag(){
+  const box=$('#roboBox'); if(!box) return;
+  let drag=null;
+  box.addEventListener('pointerdown',e=>{
+    if(e.button && e.button!==0) return;
+    const r=box.getBoundingClientRect();
+    drag={dx:e.clientX-r.left, dy:e.clientY-r.top, moved:false};
+    box.classList.add('dragging','pinned');
+    box.style.position='fixed'; box.style.width=r.width+'px'; box.style.transform='none';
+    box.style.left=r.left+'px'; box.style.top=r.top+'px';
+    try{ box.setPointerCapture(e.pointerId); }catch(err){}
+    e.preventDefault();
+  });
+  box.addEventListener('pointermove',e=>{
+    if(!drag) return;
+    drag.moved=true;
+    const w=box.offsetWidth, h=box.offsetHeight;
+    const x=Math.max(4,Math.min(window.innerWidth-w-4, e.clientX-drag.dx));
+    const y=Math.max(4,Math.min(window.innerHeight-h-4, e.clientY-drag.dy));
+    box.style.left=x+'px'; box.style.top=y+'px';
+  });
+  const up=()=>{
+    if(!drag) return;
+    const moved=drag.moved; drag=null;
+    box.classList.remove('dragging');
+    if(moved){
+      const all=roboPosAll();
+      all[roboScreenKey()]={x:parseFloat(box.style.left)||0, y:parseFloat(box.style.top)||0};
+      try{ localStorage.setItem(ROBOPOS_KEY, JSON.stringify(all)); }catch(e){}
+    }
+  };
+  box.addEventListener('pointerup',up);
+  box.addEventListener('pointercancel',up);
+  window.addEventListener('pointerup',up);
+  window.addEventListener('resize',()=>{ if(!drag) applyRoboPos(); });
+})();
+/* ---------- صوت روبو (ملفات صوت جاهزة + رجوع للتوليد) ---------- */
+const VOICE_DIRS = ['assets/audio/',''];   /* assets/audio أولاً، وبعدها جنب الصفحة */
+const VOICE_DIR_OK = {};
+const VOICE_FILES = {
+  start:'robo-01-start.ogg', warn10:'robo-02-warn10.ogg', timeout:'robo-03-timeout.ogg',
+  noAnswer:'robo-04-noanswer.ogg', correct:'robo-05-correct.ogg', card:'robo-06-card.ogg',
+  stage:'robo-07-stage.ogg', winner:'robo-08-winner.ogg'
+};
+const VOICE_BAD = {};
+let curVoice = null;
+function stopVoice(){
+  if(curVoice){ try{ curVoice.pause(); curVoice.currentTime=0; }catch(e){} }
+  if('speechSynthesis' in window){ try{ speechSynthesis.cancel(); }catch(e){} }
+}
+function playVoice(key){
+  if(!sndOn) return false;
+  const f = VOICE_FILES[key];
+  if(!f || VOICE_BAD[key]) return false;
+  const dirs = VOICE_DIR_OK[key] ? [VOICE_DIR_OK[key]] : VOICE_DIRS;
+  const tryAt = (i)=>{
+    if(i>=dirs.length){ VOICE_BAD[key] = true; return false; }
+    try{
+      stopVoice();
+      const a = new Audio(dirs[i] + f);
+      a.preload = 'auto'; a.volume = 1;
+      a.onerror = ()=>{ if(!tryAt(i+1)) VOICE_BAD[key] = true; };
+      curVoice = a;
+      const pr = a.play();
+      if(pr && pr.then) pr.then(()=>{ VOICE_DIR_OK[key] = dirs[i]; }).catch(()=>{ tryAt(i+1); });
+      return true;
+    }catch(e){ return tryAt(i+1); }
+  };
+  return tryAt(0);
+}
+function roboSay(text, ms, voiceKey){
   showRobo(text, ms);
   if(!sndOn) return;
+  if(voiceKey && playVoice(voiceKey)) return;
   if(!('speechSynthesis' in window)){ tone(880,.1); return; }
   if(!VOICE){ tone(880,.1); return; }
   try{
@@ -1037,7 +1206,8 @@ let S = {
   screen:'setup', teams:4, per:3, bank:[], sound:true,
   stage:0, qi:0, scores:[], plan:{}, started:false, usedLuck:[],
   cards:[], dbl:false, introDone:{}, unlockEvery:4, answered:[],
-  pick:{fill:'ball', why:'wheel', predict:'boxes', mcq:'boxes', press:'wheel', tie:'ball'}, bonus:0
+  pick:{fill:'ball', why:'wheel', predict:'boxes', mcq:'boxes', press:'wheel', tie:'ball'}, bonus:0,
+  demo:false, demoPrev:null
 };
 const PICK_METHODS = [{k:'ball',t:'كورة'},{k:'wheel',t:'عجلة'},{k:'boxes',t:'صناديق'}];
 const BOX_SKIN = {a:'#6d28d9',b:'#1e1b4b'};
@@ -1178,14 +1348,22 @@ function demoBank(){
     {t:'fill', q:'أكبر كوكب في المجموعة الشمسية هو ...', opts:[], ans:'المشتري'},
     {t:'fill', q:'وحدة قياس القوة هي ...', opts:[], ans:'النيوتن'},
     {t:'fill', q:'الجزء المسؤول عن نقل الماء والأملاح في النبات هو ...', opts:[], ans:'الخشب'},
+    {t:'fill', q:'عدد أضلاع المربع ... ضلع', opts:[], ans:'4'},
+    {t:'fill', q:'العضو المسؤول عن ضخ الدم في الجسم هو ...', opts:[], ans:'القلب'},
     {t:'why', q:'علل: ليه بنشوف البرق قبل ما نسمع الرعد؟', opts:[], ans:'لأن الضوء أسرع من الصوت'},
     {t:'why', q:'علل: ليه النبات بيموت لو اتسقى مياه مالحة؟', opts:[], ans:'الأملاح بتمنع امتصاص الماء'},
+    {t:'why', q:'علل: ليه بنحط الملح على الطرق وقت التلج؟', opts:[], ans:'الملح بيقلل درجة تجمد الماء فبيسيح التلج'},
+    {t:'why', q:'علل: ليه ماء البحر مش بيتشرب؟', opts:[], ans:'لأن نسبة الأملاح فيه عالية بتضر الكلى'},
+    {t:'why', q:'علل: ليه بنغطي أكلنا في التلاجة؟', opts:[], ans:'عشان ما ياخدش ريحة أو يتلوث من غيره'},
+    {t:'why', q:'علل: ليه الشمعة بتنطفئ لو غطيناها بكوب؟', opts:[], ans:'لأن الأكسجين بيخلص'},
     {t:'predict', q:'ماذا يحدث لو رفعنا درجة حرارة الغاز في وعاء مقفول؟', opts:[], ans:'الضغط بيزيد'},
     {t:'predict', q:'ماذا يحدث للجليد لو حطيته في ماء دافي؟', opts:[], ans:'بيدوب ويتحول لماء'},
     {t:'mcq', q:'إيه اللي بيحصل للماء لما يتبخر؟', opts:['يتحول لبخار','يتجمد','يتحول لملح','يفقد وزنه'], ans:'يتحول لبخار'},
     {t:'mcq', q:'٧ × ٨ = ؟', opts:['54','56','58','64'], ans:'56'},
     {t:'mcq', q:'إيه الغاز اللي بنتنفسه ونحتاجه؟', opts:['النيتروجين','الأكسجين','ثاني أكسيد الكربون','الهيدروجين'], ans:'الأكسجين'},
     {t:'mcq', q:'الكسر ٣/٤ يساوي؟', opts:['0.25','0.5','0.75','0.9'], ans:'0.75'},
+    {t:'mcq', q:'إيه الكوكب المعروف بالكوكب الأحمر؟', opts:['المريخ','الزهرة','عطارد','زحل'], ans:'المريخ'},
+    {t:'mcq', q:'كم عدد أيام الأسبوع؟', opts:['5','6','7','8'], ans:'7'},
     {t:'press', q:'اذكري ثلاثة ألوان من ألوان الطيف', opts:[], ans:'أحمر / برتقالي / أصفر / أخضر / أزرق'},
     {t:'press', q:'ناتج ١٥ + ٢٧', opts:[], ans:'42'},
     {t:'press', q:'كم ضلع في المثلث؟', opts:[], ans:'3'},
@@ -1260,6 +1438,21 @@ function saveEdit(){
   toast(wasEdit?'تم تعديل السؤال':'تمت إضافة سؤال');
 }
 
+function demoFullBank(){
+  const base=demoBank(), out=[];
+  STAGES.forEach(st=>{
+    if(st.k==='luck') return;
+    const pool=base.filter(q=>q.t===st.k);
+    const need=Math.max(4, (S.teams||3)*(S.per||2));
+    for(let i=0;i<need;i++){
+      const q=pool[i%pool.length];
+      out.push(Object.assign({},q,{q: i>=pool.length ? q.q+' ('+(Math.floor(i/pool.length)+1)+')' : q.q}));
+    }
+  });
+  return out;
+}
+const DEMO_TEAMS=3, DEMO_PER=2;
+
 /* ---------- تنقّل الشاشات ---------- */
 function showScreen(name){
   S.screen=name;
@@ -1268,6 +1461,7 @@ function showScreen(name){
     const el=$('#scr-'+k); if(el) el.classList.toggle('hidden', k!==name);
   });
   localize();
+  applyRoboPos();
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
@@ -1294,6 +1488,8 @@ function renderSetup(){
       }).join(' · ')
     : t('مفيش أسئلة لسه.');
   $('#toReview').disabled = S.bank.length===0;
+  const dr=$('#demoRow'); if(dr) dr.style.display = S.demo ? 'flex' : 'none';
+  const db=$('#demoBtn'); if(db) db.textContent = S.demo ? 'اعملي بنك تجريبي تاني' : 'جرّبي بأسئلة تجريبية';
   renderPickRows();
   localize();
 }
@@ -1314,7 +1510,7 @@ function renderEstimate(){
   const m=Math.round(estSeconds()/60);
   el.className='est'+(m>45?' hot':(m>40?' warm':''));
   el.innerHTML = `<span>${t('الوقت التقديري')}</span><b dir="ltr">≈ ${m} ${t('دقيقة')}</b>`;
-  if(m>45) el.innerHTML += `<span style="font-size:10.5px;font-weight:700;opacity:.9">${t('الوقت أطول من ٤٥ دقيقة — قلّلي الأسئلة')}</span>`;
+  if(m>45) el.innerHTML += `<span class="hotmsg">${t('الوقت أطول من ٤٥ دقيقة — قلّلي الأسئلة')}</span>`;
 }
 
 /* ---------- طرق اختيار الفريق ---------- */
@@ -1497,7 +1693,7 @@ function renderPlay(){
   if(!S.introDone[S.stage] && st.k!=='press'){
     S.introDone[S.stage]=true;
     const lines = (R().stage && R().stage[st.k]) || null;
-    if(lines) setTimeout(()=>roboSay(pick(lines), 3600), 500);
+    if(lines) setTimeout(()=>roboSay(pick(lines), 3600, 'stage'), 500);
   }
   $('#pBar').style.width = (total? (doneNow/total*100) : 0) + '%';
   renderScores();
@@ -1521,34 +1717,72 @@ function centreOf(el){
   while(n && n!==board){ x+=n.offsetLeft||0; y+=n.offsetTop||0; n=n.offsetParent; }
   return {x:x+el.offsetWidth/2, y:y+el.offsetHeight/2};
 }
-function setBall(x,y){ const b=$('#ball'); b.style.left=x+'px'; b.style.top=y+'px'; }
+let ballPos={x:0,y:0};
+function setBall(x,y){
+  const b=$('#ball'); ballPos={x,y};
+  b.style.left=x+'px'; b.style.top=y+'px';
+}
+function ballShadowEl(){
+  let sh=document.getElementById('ballShadow');
+  if(!sh){ sh=document.createElement('div'); sh.id='ballShadow'; $('#ball').parentNode.appendChild(sh); }
+  return sh;
+}
+const easeOutCubic = p => 1-Math.pow(1-p,3);
+function hopTo(from, to, dur, arc, groundY){
+  const sh=ballShadowEl();
+  return new Promise(res=>{
+    const t0=performance.now();
+    (function frame(now){
+      const p=Math.min(1,(now-t0)/dur);
+      const e=easeOutCubic(p);
+      const lift=arc*Math.sin(Math.PI*p);
+      const x=from.x+(to.x-from.x)*e;
+      const y=from.y+(to.y-from.y)*e-lift;
+      setBall(x,y);
+      sh.style.left=x+'px'; sh.style.top=groundY+'px';
+      sh.style.transform='translate(-50%,-50%) scale('+Math.max(.42,1-lift/260).toFixed(3)+')';
+      sh.style.opacity=String(Math.max(.2,.8-lift/300));
+      if(p<1) requestAnimationFrame(frame); else res();
+    })(performance.now());
+  });
+}
 function runBall(targetIdx, done){
   const tiles=tileEls(); if(!tiles.length){ done(); return; }
   const ball=$('#ball'); ball.classList.add('on');
-  tiles.forEach(t=>{ t.classList.remove('dim','win'); });
-  const seq=[]; const hops=8+Math.floor(Math.random()*4); let last=-1;
+  const sh=ballShadowEl(); sh.classList.add('on');
+  tiles.forEach(t=>{ t.classList.remove('dim','win','shine'); });
+  const seq=[]; const hops=5; let last=-1;
   for(let i=0;i<hops;i++){
     let n; do{ n=Math.floor(Math.random()*tiles.length); } while(tiles.length>1 && n===last);
     seq.push(n); last=n;
   }
   if(seq[seq.length-1]===targetIdx && tiles.length>1) seq.push(targetIdx===0?1:0);
   seq.push(targetIdx);
-  let i=0;
-  const start=centreOf(tiles[0]); setBall(start.x, start.y-46);
-  const step=()=>{
-    if(i>=seq.length){
-      tiles.forEach((t,k)=>{ t.classList.toggle('win', k===targetIdx); if(k!==targetIdx) t.classList.add('dim'); });
-      sfx.pick();
-      setTimeout(done, 480);
-      return;
+  (async()=>{
+    const c0=centreOf(tiles[seq[0]]);
+    setBall(c0.x, c0.y-70);
+    await hopTo({x:c0.x,y:c0.y-70}, c0, 260, 26, c0.y+34);
+    for(let i=0;i<seq.length;i++){
+      const el=tiles[seq[i]], to=centreOf(el);
+      const lastHop = i===seq.length-1;
+      const dur = lastHop ? 460 : 200 + i*52;
+      const arc = lastHop ? 128 : 50 + i*7;
+      await hopTo(ballPos, to, dur, arc, to.y + (el.offsetHeight/2) - 8);
+      if(!lastHop){
+        el.classList.add('hit');
+        sfx.hit(i);
+        setTimeout(()=>el.classList.remove('hit'), 340);
+        await new Promise(r=>setTimeout(r,50));
+      }
     }
-    const c=centreOf(tiles[seq[i]]);
-    setBall(c.x, c.y - (i===seq.length-1?0:26));
-    sfx.tick();
-    const delay = 65 + Math.pow(i/seq.length,2)*260;
-    i++; setTimeout(step, delay);
-  };
-  setTimeout(step, 40);
+    const win=tiles[targetIdx];
+    ball.classList.add('land');
+    win.classList.add('hit','win','shine');
+    tiles.forEach((t,k)=>{ if(k!==targetIdx) t.classList.add('dim'); });
+    sfx.land(); sfx.pick();
+    setTimeout(()=>ball.classList.remove('land'),460);
+    setTimeout(()=>{ sh.classList.remove('on'); ball.classList.remove('on'); done(); }, 780);
+  })();
 }
 
 /* ---------- السؤال ---------- */
@@ -1663,7 +1897,7 @@ function showQuestion(team){
   document.body.classList.add('qopen');
   $('#pickZone').classList.add('hidden');
   const pts=ptsNow();
-  if(!st.sec) roboSay(pick(R().start),1900);
+  if(!st.sec) roboSay(pick(R().start),1900,'start');
   const optsHtml = (q.opts&&q.opts.length) ? `<div class="opts">${q.opts.map((o,i)=>
       `<button class="opt" data-i="${i}"><span class="k">${(LANG==='en'?'ABCDEFGH'[i]:'أبجد'[i])||(i+1)}</span><span data-raw>${esc(o)}</span></button>`).join('')}</div>` : '';
   const timerHtml = st.sec ? `<div class="tring" id="tring"><div class="num" id="tnum">${st.sec}</div>
@@ -1675,7 +1909,7 @@ function showQuestion(team){
       <div class="qtext" data-raw>${esc(q.q).replace(/\.\.\.|…/g,'<span class="qblank">…</span>')}</div>
       ${optsHtml}
       <div id="ansBox"></div>
-      <div class="acts">
+      <div class="acts ansacts">
         <button class="btn ok bigbtn" id="okBtn" aria-label="صح">✓</button>
         <button class="btn no bigbtn" id="noBtn" aria-label="غلط">✕</button>
       </div>
@@ -1699,12 +1933,12 @@ function showQuestion(team){
   });
   $('#okBtn').onclick=()=>score(team, ptsNow(), true);
   $('#noBtn').onclick=()=>score(team, ptsNow(), false);
-  $('#revBtn').onclick=()=>revealAnswer(q,null);
+  $('#revBtn').onclick=()=>{ if(sndOn && !q._noAnsSaid){ q._noAnsSaid=true; if(!playVoice('noAnswer')) roboSay(pick(R().noAnswer),3000); } revealAnswer(q,null); };
   $$('#qZone .hcard').forEach(b=>{ b.onclick=()=>useCard(team, b.dataset.c); });
   localize();
 
   if(st.sec){ startTimer(st.sec); }
-  if(st.k==='press'){ setTimeout(()=>roboSay(pick(R().pressRead)+' '+q.q, 6500), 450); }
+  if(st.k==='press'){ setTimeout(()=>roboSay(pick(R().pressRead)+' '+q.q, 6500,'start'), 450); }
   save();
 }
 
@@ -1716,7 +1950,7 @@ function useCard(team,k){
     if(!st.sec){ roboSay(pick(R().timeOnly)); return; }
     cd[k]=false; timerLeft+=15; timerTotal+=15; paintTimer(); sfx.pick(); save();
     const btn=document.querySelector('#qZone .hcard[data-c="time"]'); if(btn) btn.classList.add('used');
-    roboSay(pick(R().cardTime)); return;
+    roboSay(pick(R().cardTime),4200,'card'); return;
   }
   if(k==='double'){
     if(S.dbl){ roboSay(pick(R().cardDouble)); return; }
@@ -1724,14 +1958,14 @@ function useCard(team,k){
     const tag=$('#qTag'); if(tag) tag.textContent=`${teamName(team)} · ${ptsLabel(ptsNow())}`;
     const b2=document.querySelector('#qZone .hcard[data-c="double"]'); if(b2) b2.classList.add('used');
     const ok=$('#okBtn'); if(ok) ok.textContent=t('صح')+' +'+ptsNow()+' XP';
-    roboSay(pick(R().cardDouble)); return;
+    roboSay(pick(R().cardDouble),4200,'card'); return;
   }
   if(k==='new'){
     const alt=S.bank.filter(x=>x.t===st.k && x!==currentQ());
-    if(!alt.length){ roboSay(pick(R().noMore)); return; }
+    if(!alt.length){ roboSay(pick(R().noMore),3600,'card'); return; }
     cd[k]=false; S.dbl=false; save();
     S.qmap[st.k][S.qi]=alt[Math.floor(Math.random()*alt.length)];
-    stopTimer(); roboSay(pick(R().cardNew));
+    stopTimer(); roboSay(pick(R().cardNew),3600,'card');
     setTimeout(()=>showQuestion(team), 260);
     return;
   }
@@ -1767,11 +2001,15 @@ function score(team, pts, ok){
   if(ok){
     S.scores[team]=(S.scores[team]||0)+pts;
     S.stars = S.stars || []; S.stars[team]=(S.stars[team]||0)+1;
-    sfx.right(); sfx.ding(); roboSay(pick(R().right),2200);
+    sfx.right(); sfx.ding(); roboSay(pick(R().right),2200,'correct');
     renderScores(); renderTiles();
   } else { sfx.wrong(); roboSay(pick(R().wrong),2000); }
   save();
   setTimeout(nextQ, ok?620:380);
+}
+function noAnswerVoice(){
+  const lines=(R().noAnswer)||null;
+  if(lines) roboSay(pick(lines),3000,'noAnswer');
 }
 function nextQ(){
   stopTimer(); hideRobo();
@@ -1784,11 +2022,11 @@ function startTimer(sec){
   stopTimer(); timerLeft=sec; timerTotal=sec; paintTimer();
   timerH=setInterval(()=>{
     timerLeft--; paintTimer();
-    if(timerLeft===10 && sec>12){ sfx.warn(); roboSay(pick(R().warn10),2400); }
+    if(timerLeft===10 && sec>12){ sfx.warn(); roboSay(pick(R().warn10),2400,'warn10'); }
     if(timerLeft<=10 && timerLeft>0) sfx.tick();
     if(timerLeft<=0){
       stopTimer(); const q=currentQ(); revealAnswer(q,null);
-      sfx.timeUp(); roboSay(pick(R().timeout),2600);
+      sfx.timeUp(); roboSay(pick(R().timeout),2600,'timeout');
     }
   },1000);
 }
@@ -1893,7 +2131,7 @@ function endGame(){
       <div class="nm">${teamName(o.i)}</div><div class="pts">${o.s}</div></div>`;
   }).join('');
   S.started=false; save();
-  sfx.win(); confetti();
+  sfx.win(); playVoice('winner'); showRobo(tie ? t('تعادل!') : `${t('مبروك')} ${teamName(top.i)}`, 5200); confetti();
 }
 function confetti(){
   const n=26;
@@ -1939,12 +2177,23 @@ $('#parseBtn').onclick=()=>{
   const rows = parseCSV(txt.includes('|') ? txt.split('\n').map(l=>l.split('|').map(x=>x.trim()).join(',')).join('\n') : txt);
   const bank=assignTypes(rowsToBank(rows));
   if(!bank.length){ toast('مفيش أسئلة مفهومة في النص'); return; }
-  S.bank=bank; S.plan=null; save(); renderSetup();
+  S.bank=bank; S.plan=null; S.demo=false; S.demoPrev=null; applyDemoStages(); save(); renderSetup();
   toast(tt('تم — {n} سؤال',{n:bank.length}));
 };
 $('#demoBtn').onclick=()=>{
-  S.bank = demoBank(); S.plan=null; save(); renderSetup();
-  toast('دي أسئلة تجريبية بس — استبدليها بأسئلتك من الشيت',3000);
+  if(!S.demo) S.demoPrev={teams:S.teams, per:S.per};
+  S.demo=true; S.teams=DEMO_TEAMS; S.per=DEMO_PER; S.stage=0; S.qi=0; S.started=false;
+  applyDemoStages();
+  S.bank = demoFullBank(); S.plan=null; save(); renderSetup();
+  toast('وضع تجريبي: ٣ مراحل × ٣ فرق × سؤالين ≈ ١٠ دقايق',3400);
+};
+const demoOffBtn = document.getElementById('demoOff');
+if(demoOffBtn) demoOffBtn.onclick=()=>{
+  S.demo=false;
+  if(S.demoPrev){ S.teams=S.demoPrev.teams; S.per=S.demoPrev.per; }
+  S.demoPrev=null; S.stage=0; S.qi=0; S.started=false; S.plan=null;
+  applyDemoStages(); save(); renderSetup();
+  toast('رجعنا الوضع العادي — استوردي أسئلتك من الشيت');
 };
 $('#toReview').onclick=()=>{ S.plan=buildPlan(); save(); renderReview(); showScreen('review'); };
 $('#backSetup').onclick=()=>{ showScreen('setup'); renderSetup(); };
@@ -1961,7 +2210,7 @@ $('#againBtn').onclick=()=>{ S.started=false; S.stage=0; S.qi=0; S.scores=[]; S.
 (function boot(){
   const saved=load();
   if(saved && saved.bank){
-    S=Object.assign(S,saved); if(S.lang) LANG=S.lang;
+    S=Object.assign(S,saved); if(S.lang) LANG=S.lang; applyDemoStages();
     if(S.pick){ for(const kk in S.pick) if(S.pick[kk]==='cards') S.pick[kk]='boxes'; }
     sndOn = S.sound!==false;
     $('#sndBtn').textContent = sndOn?'🔊':'🔇';
