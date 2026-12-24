@@ -597,6 +597,21 @@ select.sel option{background:#171022;color:#fff}
 .wheelWin{margin-top:12px;font-size:22px;font-weight:900;padding:12px;border-radius:16px;
   background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);animation:pop .35s ease-out}
 @keyframes pop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
+
+/* ---------- روبو ثابت فوق في نص الشاشة، والكلام pop-up ---------- */
+.roboLayer{position:fixed !important;top:0 !important;left:0 !important;right:0 !important;bottom:auto !important;
+  z-index:150 !important;margin:0 !important;padding:6px 0 0 !important;display:flex !important;justify-content:center !important;
+  height:auto !important;pointer-events:none}
+body.qopen .roboLayer{display:flex !important}
+#roboBox{flex-direction:column !important;align-items:center !important;gap:6px !important;
+  max-width:min(94vw,560px) !important;width:auto !important;padding:0 !important;opacity:1 !important}
+#roboBox.pinned{opacity:1 !important}
+.roboImg{width:84px !important;height:84px !important;animation:hover 3.4s ease-in-out infinite}
+.roboBubble{opacity:0;transform:translateY(-8px) scale(.96);pointer-events:none;
+  transition:opacity .22s ease, transform .22s ease;font-size:16px !important;padding:10px 14px !important;
+  border-radius:16px !important;max-width:92vw;text-align:center}
+.roboBubble.show{opacity:1;transform:none}
+@media(max-width:420px){ .roboImg{width:70px !important;height:70px !important} .roboBubble{font-size:14.5px !important} }
 </style>
 </head>
 <body>
@@ -784,6 +799,7 @@ select.sel option{background:#171022;color:#fff}
 </div>
 </div>
 <div class="toast" id="toast"></div>
+<script src="robo-bank.js"></script>
 <script>
 /* ================= مسابقة العباقرة — v1 ================= */
 const $ = (s,r=document)=>r.querySelector(s);
@@ -1167,12 +1183,15 @@ function loadVoices(){
 if('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
 function showRobo(text, ms){
   const box=$('#roboBox'); if(!box) return;
+  const bub=box.querySelector('.roboBubble');
   $('#roboText').textContent=text;
   box.classList.add('on');
+  if(bub) bub.classList.add('show');
   clearTimeout(roboHideH);
-  roboHideH=setTimeout(()=>box.classList.remove('on'), ms||4200);
+  roboHideH=setTimeout(()=>{ if(bub) bub.classList.remove('show'); }, ms||4200);
 }
-function hideRobo(){ const b=$('#roboBox'); if(b) b.classList.remove('on'); }
+/* روبو نفسه مايختفيش أبداً — بنخفي الفقاعة بس */
+function hideRobo(){ const b=$('#roboBox'); if(!b) return; const bub=b.querySelector('.roboBubble'); if(bub) bub.classList.remove('show'); }
 /* ---------- روبو قابل للسحب ---------- */
 const ROBOPOS_KEY='abqariyat-robo-pos-v1';
 function roboPosAll(){ try{ return JSON.parse(localStorage.getItem(ROBOPOS_KEY)||'{}'); }catch(e){ return {}; } }
@@ -1284,6 +1303,30 @@ const WAIT_TEXT=['تِك تِك تِك… الوقت بيجري، فكّروا �
 const WIN_VOICE=['robo-w1.ogg','robo-w2.ogg'];
 const WIN_TEXT=['مبروك للفريق الفايز! عاش يا وحوش! واللي خسر… شدّ حيلك المرة الجاية!','ألف مبروك يا أبطال! أنا كنت عارف إنكم هتكسبوا… أنا روبوت وبشم البطولات!'];
 let funSkip=0, lastVoiceAt=0;
+/* ---------- بنك روبو الكبير (shuffle bag لكل فئة) ---------- */
+const _bankBag={};
+function bankPick(cat){
+  const arr=(window.ROBO_BANK && window.ROBO_BANK[cat]) || [];
+  if(!arr.length) return null;
+  if(!_bankBag[cat] || !_bankBag[cat].length){
+    const idx=arr.map((_,i)=>i);
+    for(let i=idx.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=idx[i]; idx[i]=idx[j]; idx[j]=t; }
+    _bankBag[cat]=idx;
+  }
+  return arr[_bankBag[cat].pop()];
+}
+function sayBank(cat, ms){
+  const it=bankPick(cat);
+  if(!it) return false;
+  showRobo(it.t, ms||3600);
+  if(!sndOn) return true;
+  try{
+    stopVoice();
+    const a=new Audio(it.d); a.volume=1; curVoice=a; lastVoiceAt=performance.now();
+    a.play().catch(()=>{});
+    return true;
+  }catch(e){ return true; }
+}
 const VOICE_BAD = {};
 /* نفس نص الملفات المسجّلة بالظبط — عشان اللي مكتوب = اللي بيتقال */
 const VOICE_TEXT = {
@@ -1362,6 +1405,7 @@ function maybeFunComment(){
   if(funSkip>0){ funSkip--; return false; }
   if(Math.random()>0.28) return false;
   funSkip=2;                                               /* تعليق كل ٣ أسئلة بالكتير */
+  if(sayBank('r', 3600)) return true;
   const i=Math.floor(Math.random()*FUN_VOICE.length);
   showRobo(FUN_TEXT[i], 3800);
   playVoiceFile(FUN_VOICE[i]);
@@ -1917,7 +1961,7 @@ function renderPlay(){
     S.introDone[S.stage]=true;
     const lines = (R().stage && R().stage[st.k]) || null;
     if(S.stage>0 && sndOn){
-      setTimeout(()=>{ showRobo(TRANS_TEXT, 4800); playVoiceFile(TRANS_VOICE); }, 500);
+      setTimeout(()=>{ if(!sayBank('t', 4600)){ showRobo(TRANS_TEXT, 4800); playVoiceFile(TRANS_VOICE); } }, 500);
     }else if(lines) setTimeout(()=>roboSay(pick(lines), 3600, 'stage'), 500);
   }
   $('#pBar').style.width = (total? (doneNow/total*100) : 0) + '%';
@@ -2201,8 +2245,6 @@ function showQuestion(team){
       <div class="bar"><i id="tbar" style="width:100%"></i></div></div>` : '';
   zone.innerHTML = `<div class="qcard" style="border-color:${c.a}66;box-shadow:0 26px 70px -30px ${c.a}88">
       <div class="qtag" id="qTag" style="background:${c.a}33;color:${c.a}">${teamName(team)} · ${ptsLabel(pts)}</div>
-      <div class="qroboWrap"><img class="qrobo" src="robo.png" alt="Robo"
-        onerror="this.style.display='none'"></div>
       <div class="qtext" data-raw>${esc(q.q).replace(/\.\.\.|…/g,'<span class="qblank">…</span>')}</div>
       ${optsHtml}
       <div id="ansBox"></div>
@@ -2317,23 +2359,19 @@ function score(team, pts, ok){
     }else if(!S.pointMineOnce || rnd<0.25){
       S.pointMineOnce = true;
       roboSay(pick(R().right),2400,'pointMine');
-    }else if(rnd<0.55){
+    }else if(rnd<0.40){
       roboSayTeam(team, 2600);
-    }else{
-      let k=Math.floor(Math.random()*CORRECT_VOICE.length);
-      if(CORRECT_VOICE.length>1 && k===lastCorrectVoice) k=(k+1)%CORRECT_VOICE.length;
-      lastCorrectVoice=k;
-      showRobo(CORRECT_TEXT[k], 3400);
-      if(sndOn) playVoiceFile(CORRECT_VOICE[k]);
+    }else if(!sayBank('c', 3400)){
+      roboSay(pick(R().right),2200,'correct');
     }
     renderScores(); renderTiles();
   } else {
     sfx.wrong();
     /* روبـو بيتقمّص: ~٣٠٪ من الغلطات جملة «انسحب!» الكوميدية */
     const rw=Math.random();
-    if(rw<0.12 && sndOn){ showRobo(VOICE_TEXT.din, 3200); playVoiceFile(DIN_VOICE); }
-    else if(rw<0.34) roboSay(pick(R().wrong),2600,'backoff');
-    else roboSay(pick(R().wrong),2000);
+    if(rw<0.10 && sndOn){ showRobo(VOICE_TEXT.din, 3200); playVoiceFile(DIN_VOICE); }
+    else if(rw<0.20) roboSay(pick(R().wrong),2600,'backoff');
+    else if(!sayBank('w', 3000)) roboSay(pick(R().wrong),2000);
   }
   save();
   setTimeout(nextQ, ok?620:380);
@@ -2355,9 +2393,11 @@ function startTimer(sec){
     timerLeft--; paintTimer();
     if(timerLeft===Math.ceil(sec/2) && !S._waitSang && sndOn && Math.random()<0.45){
       S._waitSang=true;
-      const wi=Math.floor(Math.random()*WAIT_SONG.length);
-      showRobo(WAIT_TEXT[wi], 4200);
-      playVoiceFile(WAIT_SONG[wi]);
+      if(!sayBank('m', 3800)){
+        const wi=Math.floor(Math.random()*WAIT_SONG.length);
+        showRobo(WAIT_TEXT[wi], 4200);
+        playVoiceFile(WAIT_SONG[wi]);
+      }
     }
     if(timerLeft===10 && sec>12){ sfx.warn(); roboSay(pick(R().warn10),2400,'warn10'); }
     if(timerLeft<=10 && timerLeft>0) sfx.tick();
