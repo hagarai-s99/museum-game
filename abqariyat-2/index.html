@@ -124,6 +124,10 @@ textarea:focus,input:focus{outline:2px solid rgba(165,180,252,.55);outline-offse
 .answer{margin-top:14px;padding:12px 14px;border-radius:16px;background:rgba(52,211,153,.12);
   border:1px dashed rgba(52,211,153,.5);font-size:14.5px;line-height:1.7}
 .answer b{color:#6ee7b7}
+.qroboWrap{display:flex;justify-content:center;margin:-6px 0 4px}
+.qrobo{width:88px;height:88px;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5));
+  animation:hover 3.4s ease-in-out infinite}
+body.qopen .roboBox .roboImg{display:none}
 .bigbtn{width:76px;height:76px;border-radius:50%;font-size:34px;line-height:1;padding:0;
   display:grid;place-items:center;flex:0 0 auto}
 .acts{display:flex;gap:9px;margin-top:16px}
@@ -274,6 +278,8 @@ body.playing .wrap>section:not(#scr-play){flex:1}
   border:1px solid rgba(165,180,252,.45);padding:11px 14px;font-size:13.5px;font-weight:700;line-height:1.65;
   box-shadow:0 18px 44px -18px #000, 0 0 26px -6px rgba(99,102,241,.55);flex:1;min-width:0}
 .roboBubble .who{display:block;font-size:10.5px;font-weight:800;color:#a5b4fc;margin-bottom:2px;letter-spacing:.3px}
+.roboImg{width:92px;height:92px;flex:0 0 auto;object-fit:contain;pointer-events:none;
+  filter:drop-shadow(0 10px 18px rgba(0,0,0,.5));animation:hover 3.4s ease-in-out infinite}
 .roboSvg{width:62px;height:62px;flex:0 0 auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45));
   animation:hover 3.4s ease-in-out infinite}
 @keyframes hover{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-9px) rotate(1.5deg)}}
@@ -657,7 +663,7 @@ select.sel option{background:#171022;color:#fff}
 </div>
 <div class="roboLayer">
   <div class="roboBox" id="roboBox">
-    <svg class="roboSvg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <img class="roboImg" src="robo.png" alt="Robo" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><svg class="roboSvg roboFallback" style="display:none" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stop-color="#67e8f9" stop-opacity=".95"/><stop offset="1" stop-color="#6366f1" stop-opacity=".95"/>
       </linearGradient></defs>
@@ -1664,6 +1670,8 @@ function showQuestion(team){
       <div class="bar"><i id="tbar" style="width:100%"></i></div></div>` : '';
   zone.innerHTML = `<div class="qcard" style="border-color:${c.a}66;box-shadow:0 26px 70px -30px ${c.a}88">
       <div class="qtag" id="qTag" style="background:${c.a}33;color:${c.a}">${teamName(team)} · ${ptsLabel(pts)}</div>
+      <div class="qroboWrap"><img class="qrobo" src="robo.png" alt="Robo"
+        onerror="this.style.display='none'"></div>
       <div class="qtext" data-raw>${esc(q.q).replace(/\.\.\.|…/g,'<span class="qblank">…</span>')}</div>
       ${optsHtml}
       <div id="ansBox"></div>
