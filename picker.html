@@ -169,6 +169,14 @@ h1{font-size:25px;font-weight:800;margin:6px 0 4px;
   </div>
   <h1>اختاري شكل اللعبة</h1>
   <div class="sub">كل قسم فيه اختيارات بمعاينة حقيقية. اختاري واحد من كل قسم — والملخص تحت بيتحدث لوحده.</div>
+<div class="sec" id="cfg">
+  <h2>إعداد الإرسال (اختياري)</h2>
+  <div class="hint">لو حطيتي لينك الـ Web app بتاع الشيت، كل اختيار وملاحظة تتبعت له أوتوماتيك. من غير لينك الصفحة بتشتغل عادي.</div>
+  <div class="noteBox" style="max-width:760px">
+    <input id="epInput" placeholder="https://script.google.com/macros/s/..../exec" style="direction:ltr;text-align:left">
+    <span class="tag" id="epStatus">مش متظبط</span>
+  </div>
+</div>
 <div id="app"></div>
 </div>
 
@@ -381,7 +389,8 @@ function renderAll(){
     return `<div class="sec"><h2>${sec.title}</h2><div class="hint">${sec.hint}</div>${opts}</div>`;
   }).join('');
   app.querySelectorAll('.opt').forEach(el=>{
-    el.onclick=()=>{ PICKS[el.dataset.sec]=el.dataset.k; save(); paint(); };
+    el.onclick=()=>{ PICKS[el.dataset.sec]=el.dataset.k; save(); paint();
+      sendPick(el.dataset.sec, el.dataset.k, NOTES[el.dataset.sec]||''); };
   });
   paint();
 }
@@ -575,10 +584,13 @@ function renderAll(){
     el.onclick=()=>{ PICKS[el.dataset.sec]=el.dataset.k; save(); paint(); };
   });
   app.querySelectorAll('[data-none]').forEach(el=>{
-    el.onclick=()=>{ const id=el.dataset.none; PICKS[id]=(PICKS[id]==='-')?'':'-'; save(); paint(); };
+    el.onclick=()=>{ const id=el.dataset.none; PICKS[id]=(PICKS[id]==='-')?'':'-'; save(); paint();
+      sendPick(id, PICKS[id]||'', NOTES[id]||''); };
   });
   app.querySelectorAll('[data-note]').forEach(el=>{
-    el.oninput=()=>{ NOTES[el.dataset.note]=el.value; saveNotes(); };
+    let tm=null;
+    el.oninput=()=>{ NOTES[el.dataset.note]=el.value; saveNotes();
+      clearTimeout(tm); tm=setTimeout(()=>sendPick(el.dataset.note, PICKS[el.dataset.note]||'', el.value), 900); };
   });
   paint();
 }
@@ -649,6 +661,34 @@ async function copySummary(btnId){
 }
 document.getElementById('copyBtn').onclick=()=>copySummary('copyBtn');
 document.getElementById('rstBtn').onclick=()=>{ PICKS={}; NOTES={}; save(); saveNotes(); renderAll(); };
+
+/* ---------- إرسال لشيت جوجل (Apps Script web app) ---------- */
+let ENDPOINT='';
+try{ ENDPOINT=localStorage.getItem('abqariyat-endpoint')||''; }catch(e){}
+const epInput=document.getElementById('epInput');
+const epStatus=document.getElementById('epStatus');
+function paintEp(){
+  if(!epInput) return;
+  epInput.value=ENDPOINT;
+  epStatus.textContent = ENDPOINT ? 'متظبط — بيتبعت أوتوماتيك' : 'مش متظبط — بيتحفظ محلي بس';
+  epStatus.style.color = ENDPOINT ? '#6ee7b7' : '';
+}
+if(epInput){
+  epInput.onchange=()=>{
+    ENDPOINT=epInput.value.trim();
+    try{ localStorage.setItem('abqariyat-endpoint',ENDPOINT); }catch(e){}
+    paintEp();
+  };
+}
+function sendPick(section, choice, note){
+  if(!ENDPOINT) return;
+  try{
+    fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({section:section,choice:choice,note:note||''})}).catch(()=>{});
+  }catch(e){}
+  if(epStatus){ epStatus.textContent='بيتبعت…'; setTimeout(paintEp,1500); }
+}
+paintEp();
 renderAll();
 </script>
 </body>
