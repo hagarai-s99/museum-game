@@ -1188,7 +1188,7 @@ function applyRoboPos(){
   window.addEventListener('resize',()=>{ if(!drag) applyRoboPos(); });
 })();
 /* ---------- صوت روبو (ملفات صوت جاهزة + رجوع للتوليد) ---------- */
-const VOICE_DIRS = ['assets/audio/',''];   /* assets/audio أولاً، وبعدها جنب الصفحة */
+const VOICE_DIRS = ['','assets/audio/'];   /* جنب الصفحة الأول (أسرع)، وبعدها assets/audio */
 const VOICE_DIR_OK = {};
 const VOICE_FILES = {
   intro:'intro-robo.mp3',                 /* صوت روبو المتحف الأصلي */
@@ -1197,7 +1197,26 @@ const VOICE_FILES = {
   stage:'robo-07-stage.ogg', winner:'robo-08-winner.ogg'
 };
 const VOICE_BAD = {};
+/* نفس نص الملفات المسجّلة بالظبط — عشان اللي مكتوب = اللي بيتقال */
+const VOICE_TEXT = {
+  intro:'أهلاً بيكم! أنا روبو، الروبوت المساعد. لو علقتوا في أي مرحلة، اضغطوا عليّ وهديكم تلميحة.',
+  start:'يلا يا أبطال!',
+  warn10:'فاضل عشر ثواني!',
+  timeout:'الوقت خلص ومحدش جاوب.',
+  noAnswer:'مفيش إجابة؟ طيب نشوف الصح.',
+  correct:'إجابة صح!',
+  card:'كارت جديد… ركزوا!',
+  stage:'مرحلة جديدة… ركزوا معايا!',
+  winner:'مبروك للفريق الفايز!'
+};
 let curVoice = null;
+function preloadVoices(){
+  try{
+    Object.keys(VOICE_FILES).forEach(k=>{
+      const f=VOICE_FILES[k]; const a=new Audio(); a.preload='auto'; a.src=f; try{ a.load(); }catch(e){}
+    });
+  }catch(e){}
+}
 function stopVoice(){
   if(curVoice){ try{ curVoice.pause(); curVoice.currentTime=0; }catch(e){} }
   if('speechSynthesis' in window){ try{ speechSynthesis.cancel(); }catch(e){} }
@@ -1222,7 +1241,18 @@ function playVoice(key){
   };
   return tryAt(0);
 }
+let audioUnlocked=false;
+function unlockAudio(){
+  if(audioUnlocked) return; audioUnlocked=true;
+  try{
+    const a=new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=');
+    a.volume=0.01; a.play().catch(()=>{});
+  }catch(e){}
+  try{ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); }catch(e){}
+}
+['pointerdown','touchstart','keydown'].forEach(ev=>window.addEventListener(ev,unlockAudio,{once:true,passive:true}));
 function roboSay(text, ms, voiceKey){
+  if(voiceKey && LANG==='ar' && VOICE_TEXT[voiceKey]) text = VOICE_TEXT[voiceKey];
   showRobo(text, ms);
   if(!sndOn) return;
   if(voiceKey && playVoice(voiceKey)) return;
@@ -1752,9 +1782,7 @@ function renderPlay(){
   if(!S.introDone[S.stage] && st.k!=='press'){
     S.introDone[S.stage]=true;
     const lines = (R().stage && R().stage[st.k]) || null;
-    if(S.stage===0 && R().start){                       /* أول ما اللعبة تبدأ: صوت روبو المتحف */
-      setTimeout(()=>roboSay(pick(R().start), 9000, 'intro'), 500);
-    }else if(lines) setTimeout(()=>roboSay(pick(lines), 3600, 'stage'), 500);
+    if(lines && !(S.stage===0 && S.introVoicePlayed)) setTimeout(()=>roboSay(pick(lines), 3600, 'stage'), 500);
   }
   $('#pBar').style.width = (total? (doneNow/total*100) : 0) + '%';
   renderScores();
@@ -2330,7 +2358,17 @@ $('#editBack').onclick=()=>{ edIdx=null; showScreen('setup'); renderSetup(); };
 $('#edStage').onchange=syncOptsVis;
 $('#edSave').onclick=saveEdit;
 $('#edNew').onclick=()=>{ edIdx=null; renderEditor(); };
-$('#startBtn').onclick=()=>{ ac(); startGame(); };
+$('#startBtn').onclick=()=>{
+  ac();
+  try{ unlockAudio(); }catch(e){}
+  startGame();
+  /* صوت روبو المتحف لازم يتشغّل جوّه نفس اللمسة، وإلا المتصفح على الموبايل بيحظره */
+  if(sndOn && !S.introVoicePlayed){
+    S.introVoicePlayed=true;
+    roboSay(pick(R().start), 9000, 'intro');
+    preloadVoices();
+  }
+};
 $('#spinBtn').onclick=askTeam;
 $('#againBtn').onclick=()=>{ S.started=false; S.stage=0; S.qi=0; S.scores=[]; S.usedLuck=[]; save(); showScreen('setup'); renderSetup(); };
 
