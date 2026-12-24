@@ -1213,6 +1213,19 @@ const FUN_TEXT = [
   'خلصتوا؟ ولا محتاجين دقيقة تفكير زيادة يا عباقرة؟'
 ];
 const DIN_VOICE='robo-fun-din-elnila.ogg', SONG_VOICE='robo-song-yom-helw.ogg';
+/* بدائل لحظة الإجابة الصح */
+const CORRECT_VOICE = ['robo-c1.ogg','robo-c2.ogg','robo-c3.ogg','robo-c4.ogg','robo-fun-smarter.ogg'];
+const CORRECT_TEXT = [
+  'إجابة صح! إيه الشطارة دي! أنا هطلب منكم دروس خصوصية!',
+  'صح يا بطل! واضح إنك مذاكر… أنا روبوت ومش بذاكر أصلاً!',
+  'إجابة صح! برافو عليكم! خدوا النقطة وعقبال الشهادة!',
+  'صح صح! أنا مش مصدق… لأ أنا روبوت بصدق كل حاجة!',
+  'الفريق ده شكله أذكى مني ولا إيه؟!'
+];
+let lastCorrectVoice=-1;
+/* بدائل جملة الفوز */
+const WIN_VOICE=['robo-w1.ogg','robo-w2.ogg'];
+const WIN_TEXT=['مبروك للفريق الفايز! عاش يا وحوش! واللي خسر… شدّ حيلك المرة الجاية!','ألف مبروك يا أبطال! أنا كنت عارف إنكم هتكسبوا… أنا روبوت وبشم البطولات!'];
 let funSkip=0, lastVoiceAt=0;
 const VOICE_BAD = {};
 /* نفس نص الملفات المسجّلة بالظبط — عشان اللي مكتوب = اللي بيتقال */
@@ -2223,10 +2236,14 @@ function score(team, pts, ok){
     }else if(!S.pointMineOnce || rnd<0.25){
       S.pointMineOnce = true;
       roboSay(pick(R().right),2400,'pointMine');
-    }else if(rnd<0.85){
+    }else if(rnd<0.55){
       roboSayTeam(team, 2600);
     }else{
-      roboSay(pick(R().right),2200,'correct');
+      let k=Math.floor(Math.random()*CORRECT_VOICE.length);
+      if(CORRECT_VOICE.length>1 && k===lastCorrectVoice) k=(k+1)%CORRECT_VOICE.length;
+      lastCorrectVoice=k;
+      showRobo(CORRECT_TEXT[k], 3400);
+      if(sndOn) playVoiceFile(CORRECT_VOICE[k]);
     }
     renderScores(); renderTiles();
   } else {
@@ -2364,7 +2381,8 @@ function endGame(){
       <div class="nm">${teamName(o.i)}</div><div class="pts">${o.s}</div></div>`;
   }).join('');
   S.started=false; save();
-  sfx.win(); playVoice('winner'); showRobo(tie ? t('تعادل!') : `${t('مبروك')} ${teamName(top.i)}`, 5200); confetti();
+  sfx.win();
+  { const wi=Math.random()<0.5?0:1; showRobo(WIN_TEXT[wi], 5600); if(sndOn) playVoiceFile(WIN_VOICE[wi]); } showRobo(tie ? t('تعادل!') : `${t('مبروك')} ${teamName(top.i)}`, 5200); confetti();
 }
 function confetti(){
   const n=26;
