@@ -89,6 +89,14 @@ textarea:focus,input:focus{outline:2px solid rgba(165,180,252,.55);outline-offse
 .tile.hit{animation:tileshake .32s cubic-bezier(.36,.07,.19,.97)}
 @keyframes tileshake{10%,90%{transform:translateX(-2px)}30%,70%{transform:translateX(3px)}50%{transform:translateX(-4px)}100%{transform:none}}
 
+/* أزرار «راجع الأسئلة» و«ابدأ» ثابتة تحت على أي مقاس — قبل كده على اللابتوب كانت بتقع آخر صفحة طويلة */
+@media(min-width:900px){
+  #toReview,#startBtn{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;width:420px;max-width:90vw;z-index:80;
+    box-shadow:0 14px 40px -10px rgba(0,0,0,.85)}
+  #scr-setup,#scr-review{padding-bottom:120px}
+  body.playing #toReview,body.playing #startBtn{display:none}
+}
+
 /* ---------- ball ---------- */
 #board{position:relative}
 #ball{position:absolute;width:92px;height:92px;z-index:6;pointer-events:none;
@@ -564,6 +572,21 @@ select.sel option{background:#171022;color:#fff}
   .qtext{font-size:27px}
   #qZone{width:min(620px,40vw)}
 }
+
+/* ---------- تخطيط الموبايل: كل حاجة في إطار واحد بدون فراغ ميت ---------- */
+@media(max-width:900px){
+  body.playing .wrap{height:100dvh;overflow:hidden;padding:8px 10px 10px}
+  body.playing #scr-play{display:flex;flex-direction:column;min-height:0;overflow:hidden;justify-content:flex-start}
+  body.playing #board{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;height:auto!important;padding-bottom:0}
+  body.playing #playTiles{flex:1 1 auto;min-height:0;height:100%!important;max-height:none!important;
+    grid-auto-rows:1fr;align-content:stretch;overflow:hidden}
+  body.playing #pickZone{flex:0 0 auto;margin-top:8px;padding:0}
+  body.playing #pickZone .btn.full{width:100%;max-width:none;margin:0}
+  body.playing.qopen #board{flex:0 0 auto;height:28dvh!important;overflow:hidden}
+  body.playing.qopen #qZone{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  body.playing.qopen .qtext{font-size:clamp(17px,5.2vw,26px);line-height:1.35}
+  body.playing.qopen .acts.ansacts{position:sticky;bottom:0;background:linear-gradient(180deg,transparent,rgba(11,7,20,.96) 40%);padding-top:10px}
+}
 </style>
 </head>
 <body>
@@ -578,6 +601,7 @@ select.sel option{background:#171022;color:#fff}
     <div class="row" style="gap:8px">
       <button class="iconbtn" id="langBtn" aria-label="Language">EN</button>
       <button class="iconbtn" id="sndBtn" aria-label="الصوت">🔊</button>
+      <button class="iconbtn" id="homeBtn" aria-label="الصفحة الرئيسية" title="الصفحة الرئيسية">⌂</button>
     </div>
   </div>
 
@@ -754,7 +778,7 @@ select.sel option{background:#171022;color:#fff}
 /* ================= مسابقة العباقرة — v1 ================= */
 const $ = (s,r=document)=>r.querySelector(s);
 const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
-const KEY = 'abqariyat-v1';
+const KEY = 'abqariyat-v3';   /* v3: الحالة القديمة بتتطنّش عشان ما تكسرش الصفحة */
 
 const COLORS = [
   {a:'#ff2d55',b:'#8e0038',n:'الأحمر'},
@@ -1366,7 +1390,9 @@ const CARD_DEFS = [
   {k:'double', ic:'×٢', t:'XP مضاعف'}
 ];
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
-function load(){ try{ const v=JSON.parse(localStorage.getItem(KEY)||'null'); if(v&&typeof v==='object') return v; }catch(e){} return null; }
+function load(){ try{ const v=JSON.parse(localStorage.getItem(KEY)||'null'); if(v&&typeof v==='object') return v; }catch(e){ try{ localStorage.removeItem(KEY); }catch(_){} } return null; }
+/* لو أي حاجة كسرت الصفحة: نرجع لشاشة الإعداد بدل شاشة فاضية */
+window.addEventListener('error', ()=>{ try{ document.querySelectorAll('body > section').forEach(sec=>sec.classList.add('hidden')); const s0=document.getElementById('scr-setup'); if(s0){ s0.classList.remove('hidden'); } document.body.classList.remove('playing','qopen'); }catch(e){} });
 
 /* ---------- أدوات ---------- */
 const AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
@@ -1637,7 +1663,9 @@ function renderSetup(){
         const n=S.bank.filter(q=>q.t===s.k).length; return `${t(s.name)} ${n}`;
       }).join(' · ')
     : t('مفيش أسئلة لسه.');
-  $('#toReview').disabled = S.bank.length===0;
+  const _tr=$('#toReview');
+  _tr.disabled = false;
+  _tr.textContent = S.bank.length===0 ? t('جرّبي بأسئلة تجريبية') : t('راجع الأسئلة');
   const dr=$('#demoRow'); if(dr) dr.style.display = S.demo ? 'flex' : 'none';
   const db=$('#demoBtn'); if(db) db.textContent = S.demo ? 'اعملي بنك تجريبي تاني' : 'جرّبي بأسئلة تجريبية';
   renderPickRows();
@@ -2494,8 +2522,13 @@ if(demoOffBtn) demoOffBtn.onclick=()=>{
   applyDemoStages(); save(); renderSetup();
   toast('رجعنا الوضع العادي — استوردي أسئلتك من الشيت');
 };
-$('#toReview').onclick=()=>{ S.plan=buildPlan(); save(); renderReview(); showScreen('review'); };
+$('#toReview').onclick=()=>{
+  if(S.bank.length===0){ $('#demoBtn').click(); return; }   /* لو البنك فاضي: نجهّز بنك تجريبي على طول */
+  S.plan=buildPlan(); save(); renderReview(); showScreen('review');
+};
 $('#backSetup').onclick=()=>{ showScreen('setup'); renderSetup(); };
+const homeBtnEl=document.getElementById('homeBtn');
+if(homeBtnEl) homeBtnEl.onclick=()=>{ try{ stopTimer(); }catch(e){} hideRobo&&hideRobo(); showScreen('setup'); renderSetup(); };
 $('#toEditor').onclick=()=>openEditor(null);
 $('#editBack').onclick=()=>{ edIdx=null; showScreen('setup'); renderSetup(); };
 $('#edStage').onchange=syncOptsVis;
@@ -2522,10 +2555,8 @@ $('#againBtn').onclick=()=>{ S.started=false; S.stage=0; S.qi=0; S.scores=[]; S.
     if(S.pick){ for(const kk in S.pick) if(S.pick[kk]==='cards') S.pick[kk]='boxes'; }
     sndOn = S.sound!==false;
     $('#sndBtn').textContent = sndOn?'🔊':'🔇';
-    if(S.started && S.plan && S.scores && S.scores.length){
-      if(S.stage>=STAGES.length){ endGame(); return; }
-      showScreen('play'); renderPlay(); toast('كمّلنا من حيث ما وقفنا'); return;
-    }
+    /* مفيش استكمال تلقائي: اللعبة بتفتح دايماً على الصفحة الرئيسية */
+    S.started=false;
   }
   if(S.lang){ LANG=S.lang; }
   applyLang();
