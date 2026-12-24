@@ -1210,7 +1210,8 @@ const FUN_TEXT = [
   'لو مش عارفين اندهوا عليّا… بس متعملهاش كل سؤال بقى!',
   'إجابات غريبة كتير شفتها في حياتي… بس دي جديدة!',
   'ركّزوا يا أبطال، أنا مش هساعد حد بيغش… أنا روبوت شريف!',
-  'خلصتوا؟ ولا محتاجين دقيقة تفكير زيادة يا عباقرة؟'
+  'خلصتوا؟ ولا محتاجين دقيقة تفكير زيادة يا عباقرة؟',
+  'يلا يا جماعة عايزين نتغدى!'
 ];
 const DIN_VOICE='robo-fun-din-elnila.ogg', SONG_VOICE='robo-song-yom-helw.ogg';
 /* بدائل لحظة الإجابة الصح */
@@ -1224,6 +1225,11 @@ const CORRECT_TEXT = [
 ];
 let lastCorrectVoice=-1;
 /* بدائل جملة الفوز */
+/* إعلان فايز المرحلة بلونه */
+const STAGE_WIN_VOICE=['robo-stagewin-01-red.ogg','robo-stagewin-02-blue.ogg','robo-stagewin-03-green.ogg','robo-stagewin-04-yellow.ogg','robo-stagewin-05-purple.ogg','robo-stagewin-06-pink.ogg','robo-stagewin-07-sky.ogg','robo-stagewin-08-orange.ogg','robo-stagewin-09-navy.ogg','robo-stagewin-10-turq.ogg'];
+/* أغاني الانتظار */
+const WAIT_SONG=['robo-song-thinking.ogg','robo-song-qaada.ogg'];
+const WAIT_TEXT=['تِك تِك تِك… الوقت بيجري، فكّروا يا عباقرة… أنا مستني وقرافتي بتطول!','هي القعدة دي اللي حلوة… وناس حلووووة… خدوا وقتكم وفكّروا يا عباقرة!'];
 const WIN_VOICE=['robo-w1.ogg','robo-w2.ogg'];
 const WIN_TEXT=['مبروك للفريق الفايز! عاش يا وحوش! واللي خسر… شدّ حيلك المرة الجاية!','ألف مبروك يا أبطال! أنا كنت عارف إنكم هتكسبوا… أنا روبوت وبشم البطولات!'];
 let funSkip=0, lastVoiceAt=0;
@@ -1773,6 +1779,7 @@ function startGame(){
   S.answered = Array.from({length:S.teams},()=>0);
   S.stars = Array.from({length:S.teams},()=>0);
   S.scores = Array.from({length:S.teams},()=>0);
+  S.stageBase = Array.from({length:S.teams},()=>0);
   save(); showScreen('play'); renderPlay();
 }
 
@@ -2269,9 +2276,15 @@ function nextQ(){
   save(); renderPlay();
 }
 function startTimer(sec){
-  stopTimer(); timerLeft=sec; timerTotal=sec; paintTimer();
+  stopTimer(); S._waitSang=false; timerLeft=sec; timerTotal=sec; paintTimer();
   timerH=setInterval(()=>{
     timerLeft--; paintTimer();
+    if(timerLeft===Math.ceil(sec/2) && !S._waitSang && sndOn && Math.random()<0.45){
+      S._waitSang=true;
+      const wi=Math.floor(Math.random()*WAIT_SONG.length);
+      showRobo(WAIT_TEXT[wi], 4200);
+      playVoiceFile(WAIT_SONG[wi]);
+    }
     if(timerLeft===10 && sec>12){ sfx.warn(); roboSay(pick(R().warn10),2400,'warn10'); }
     if(timerLeft<=10 && timerLeft>0) sfx.tick();
     if(timerLeft<=0){
@@ -2282,9 +2295,24 @@ function startTimer(sec){
 }
 
 /* ---------- نهاية المرحلة ---------- */
+function stageLeader(){
+  const base=S.stageBase||[];
+  let bi=0, bv=-1e9;
+  S.scores.forEach((sc,i)=>{ const v=sc-(base[i]||0); if(v>bv){ bv=v; bi=i; } });
+  return {i:bi,v:bv};
+}
+function announceStageWinner(){
+  const w=stageLeader();
+  const nm=(COLORS[w.i%COLORS.length]||{}).n||'';
+  const txt='الفايز في المرحلة دي هو الفريق '+nm+'! عاش يا وحوش!';
+  showRobo(txt, 5200);
+  if(sndOn) playVoiceFile(STAGE_WIN_VOICE[w.i%STAGE_WIN_VOICE.length]);
+  return w;
+}
 function endStage(){
   stopTimer();
   const st=STAGES[S.stage];
+  const w=announceStageWinner();
   S.bonus = (S.bonus||0) + 1;
   S.stage++; S.qi=0;
   if(S.stage>=STAGES.length){ save(); endGame(); return; }
@@ -2306,7 +2334,7 @@ function endStage(){
       }).join('')}</div>
       <button class="btn full" id="nextStageBtn" style="margin-top:16px">${nxt.k==='luck'?'عجلة الحظ':'يلا نكمل'}</button>
     </div>`;
-  $('#nextStageBtn').onclick=()=>{ sfx.pick(); renderPlay(); };
+  $('#nextStageBtn').onclick=()=>{ sfx.pick(); S.stageBase=S.scores.slice(); renderPlay(); };
 }
 
 /* ---------- عجلة الحظ ---------- */
