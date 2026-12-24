@@ -1236,6 +1236,8 @@ let lastCorrectVoice=-1;
 const STAGE_WIN_VOICE=['robo-stagewin-01-red.ogg','robo-stagewin-02-blue.ogg','robo-stagewin-03-green.ogg','robo-stagewin-04-yellow.ogg','robo-stagewin-05-purple.ogg','robo-stagewin-06-pink.ogg','robo-stagewin-07-sky.ogg','robo-stagewin-08-orange.ogg','robo-stagewin-09-navy.ogg','robo-stagewin-10-turq.ogg'];
 /* أغاني الانتظار */
 const WAIT_SONG=['robo-song-thinking.ogg','robo-song-qaada.ogg'];
+const TRANS_VOICE='robo-stage-transition.ogg';
+const TRANS_TEXT='زهقتوا يا أبطال؟ ولا ننتقل للمرحلة التانية؟ أنا نفسي زهقت!';
 const CHANT_VOICE='robo-chant-tawalla.ogg';
 const CHANT_TEXT='وخلاص هتولّع! وخلاص هتشعلّل!';
 const WAIT_TEXT=['تِك تِك تِك… الوقت بيجري، فكّروا يا عباقرة… أنا مستني وقرافتي بتطول!','هي القعدة دي اللي حلوة… وناس حلووووة… خدوا وقتكم وفكّروا يا عباقرة!'];
@@ -1865,7 +1867,9 @@ function renderPlay(){
   if(!S.introDone[S.stage] && st.k!=='press'){
     S.introDone[S.stage]=true;
     const lines = (R().stage && R().stage[st.k]) || null;
-    if(lines) setTimeout(()=>roboSay(pick(lines), 3600, 'stage'), 500);
+    if(S.stage>0 && sndOn){
+      setTimeout(()=>{ showRobo(TRANS_TEXT, 4800); playVoiceFile(TRANS_VOICE); }, 500);
+    }else if(lines) setTimeout(()=>roboSay(pick(lines), 3600, 'stage'), 500);
   }
   $('#pBar').style.width = (total? (doneNow/total*100) : 0) + '%';
   renderScores();
