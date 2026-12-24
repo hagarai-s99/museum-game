@@ -573,12 +573,20 @@ function renderAll(){
 
   const fin=document.createElement('div');
   fin.className='sec'; fin.style.borderColor='rgba(253,230,138,.45)';
-  fin.innerHTML=`<h2>ملخص اختياراتك</h2><div class="hint">صوريه سكرين شوت أو انسخيه وابعتيلي النص</div>
+  fin.innerHTML=`<h2>ملخص اختياراتك</h2><div class="hint">الكود القصير هو الأساسي — انسخيه وابعتيليه</div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px">
+      <code id="codeLine" dir="ltr" style="font-size:22px;font-weight:800;letter-spacing:.5px;
+        background:rgba(253,230,138,.12);border:1px solid rgba(253,230,138,.45);border-radius:14px;
+        padding:12px 16px;direction:ltr;text-align:left;font-family:ui-monospace,Menlo,monospace"></code>
+      <button class="copyBtn" id="copyCode">انسخ الكود</button>
+    </div>
+    <div class="hint" style="margin-top:6px">أو التفصيل الكامل:</div>
     <pre id="bigSum" style="white-space:pre-wrap;font-family:inherit;font-size:19px;line-height:2.1;font-weight:700;
       background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:16px"></pre>
     <div style="margin-top:12px"><button class="copyBtn" id="copyBtn2">انسخ الملخص</button></div>`;
   app.appendChild(fin);
   document.getElementById('copyBtn2').onclick=()=>copySummary('copyBtn2');
+  document.getElementById('copyCode').onclick=()=>copyCode();
 
   app.querySelectorAll('.opt').forEach(el=>{
     el.onclick=()=>{ PICKS[el.dataset.sec]=el.dataset.k; save(); paint(); };
@@ -599,6 +607,15 @@ const SHORT={box:'صناديق',robo:'روبو',ball:'كورة',wheel:'عجلة'
   qscr:'شاشة سؤال',win:'فايز',snd:'مؤثرات',tname:'اسم فريق',glow:'توهج',counter:'عداد',abtn:'أزرار',
   xpbar:'شريط XP',trans:'انتقال المراحل'};
 function cleanTitle(t){ return String(t).replace(/^[٠-٩0-9]+\s*\)\s*/,'').trim(); }
+function codeText(){
+  const parts=[]; let n=0;
+  SECTIONS.forEach(sc=>{
+    if(sc.flow) return;
+    n++; parts.push(`${n}${PICKS[sc.id]||"·"}`);
+  });
+  parts.push(`${n+1}✓`);
+  return parts.join('-');
+}
 function summaryText(){
   const lines=[]; let n=0;
   SECTIONS.forEach(s=>{
@@ -621,12 +638,10 @@ function paint(){
   document.querySelectorAll('[data-none]').forEach(el=>{
     el.classList.toggle('on', PICKS[el.dataset.none]==='-');
   });
-  const parts=SECTIONS.filter(s=>!s.flow).map((s,i)=>{
-    const k=PICKS[s.id]||'—';
-    return `${i+1}-${SHORT[s.id]||cleanTitle(s.title)}:${k}`;
-  });
-  parts.push(`${parts.length+1}-ترتيب الشاشات`);
-  document.getElementById('sumVal').textContent = parts.join('  ·  ');
+  const code=codeText();
+  const cl=document.getElementById('codeLine'); if(cl) cl.textContent=code;
+  const sv=document.getElementById('sumVal');
+  sv.textContent=code; sv.style.fontFamily='ui-monospace,Menlo,monospace'; sv.style.letterSpacing='1px';
   const bs=document.getElementById('bigSum'); if(bs) bs.textContent=summaryText();
 }
 
@@ -658,6 +673,14 @@ async function copySummary(btnId){
     ta.remove();
   }
   if(b){ b.textContent = ok?'تم النسخ ✓':'مش قادر أنسخ — حددي النص بإيدك'; setTimeout(()=>{ b.textContent=old; },2200); }
+}
+async function copyCode(){
+  const t=codeText(); const b=document.getElementById('copyCode'); const old=b?b.textContent:'';
+  let ok=false;
+  try{ await navigator.clipboard.writeText(t); ok=true; }catch(e){}
+  if(!ok){ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); ok=true; }catch(e2){} ta.remove(); }
+  if(b){ b.textContent= ok?'تم النسخ ✓':'حددي الكود بإيدك'; setTimeout(()=>{ b.textContent=old; },2200); }
 }
 document.getElementById('copyBtn').onclick=()=>copySummary('copyBtn');
 document.getElementById('rstBtn').onclick=()=>{ PICKS={}; NOTES={}; save(); saveNotes(); renderAll(); };
