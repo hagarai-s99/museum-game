@@ -562,6 +562,15 @@ function renderAll(){
     return `<div class="sec"><h2>${sec.title}</h2><div class="hint">${sec.hint}</div>${opts}${foot}</div>`;
   }).join('');
 
+  const fin=document.createElement('div');
+  fin.className='sec'; fin.style.borderColor='rgba(253,230,138,.45)';
+  fin.innerHTML=`<h2>ملخص اختياراتك</h2><div class="hint">صوريه سكرين شوت أو انسخيه وابعتيلي النص</div>
+    <pre id="bigSum" style="white-space:pre-wrap;font-family:inherit;font-size:19px;line-height:2.1;font-weight:700;
+      background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:16px"></pre>
+    <div style="margin-top:12px"><button class="copyBtn" id="copyBtn2">انسخ الملخص</button></div>`;
+  app.appendChild(fin);
+  document.getElementById('copyBtn2').onclick=()=>copySummary('copyBtn2');
+
   app.querySelectorAll('.opt').forEach(el=>{
     el.onclick=()=>{ PICKS[el.dataset.sec]=el.dataset.k; save(); paint(); };
   });
@@ -596,6 +605,7 @@ function paint(){
   });
   const chosen=SECTIONS.filter(s=>!s.flow).map(s=>PICKS[s.id]||'—');
   document.getElementById('sumVal').textContent = chosen.map((k,i)=>`${i+1}-${k}`).join('  ');
+  const bs=document.getElementById('bigSum'); if(bs) bs.textContent=summaryText();
 }
 
 /* ---------- بانل الملخص ---------- */
@@ -615,16 +625,19 @@ document.querySelector('.summary .in').appendChild(openBtn);
 openBtn.onclick=()=>{ document.getElementById('sumPre').textContent=summaryText();
   panel.classList.add('on'); };
 document.getElementById('closeSum').onclick=()=>panel.classList.remove('on');
-document.getElementById('copyBtn').onclick=async()=>{
+async function copySummary(btnId){
   const t=summaryText();
-  try{ await navigator.clipboard.writeText(t); document.getElementById('copyBtn').textContent='تم النسخ ✓'; }
-  catch(e){
+  const b=document.getElementById(btnId); const old=b?b.textContent:'';
+  let ok=false;
+  try{ await navigator.clipboard.writeText(t); ok=true; }catch(e){}
+  if(!ok){
     const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select();
-    try{ document.execCommand('copy'); document.getElementById('copyBtn').textContent='تم النسخ ✓'; }catch(e2){}
+    try{ document.execCommand('copy'); ok=true; }catch(e2){}
     ta.remove();
   }
-  setTimeout(()=>{ document.getElementById('copyBtn').textContent='انسخ الكل'; },1800);
-};
+  if(b){ b.textContent = ok?'تم النسخ ✓':'مش قادر أنسخ — حددي النص بإيدك'; setTimeout(()=>{ b.textContent=old; },2200); }
+}
+document.getElementById('copyBtn').onclick=()=>copySummary('copyBtn');
 document.getElementById('rstBtn').onclick=()=>{ PICKS={}; NOTES={}; save(); saveNotes(); renderAll(); };
 renderAll();
 </script>
