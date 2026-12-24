@@ -1195,7 +1195,8 @@ const VOICE_FILES = {
   noAnswer:'robo-04-noanswer.ogg', correct:'robo-05-correct.ogg', card:'robo-06-card.ogg',
   stage:'robo-07-stage.ogg', winner:'robo-08-winner.ogg',
   pointMine:'robo-hype-09-point-mine.ogg',
-  helperCard:'robo-hype-helper-card.ogg'
+  helperCard:'robo-hype-helper-card.ogg',
+  backoff:'robo-hype-backoff.ogg'
 };
 /* جُمل ألوان الفرق: نفس ترتيب COLORS */
 const TEAM_VOICE = ['robo-team-01-red.ogg','robo-team-02-blue.ogg','robo-team-03-green.ogg','robo-team-04-yellow.ogg','robo-team-05-purple.ogg','robo-team-06-pink.ogg','robo-team-07-sky.ogg','robo-team-08-orange.ogg','robo-team-09-navy.ogg','robo-team-10-turq.ogg'];
@@ -1212,7 +1213,8 @@ const VOICE_TEXT = {
   stage:'مرحلة جديدة يا أبطال… ركّزوا معايا!',
   winner:'مبروك للفريق الفايز! عاش يا وحوش!',
   pointMine:'إجابة! أنا واخد النقطة بقى! هاهاهاها!',
-  helperCard:'متنساش معاك كارت مساعدة يا كابتن!'
+  helperCard:'متنساش معاك كارت مساعدة يا كابتن!',
+  backoff:'انسحب! شكلك مش في المود النهارده!'
 };
 let curVoice = null;
 function preloadVoices(){
@@ -2196,7 +2198,12 @@ function score(team, pts, ok){
       roboSay(pick(R().right),2200,'correct');
     }
     renderScores(); renderTiles();
-  } else { sfx.wrong(); roboSay(pick(R().wrong),2000); }
+  } else {
+    sfx.wrong();
+    /* روبـو بيتقمّص: ~٣٠٪ من الغلطات جملة «انسحب!» الكوميدية */
+    if(Math.random()<0.30) roboSay(pick(R().wrong),2600,'backoff');
+    else roboSay(pick(R().wrong),2000);
+  }
   save();
   setTimeout(nextQ, ok?620:380);
 }
