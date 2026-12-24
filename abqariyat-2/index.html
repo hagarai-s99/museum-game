@@ -1201,6 +1201,19 @@ const VOICE_FILES = {
 /* جُمل ألوان الفرق: نفس ترتيب COLORS */
 const TEAM_VOICE = ['robo-team-01-red.ogg','robo-team-02-blue.ogg','robo-team-03-green.ogg','robo-team-04-yellow.ogg','robo-team-05-purple.ogg','robo-team-06-pink.ogg','robo-team-07-sky.ogg','robo-team-08-orange.ogg','robo-team-09-navy.ogg','robo-team-10-turq.ogg'];
 const TEAM_VOICE_GENERIC = 'robo-team-11-generic.ogg';
+/* تعليقات كوميدية عشوائية */
+const FUN_VOICE = ['robo-fun-f1.ogg','robo-fun-f2.ogg','robo-fun-f3.ogg','robo-fun-f5.ogg','robo-fun-f6.ogg','robo-fun-f7.ogg','robo-fun-f8.ogg'];   /* f4 مستبعدة بطلب هاجر */
+const FUN_TEXT = [
+  'فريق بيفكر؟ ده مشهد مش بنشوفه كل يوم!',
+  'أنا روبوت ومش فاهم حاجة… بس شكلكم عارفين!',
+  'إجابة صح! واضح إن حد هنا ذاكر… مين فيكم بقى؟',
+  'لو مش عارفين اندهوا عليّا… بس متعملهاش كل سؤال بقى!',
+  'إجابات غريبة كتير شفتها في حياتي… بس دي جديدة!',
+  'ركّزوا يا أبطال، أنا مش هساعد حد بيغش… أنا روبوت شريف!',
+  'خلصتوا؟ ولا محتاجين دقيقة تفكير زيادة يا عباقرة؟'
+];
+const DIN_VOICE='robo-fun-din-elnila.ogg', SONG_VOICE='robo-song-yom-helw.ogg';
+let funSkip=0, lastVoiceAt=0;
 const VOICE_BAD = {};
 /* نفس نص الملفات المسجّلة بالظبط — عشان اللي مكتوب = اللي بيتقال */
 const VOICE_TEXT = {
@@ -1214,7 +1227,9 @@ const VOICE_TEXT = {
   winner:'مبروك للفريق الفايز! عاش يا وحوش!',
   pointMine:'إجابة! أنا واخد النقطة بقى! هاهاهاها!',
   helperCard:'متنساش معاك كارت مساعدة يا كابتن!',
-  backoff:'انسحب! شكلك مش في المود النهارده!'
+  backoff:'انسحب! شكلك مش في المود النهارده!',
+  din:'يا دين النيلة! شكلك هتضيع الفريق!',
+  song:'إيه اليوم الحلو ده ده ده… إيه الناس الحلوة دييييي!'
 };
 let curVoice = null;
 function preloadVoices(){
@@ -1260,6 +1275,7 @@ function unlockAudio(){
 ['pointerdown','touchstart','keydown'].forEach(ev=>window.addEventListener(ev,unlockAudio,{once:true,passive:true}));
 function playVoiceFile(f){
   if(!sndOn || !f) return false;
+  lastVoiceAt=performance.now();
   try{
     stopVoice();
     const a=new Audio(f); a.preload='auto'; a.volume=1; curVoice=a;
@@ -1267,6 +1283,17 @@ function playVoiceFile(f){
     if(pr && pr.then) pr.catch(()=>{ try{ a.src='assets/audio/'+f; a.play().catch(()=>{}); }catch(e){} });
     return true;
   }catch(e){ return false; }
+}
+function maybeFunComment(){
+  if(!sndOn) return false;
+  if(performance.now()-lastVoiceAt < 4200) return false;   /* مش بنقطع كلام روبـو */
+  if(funSkip>0){ funSkip--; return false; }
+  if(Math.random()>0.28) return false;
+  funSkip=2;                                               /* تعليق كل ٣ أسئلة بالكتير */
+  const i=Math.floor(Math.random()*FUN_VOICE.length);
+  showRobo(FUN_TEXT[i], 3800);
+  playVoiceFile(FUN_VOICE[i]);
+  return true;
 }
 function roboSayTeam(team, ms){
   const idx=team%TEAM_VOICE.length;
@@ -1279,6 +1306,7 @@ function roboSayTeam(team, ms){
 }
 function roboSay(text, ms, voiceKey){
   if(voiceKey && LANG==='ar' && VOICE_TEXT[voiceKey]) text = VOICE_TEXT[voiceKey];
+  if(voiceKey) lastVoiceAt=performance.now();
   showRobo(text, ms);
   if(!sndOn) return;
   if(voiceKey && playVoice(voiceKey)) return;
@@ -2117,6 +2145,7 @@ function showQuestion(team){
   $('#noBtn').onclick=()=>score(team, ptsNow(), false);
   $('#revBtn').onclick=()=>{ if(sndOn && !q._noAnsSaid){ q._noAnsSaid=true; if(!playVoice('noAnswer')) roboSay(pick(R().noAnswer),3000); } revealAnswer(q,null); };
   $$('#qZone .hcard').forEach(b=>{ b.onclick=()=>useCard(team, b.dataset.c); });
+  setTimeout(maybeFunComment, 2200);
   localize();
 
   if(st.sec){ startTimer(st.sec); }
@@ -2187,7 +2216,9 @@ function score(team, pts, ok){
     sfx.right(); sfx.ding();
     /* اختيار جملة روبـو: كارت جديد اتفتح > جملة النقطة > جملة الفريق بلونه */
     const rnd=Math.random();
-    if(nowUnlocked>prevUnlocked){
+    if(rnd<0.06 && sndOn){
+      showRobo(VOICE_TEXT.song, 5200); playVoiceFile(SONG_VOICE);
+    }else if(nowUnlocked>prevUnlocked){
       roboSay(pick(R().right),3000,'helperCard');
     }else if(!S.pointMineOnce || rnd<0.25){
       S.pointMineOnce = true;
@@ -2201,7 +2232,9 @@ function score(team, pts, ok){
   } else {
     sfx.wrong();
     /* روبـو بيتقمّص: ~٣٠٪ من الغلطات جملة «انسحب!» الكوميدية */
-    if(Math.random()<0.30) roboSay(pick(R().wrong),2600,'backoff');
+    const rw=Math.random();
+    if(rw<0.12 && sndOn){ showRobo(VOICE_TEXT.din, 3200); playVoiceFile(DIN_VOICE); }
+    else if(rw<0.34) roboSay(pick(R().wrong),2600,'backoff');
     else roboSay(pick(R().wrong),2000);
   }
   save();
