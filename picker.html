@@ -864,6 +864,18 @@ const NEW_OPTS={
 function addOpts(id,arr){ const sc=SECTIONS.find(x=>x.id===id); if(sc) sc.opts=sc.opts.concat(arr); }
 Object.keys(NEW_OPTS).forEach(id=>addOpts(id,NEW_OPTS[id]));
 
+/* ضمان: كل ضغطة اختيار تتبعت للشيت (حتى لو اتغيّر ترتيب التحميل) */
+function bindSend(){
+  document.querySelectorAll('.opt').forEach(el=>{
+    el.onclick=()=>{ PICKS[el.dataset.sec]=el.dataset.k; save(); paint();
+      sendPick(el.dataset.sec, el.dataset.k, NOTES[el.dataset.sec]||''); };
+  });
+  document.querySelectorAll('[data-none]').forEach(el=>{
+    el.onclick=()=>{ const id=el.dataset.none; PICKS[id]=(PICKS[id]==='-')?'':'-'; save(); paint();
+      sendPick(id, PICKS[id]||'', NOTES[id]||''); };
+  });
+}
+
 /* مجموعة أصوات سينمائية */
 SETS.cinematic={tick:[980,.05],warn:[440,.2],right:[784,.2],wrong:[147,.26],win:[523,.26]};
 const playSetOld=playSet;
@@ -880,6 +892,7 @@ playSet=function(kind,ev){
 };
 
 renderAll();
+bindSend();
 </script>
 </body>
 </html>
