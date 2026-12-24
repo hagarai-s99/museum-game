@@ -1193,7 +1193,8 @@ const VOICE_DIR_OK = {};
 const VOICE_FILES = {
   start:'robo-01-start.ogg', warn10:'robo-02-warn10.ogg', timeout:'robo-03-timeout.ogg',
   noAnswer:'robo-04-noanswer.ogg', correct:'robo-05-correct.ogg', card:'robo-06-card.ogg',
-  stage:'robo-07-stage.ogg', winner:'robo-08-winner.ogg'
+  stage:'robo-07-stage.ogg', winner:'robo-08-winner.ogg',
+  pointMine:'robo-hype-09-point-mine.ogg'
 };
 const VOICE_BAD = {};
 /* نفس نص الملفات المسجّلة بالظبط — عشان اللي مكتوب = اللي بيتقال */
@@ -1205,7 +1206,8 @@ const VOICE_TEXT = {
   correct:'إجابة صح! برافو عليكم!',
   card:'كارت جديد! خدوا بالكم بقى.',
   stage:'مرحلة جديدة يا أبطال… ركّزوا معايا!',
-  winner:'مبروك للفريق الفايز! عاش يا وحوش!'
+  winner:'مبروك للفريق الفايز! عاش يا وحوش!',
+  pointMine:'إجابة! أنا واخد النقطة بقى! هاهاهاها!'
 };
 let curVoice = null;
 function preloadVoices(){
@@ -2155,7 +2157,11 @@ function score(team, pts, ok){
   if(ok){
     S.scores[team]=(S.scores[team]||0)+pts;
     S.stars = S.stars || []; S.stars[team]=(S.stars[team]||0)+1;
-    sfx.right(); sfx.ding(); roboSay(pick(R().right),2200,'correct');
+    sfx.right(); sfx.ding();
+    /* روبـو بيمزح إنه هو اللي واخد النقطة: أول مرة في الحصة، وبعدها ~٣٥٪ من المرات */
+    const mineKey = (!S.pointMineOnce || Math.random()<0.35) ? 'pointMine' : 'correct';
+    S.pointMineOnce = true;
+    roboSay(pick(R().right),2400,mineKey);
     renderScores(); renderTiles();
   } else { sfx.wrong(); roboSay(pick(R().wrong),2000); }
   save();
