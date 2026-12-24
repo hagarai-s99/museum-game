@@ -583,16 +583,22 @@ function renderAll(){
   paint();
 }
 
+const SHORT={box:'صناديق',robo:'روبو',ball:'كورة',wheel:'عجلة',house:'بيوت',cards:'كروت',pal:'ألوان',
+  qscr:'شاشة سؤال',win:'فايز',snd:'مؤثرات',tname:'اسم فريق',glow:'توهج',counter:'عداد',abtn:'أزرار',
+  xpbar:'شريط XP',trans:'انتقال المراحل'};
+function cleanTitle(t){ return String(t).replace(/^[٠-٩0-9]+\s*\)\s*/,'').trim(); }
 function summaryText(){
-  const lines=[];
-  SECTIONS.forEach((s,i)=>{
+  const lines=[]; let n=0;
+  SECTIONS.forEach(s=>{
     if(s.flow) return;
+    n++;
     const k=PICKS[s.id];
-    const lab = k==='-' ? 'مفيش — عايزة تعديل' : (k? (s.opts.find(o=>o.k===k)||{}).label+' ('+k+')' : 'مش مختار');
-    let line = `${i+1}) ${s.title}: ${lab}`;
+    const lab = k==='-' ? 'مفيش — عايزة تعديل' : (k? ((s.opts.find(o=>o.k===k)||{}).label||'')+' ('+k+')' : 'مش مختار');
+    let line = `${n}) ${cleanTitle(s.title)}: ${lab}`;
     if(NOTES[s.id]) line += ` — ملاحظة: ${NOTES[s.id]}`;
     lines.push(line);
   });
+  lines.push(`${n+1}) ترتيب الشاشات: البداية ← التحضير ← الفرق والصناديق ← السؤال ← الإجابة صح/غلط ← انتقال المرحلة ← الفايز`);
   return lines.join('\n');
 }
 
@@ -603,8 +609,12 @@ function paint(){
   document.querySelectorAll('[data-none]').forEach(el=>{
     el.classList.toggle('on', PICKS[el.dataset.none]==='-');
   });
-  const chosen=SECTIONS.filter(s=>!s.flow).map(s=>PICKS[s.id]||'—');
-  document.getElementById('sumVal').textContent = chosen.map((k,i)=>`${i+1}-${k}`).join('  ');
+  const parts=SECTIONS.filter(s=>!s.flow).map((s,i)=>{
+    const k=PICKS[s.id]||'—';
+    return `${i+1}-${SHORT[s.id]||cleanTitle(s.title)}:${k}`;
+  });
+  parts.push(`${parts.length+1}-ترتيب الشاشات`);
+  document.getElementById('sumVal').textContent = parts.join('  ·  ');
   const bs=document.getElementById('bigSum'); if(bs) bs.textContent=summaryText();
 }
 
