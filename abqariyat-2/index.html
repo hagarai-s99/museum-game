@@ -1191,6 +1191,7 @@ function applyRoboPos(){
 const VOICE_DIRS = ['assets/audio/',''];   /* assets/audio أولاً، وبعدها جنب الصفحة */
 const VOICE_DIR_OK = {};
 const VOICE_FILES = {
+  intro:'intro-robo.mp3',                 /* صوت روبو المتحف الأصلي */
   start:'robo-01-start.ogg', warn10:'robo-02-warn10.ogg', timeout:'robo-03-timeout.ogg',
   noAnswer:'robo-04-noanswer.ogg', correct:'robo-05-correct.ogg', card:'robo-06-card.ogg',
   stage:'robo-07-stage.ogg', winner:'robo-08-winner.ogg'
@@ -1751,7 +1752,9 @@ function renderPlay(){
   if(!S.introDone[S.stage] && st.k!=='press'){
     S.introDone[S.stage]=true;
     const lines = (R().stage && R().stage[st.k]) || null;
-    if(lines) setTimeout(()=>roboSay(pick(lines), 3600, 'stage'), 500);
+    if(S.stage===0 && R().start){                       /* أول ما اللعبة تبدأ: صوت روبو المتحف */
+      setTimeout(()=>roboSay(pick(R().start), 9000, 'intro'), 500);
+    }else if(lines) setTimeout(()=>roboSay(pick(lines), 3600, 'stage'), 500);
   }
   $('#pBar').style.width = (total? (doneNow/total*100) : 0) + '%';
   renderScores();
@@ -2022,7 +2025,7 @@ function showQuestion(team){
   document.body.classList.add('qopen');
   $('#pickZone').classList.add('hidden');
   const pts=ptsNow();
-  if(!st.sec) roboSay(pick(R().start),1900,'start');
+  if(!st.sec) roboSay(pick(R().start),9000,'intro');
   const optsHtml = (q.opts&&q.opts.length) ? `<div class="opts">${q.opts.map((o,i)=>
       `<button class="opt" data-i="${i}"><span class="k">${(LANG==='en'?'ABCDEFGH'[i]:'أبجد'[i])||(i+1)}</span><span data-raw>${esc(o)}</span></button>`).join('')}</div>` : '';
   const timerHtml = st.sec ? `<div class="tring" id="tring"><div class="num" id="tnum">${st.sec}</div>
