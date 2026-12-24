@@ -614,11 +614,13 @@ body.qopen .roboLayer{display:flex !important}
 @media(max-width:420px){ .roboImg{width:70px !important;height:70px !important} .roboBubble{font-size:14.5px !important} }
 
 /* الفقاعة تطلع تحت في مساحة فاضية — مش فوق أي زرار */
-.roboBubble{position:fixed !important;left:50% !important;transform:translateX(-50%) translateY(6px) !important;
-  bottom:calc(86px + env(safe-area-inset-bottom)) !important;top:auto !important;width:min(92vw,520px) !important;
-  z-index:149 !important;pointer-events:none !important;text-align:center}
+/* فقاعة روبو: بتطلع تحت روبو نفسه فوق الشاشة — مش بتغطي أي زرار، وبتختفي بعد ٢.٦ ثانية */
+.roboBubble{position:absolute !important;top:calc(100% + 4px) !important;left:50% !important;
+  transform:translateX(-50%) translateY(-6px) !important;bottom:auto !important;
+  width:min(86vw,420px) !important;max-height:104px;overflow:hidden;
+  z-index:200 !important;pointer-events:none !important;text-align:center}
+body.robosay #pScores,body.robosay .pSub{opacity:0 !important;transition:opacity .18s}
 .roboBubble.show{transform:translateX(-50%) translateY(0) !important}
-body.qopen .roboBubble{bottom:calc(14px + env(safe-area-inset-bottom)) !important}
 </style>
 </head>
 <body>
@@ -1195,11 +1197,12 @@ function showRobo(text, ms){
   $('#roboText').textContent=text;
   box.classList.add('on');
   if(bub) bub.classList.add('show');
+  document.body.classList.add('robosay');
   clearTimeout(roboHideH);
-  roboHideH=setTimeout(()=>{ if(bub) bub.classList.remove('show'); }, Math.min(ms||3200, 3600));
+  roboHideH=setTimeout(()=>{ if(bub) bub.classList.remove('show'); document.body.classList.remove('robosay'); }, Math.min(ms||3200, 2600));
 }
 /* روبو نفسه مايختفيش أبداً — بنخفي الفقاعة بس */
-function hideRobo(){ const b=$('#roboBox'); if(!b) return; const bub=b.querySelector('.roboBubble'); if(bub) bub.classList.remove('show'); }
+function hideRobo(){ const b=$('#roboBox'); if(!b) return; const bub=b.querySelector('.roboBubble'); if(bub) bub.classList.remove('show'); document.body.classList.remove('robosay'); }
 /* ---------- روبو قابل للسحب ---------- */
 const ROBOPOS_KEY='abqariyat-robo-pos-v1';
 function roboPosAll(){ try{ return JSON.parse(localStorage.getItem(ROBOPOS_KEY)||'{}'); }catch(e){ return {}; } }
@@ -2488,9 +2491,8 @@ function announceStageWinner(){
   if(FLOW.state!=='stageEnd') return {i:0,v:0};   /* الإعلان في نهاية المرحلة بس */
   const w=stageLeader();
   const nm=(COLORS[w.i%COLORS.length]||{}).n||'';
-  const txt='الفايز في المرحلة دي هو الفريق '+nm+'! عاش يا وحوش!';
-  showRobo(txt, 5200);
-  if(sndOn) playVoiceFile(STAGE_WIN_VOICE[w.i%STAGE_WIN_VOICE.length]);
+  if(sndOn) playVoiceFile(STAGE_WIN_VOICE[w.i%STAGE_WIN_VOICE.length]);   /* صوت بس: الكارت بيعلن الفايز */
+  else showRobo('الفايز في المرحلة دي هو الفريق '+nm+'!', 3000);
   return w;
 }
 function enterStageEnd(seq){
@@ -2513,7 +2515,8 @@ function enterStageEnd(seq){
   const tie = champs.length>1;
   z.innerHTML=`<div class="card stagetrans">
       <div class="big">${t('خلصنا')} ${t(st.name)}</div>
-      <div class="sm">${t('الفايز في المرحلة:')} <b>${tie ? champs.map(i=>teamName(i)).join(' + ') : teamName(champs[0])}</b> · ${t('المرحلة اللي بعدها:')} ${t(nxt.name)} — ${t(nxt.sub)}</div>
+      <div class="sm">${tie ? t('تعادل في المرحلة:') : t('الفايز في المرحلة:')} <b>${tie ? champs.map(i=>teamName(i)).join(' + ') : teamName(champs[0])}</b></div>
+      <div class="sm">${t('المرحلة اللي بعدها:')} ${t(nxt.name)} — ${t(nxt.sub)}</div>
       <div class="podium">${order.map((o,r)=>{
         const c=COLORS[o.i%COLORS.length];
         const champ = champs.indexOf(o.i)>=0;
