@@ -1194,8 +1194,12 @@ const VOICE_FILES = {
   start:'robo-01-start.ogg', warn10:'robo-02-warn10.ogg', timeout:'robo-03-timeout.ogg',
   noAnswer:'robo-04-noanswer.ogg', correct:'robo-05-correct.ogg', card:'robo-06-card.ogg',
   stage:'robo-07-stage.ogg', winner:'robo-08-winner.ogg',
-  pointMine:'robo-hype-09-point-mine.ogg'
+  pointMine:'robo-hype-09-point-mine.ogg',
+  helperCard:'robo-hype-helper-card.ogg'
 };
+/* جُمل ألوان الفرق: نفس ترتيب COLORS */
+const TEAM_VOICE = ['robo-team-01-red.ogg','robo-team-02-blue.ogg','robo-team-03-green.ogg','robo-team-04-yellow.ogg','robo-team-05-purple.ogg','robo-team-06-pink.ogg','robo-team-07-sky.ogg','robo-team-08-orange.ogg','robo-team-09-navy.ogg','robo-team-10-turq.ogg'];
+const TEAM_VOICE_GENERIC = 'robo-team-11-generic.ogg';
 const VOICE_BAD = {};
 /* نفس نص الملفات المسجّلة بالظبط — عشان اللي مكتوب = اللي بيتقال */
 const VOICE_TEXT = {
@@ -1207,7 +1211,8 @@ const VOICE_TEXT = {
   card:'كارت جديد! خدوا بالكم بقى.',
   stage:'مرحلة جديدة يا أبطال… ركّزوا معايا!',
   winner:'مبروك للفريق الفايز! عاش يا وحوش!',
-  pointMine:'إجابة! أنا واخد النقطة بقى! هاهاهاها!'
+  pointMine:'إجابة! أنا واخد النقطة بقى! هاهاهاها!',
+  helperCard:'متنساش معاك كارت مساعدة يا كابتن!'
 };
 let curVoice = null;
 function preloadVoices(){
@@ -1251,6 +1256,25 @@ function unlockAudio(){
   try{ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); }catch(e){}
 }
 ['pointerdown','touchstart','keydown'].forEach(ev=>window.addEventListener(ev,unlockAudio,{once:true,passive:true}));
+function playVoiceFile(f){
+  if(!sndOn || !f) return false;
+  try{
+    stopVoice();
+    const a=new Audio(f); a.preload='auto'; a.volume=1; curVoice=a;
+    const pr=a.play();
+    if(pr && pr.then) pr.catch(()=>{ try{ a.src='assets/audio/'+f; a.play().catch(()=>{}); }catch(e){} });
+    return true;
+  }catch(e){ return false; }
+}
+function roboSayTeam(team, ms){
+  const idx=team%TEAM_VOICE.length;
+  const nm=(COLORS[team%COLORS.length]||{}).n||'';
+  const txt='شكلنا هنحب الفريق '+nm+'!';
+  showRobo(txt, ms||2600);
+  if(!sndOn) return;
+  if(playVoiceFile(TEAM_VOICE[idx])) return;
+  if(playVoiceFile(TEAM_VOICE_GENERIC)) return;
+}
 function roboSay(text, ms, voiceKey){
   if(voiceKey && LANG==='ar' && VOICE_TEXT[voiceKey]) text = VOICE_TEXT[voiceKey];
   showRobo(text, ms);
@@ -2149,6 +2173,7 @@ function score(team, pts, ok){
   S.answered = S.answered || [];
   S.answered[team] = (S.answered[team]||0) + 1;
   const every = Math.max(1, Number(S.unlockEvery)||4);
+  const prevUnlocked = Math.min(3, Math.floor(((S.answered[team]||1)-1)/every));
   const nowUnlocked = Math.min(3, Math.floor(S.answered[team]/every));
   if(S.cards && S.cards[team]){
     const order=['new','time','double'];
@@ -2158,10 +2183,18 @@ function score(team, pts, ok){
     S.scores[team]=(S.scores[team]||0)+pts;
     S.stars = S.stars || []; S.stars[team]=(S.stars[team]||0)+1;
     sfx.right(); sfx.ding();
-    /* روبـو بيمزح إنه هو اللي واخد النقطة: أول مرة في الحصة، وبعدها ~٣٥٪ من المرات */
-    const mineKey = (!S.pointMineOnce || Math.random()<0.35) ? 'pointMine' : 'correct';
-    S.pointMineOnce = true;
-    roboSay(pick(R().right),2400,mineKey);
+    /* اختيار جملة روبـو: كارت جديد اتفتح > جملة النقطة > جملة الفريق بلونه */
+    const rnd=Math.random();
+    if(nowUnlocked>prevUnlocked){
+      roboSay(pick(R().right),3000,'helperCard');
+    }else if(!S.pointMineOnce || rnd<0.25){
+      S.pointMineOnce = true;
+      roboSay(pick(R().right),2400,'pointMine');
+    }else if(rnd<0.85){
+      roboSayTeam(team, 2600);
+    }else{
+      roboSay(pick(R().right),2200,'correct');
+    }
     renderScores(); renderTiles();
   } else { sfx.wrong(); roboSay(pick(R().wrong),2000); }
   save();
