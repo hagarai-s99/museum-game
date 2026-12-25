@@ -7665,7 +7665,7 @@
     roboOpenAt = nowT;
     const L = curVoice ? curVoice.level() : -1;
     lastLevel = L;
-    const target = L < 0 ? Math.sin(performance.now() / 1e3 * 26) > 0 ? 0.85 : 0.06 : L < 0.02 ? 0 : Math.min(1, L / 0.1);
+    const target = L < 0 ? Math.sin(performance.now() / 1e3 * 16) > 0.2 ? 0.8 : 0.1 : L < 0.02 ? 0 : Math.min(1, L / 0.1);
     roboOpenV += (target - roboOpenV) * 0.5;
     const trc = window.__tr;
     if (trc) trc.push([Math.round(nowT), +L.toFixed(4), +roboOpenV.toFixed(3)]);
@@ -7675,54 +7675,21 @@
     roboMouthOpen();
     return lastLevel < 0 ? roboOpenV > 0.3 : lastLevel > 0.13;
   }
-
-  /* one shared, natural hover: a slow 3.6s drift, a separate 5.6s breathing scale and a
-     slower 4.8s side sway, so nothing beats in time with anything else (that is what made
-     the old sin(t*2.2) bob read like a sticker on a string) */
-  function roboHover(t, r) {
-    const k = r / 40;
-    const TWO = Math.PI * 2;
-    return {
-      dy: -(7.2 * k) * (0.5 - 0.5 * Math.cos(TWO * t / 3.6)),
-      dx: 3.0 * k * Math.sin(TWO * t / 4.8),
-      tilt: -0.032 * Math.sin(TWO * t / 4.8 + 0.7),
-      scale: 1 + 0.017 * (0.5 - 0.5 * Math.cos(TWO * t / 5.6))
-    };
-  }
-  /* soft ellipse on the ground under him: it shrinks and fades as he rises */
-  function roboGroundShadow(ctx, x, y, r, lift) {
-    const k = Math.max(0, Math.min(1, 1 + lift / (r * 0.55)));
-    const rx = r * (1.05 + 0.15 * k), ry = rx * 0.22;
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(1, ry / rx);
-    const g = ctx.createRadialGradient(0, 0, rx * 0.08, 0, 0, rx);
-    g.addColorStop(0, "rgba(4,10,14," + (0.34 * k).toFixed(3) + ")");
-    g.addColorStop(0.6, "rgba(4,10,14," + (0.16 * k).toFixed(3) + ")");
-    g.addColorStop(1, "rgba(4,10,14,0)");
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(0, 0, rx, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-
   function drawRoboFace(ctx, im, x, y, w, h, open) {
     ctx.drawImage(im, x, y, w, h);
-    if (open < 0.05) return;
-    /* a small mouth on the visor, under his smile: no glow and no drawn outline, just a
-       soft dark opening that widens with his voice, so it reads as his mouth and not as
-       a light sitting on top of him */
-    const mx = x + w * 0.374, my = y + h * 0.432;
-    const rx = w * 0.088, ry = h * (0.013 + 0.055 * open);
+    if (open < 0.1) return;
+    const mx = x + w * 0.414, my = y + h * 0.376;
     ctx.save();
-    ctx.fillStyle = "#0b1a24";
+    ctx.fillStyle = "#0b1419";
     ctx.beginPath();
-    ctx.ellipse(mx, my, rx, ry, 0, 0, Math.PI * 2);
+    ctx.ellipse(mx, my, w * 0.085, h * 0.06, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = "rgba(79,227,255,.9)";
-    ctx.lineWidth = Math.max(1, w * 0.014);
-    ctx.stroke();
+    ctx.shadowColor = "#4fe3ff";
+    ctx.shadowBlur = w * 0.05;
+    ctx.fillStyle = "#43d9f5";
+    ctx.beginPath();
+    ctx.ellipse(mx, my, w * 0.06, h * (8e-3 + 0.034 * open), 0, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
   }
   function drawTalkMouth(ctx, key, mx, mouthY, hw, headH, open) {
@@ -8467,7 +8434,6 @@
     onDown(p) {
       if (this.roboHint && !this.dialogue && Math.hypot(p.x - (VW - 52), p.y - 168) < 46) {
         this.roboT = this.roboT > 0 ? 0 : 7;
-        this.roboHop = 0.55;
         return;
       }
       for (const b of this.buttons) {
@@ -8643,7 +8609,6 @@
       if (this.gemPulse > 0) this.gemPulse -= dt;
       if (this.flashT > 0) this.flashT -= dt;
       if (this.roboT > 0) this.roboT -= dt;
-      if (this.roboHop > 0) this.roboHop = Math.max(0, this.roboHop - dt);
       if (this.toast) {
         this.toast.t -= dt;
         if (this.toast.t <= 0) this.toast = null;
@@ -9039,10 +9004,7 @@
           ctx.fill();
           ctx.clip();
           const hh = 128, ww = im.width / im.height * hh;
-          if (who === "robo") {
-            const RM = roboHover(this.time, 54);
-            drawRoboFace(ctx, im, px + pw - 74 - ww / 2 + RM.dx, py + 66 - hh / 2 + 6 + RM.dy, ww, hh, roboMouthOpen());
-          }
+          if (who === "robo") drawRoboFace(ctx, im, px + pw - 74 - ww / 2, py + 66 - hh / 2 + 6 - Math.abs(Math.sin(performance.now() / 1e3 * 9)) * 2, ww, hh, roboMouthOpen());
           else ctx.drawImage(im, px + pw - 74 - ww / 2, py + 66 - hh / 2 + 6, ww, hh);
           ctx.restore();
           ctx.beginPath();
@@ -9115,39 +9077,29 @@
     }
     drawRobo(ctx) {
       const im = IMG["robo-img"];
-      const r = 36;
-      const M = roboHover(this.time, r);
-      const hop = this.roboHop > 0 ? Math.sin((1 - this.roboHop / 0.55) * Math.PI) * 5 : 0;
-      const cx = VW - 52 + M.dx, cy = 168 + M.dy - hop;
-      const open = this.roboT > 0 ? roboMouthOpen() : 0;
-      roboGroundShadow(ctx, VW - 52, 168 + r + 22, r, M.dy - hop);
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(M.tilt - hop * 0.006);
-      ctx.scale(M.scale, M.scale);
+      const cx = VW - 52, cy = 168 + Math.sin(this.time * 2.2) * 4, r = 36;
       ctx.save();
       ctx.shadowColor = "rgba(80,220,255,.9)";
       ctx.shadowBlur = this.roboT > 0 ? 26 : 14;
       ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.fillStyle = "#10222c";
       ctx.fill();
       ctx.restore();
       if (im) {
         ctx.save();
         ctx.beginPath();
-        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
         ctx.clip();
         const hh = r * 2.3, ww = im.width / im.height * hh;
-        drawRoboFace(ctx, im, -ww * 0.52, -hh * 0.5, ww, hh, open);
+        ctx.drawImage(im, cx - ww * 0.52, cy - hh * 0.5, ww, hh);
         ctx.restore();
       }
       ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.strokeStyle = "#7fe8ff";
       ctx.lineWidth = 3;
       ctx.stroke();
-      ctx.restore();
       ctx.save();
       ctx.fillStyle = "rgba(12,28,40,.82)";
       roundRect(ctx, cx - 30, cy + r + 6, 60, 24, 12);
@@ -9584,41 +9536,30 @@
         text(ctx, c.label, c.x, base - h - 38, { size: 19, align: "center", weight: 900, color: on2 ? "#1b120a" : "#ffe6b8" });
       });
       const im = IMG["robo-img"];
-      const r = 46;
-      const M = roboHover(t, r);
-      const rx = 470 + M.dx, ry = base - 120 + M.dy;
+      const rx = 470, ry = base - 120 + Math.sin(t * 2.2) * 6, r = 46;
       const on = focus === "robo";
-      const sd2 = S.dialogue;
-      const ln2 = sd2 ? sd2.lines[Math.max(0, sd2.i)] : null;
-      const roboTalking = !!(ln2 && ln2.who === "robo" && sd2 && ((sd2.audio && !sd2.audioEnded) || sd2.typed < (ln2.text || "").length));
-      roboGroundShadow(ctx, 470, base - 6, r, M.dy);
-      ctx.save();
-      ctx.translate(rx, ry);
-      ctx.rotate(M.tilt);
-      ctx.scale(M.scale, M.scale);
       ctx.save();
       ctx.shadowColor = "rgba(80,220,255,.9)";
       ctx.shadowBlur = on ? 34 : 16;
       ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.arc(rx, ry, r, 0, Math.PI * 2);
       ctx.fillStyle = "#10222c";
       ctx.fill();
       ctx.restore();
       if (im) {
         ctx.save();
         ctx.beginPath();
-        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.arc(rx, ry, r, 0, Math.PI * 2);
         ctx.clip();
         const hh = r * 2.3, ww = im.width / im.height * hh;
-        drawRoboFace(ctx, im, -ww * 0.52, -hh * 0.5, ww, hh, roboTalking ? roboMouthOpen() : 0);
+        drawRoboFace(ctx, im, rx - ww * 0.52, ry - hh * 0.5 - (on ? Math.abs(Math.sin(t * 9)) * 2 : 0), ww, hh, on ? roboMouthOpen() : 0);
         ctx.restore();
       }
       ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.arc(rx, ry, r, 0, Math.PI * 2);
       ctx.strokeStyle = "#7fe8ff";
       ctx.lineWidth = 3;
       ctx.stroke();
-      ctx.restore();
       ctx.save();
       ctx.font = "900 19px Cairo, Tahoma, sans-serif";
       const w = ctx.measureText("\u0631\u0648\u0628\u0648").width + 26;
